@@ -4,7 +4,7 @@ Rama `chatgpt/i3a-propiedades-logaritmos` desde `de3baac`. El [HTML autocontenid
 
 ## Qué demuestra cada actividad
 
-Cada variante tiene tres instancias iniciales y un generador de reserva. Las cuatro destrezas están disponibles desde el principio. En Aprender se razona a partir de un ejemplo, en Practicar se propone un primer paso y en Demostrar se retira la guía. Se puede consultar la teoría general sin perder autonomía.
+Cada variante tiene tres instancias iniciales y un generador de reserva, salvo `simplify` y `repair`, que parten de seis instancias desde R1. Las cuatro destrezas están disponibles desde el principio. En Aprender se razona a partir de un ejemplo, en Practicar se propone un primer paso y en Demostrar se retira la guía. Se puede consultar la teoría general sin perder autonomía.
 
 | Destreza | Variantes | Etiquetas | Evidencia |
 |---|---|---|---|
@@ -34,7 +34,7 @@ La clave de cada ejercicio combina la tarea con sus datos matemáticos. Se norma
 
 Se conserva `levelup.logarithms`. La versión 4 añade el estado de las tres exploraciones. La migración 3 → 4 inicializa solo ese estado y conserva el contenido anterior. Las versiones 1 y 2 siguen la cadena de migraciones. Se verificó una partida creada con el HTML de `de3baac`, con respuesta histórica de precisión anterior a R1, ayuda, error, borradores, reserva de ampliación, laboratorio, exploración, idioma y tamaño de texto. Se mantienen los campos parciales, incluso una fracción incompleta. La validación precede a la sustitución del progreso.
 
-## Validación ejecutada
+## Validación inicial de 407f70a
 
 Python 3.12.14, Playwright 1.62.0 y Chromium 156.0.8078.79. El navegador recibe el HTML en memoria con la red desactivada.
 
@@ -67,7 +67,7 @@ Durante la revisión se detectó una coincidencia entre la tabla y una reserva d
 
 ## Reproducción y límites
 
-Desde la raíz, con Python, Playwright, Chromium y el historial de Git que contiene `de3baac` para la prueba de migración, ejecutar
+Desde la raíz, con Python, Playwright, Chromium y el historial de Git que contiene `de3baac` y `407f70a` para las pruebas de compatibilidad, ejecutar
 
 ```sh
 python3 tests/i1.py
@@ -80,3 +80,38 @@ python3 tests/i3a.py --screens /tmp/capturas-i3a
 La plantilla corrige las representaciones admitidas y no interpreta álgebra libre ni razonamientos manuscritos. Las reservas se generan con parámetros enteros de 3 a 10 000 por familia de I3a. En rondas lejanas los números pueden crecer. La revisión de principiante fue simulada, sin alumnado real. WebKit y apertura directa por `file://` quedan para la auditoría final.
 
 Se consultaron los documentos de Diseño, las tres teorías, las dos fichas generales, la introducción y el examen formativo disponibles. Los originales de Saberes y MathBits citados en Diseño no figuran en el árbol de `de3baac`. Para A.2 y D.6 se siguió la síntesis curricular aprobada en Diseño.
+
+## Revisión docente R1–R3
+
+La revisión parte de `407f70a` en la misma rama. Se conservaron las 17 variantes fundamentales, las dos ampliaciones, la plantilla de racionales exactos, el esquema v4 y la clave `levelup.logarithms`.
+
+### R1 · Diversidad y evidencia
+
+Antes del cambio se reprodujeron el resultado 2 en las 40 simplificaciones, el 3 y el 1 fijos según la operación de transferencia y el patrón +, +, − en 160 expresiones de 3.3.
+
+- **Simplificar.** Los seis casos iniciales dan 2, −1, 0, 1/2, 2 y 3. En las reservas se varían el argumento combinado, los dos argumentos de partida y la base. Se incluyen potencias negativas y raíces exactas. [Ejemplo con resultado −1](R1-simplificar.png).
+- **Corregir y transferir.** Se combinan pasos previos válidos, una transformación falsa y uno o dos pasos que conservan el valor erróneo. Los dos argumentos centrales son múltiplos de cuatro distintos y mayores que uno. Así se evita que la suma coincida con el producto o que el cociente coincida con su inverso. En estas dos cadenas de cuatro pasos el [primer error está en el paso 3](R1-primer-error.png) y [en el paso 2](R1-misma-longitud.png). El laboratorio libre ofrece doce casos con datos de transferencia propios.
+- **Desarrollar y reducir.** Las cuatro variantes combinan productos sin divisor y cocientes con uno o dos factores debajo. En el desarrollo se respeta el orden natural de la fracción. Al reducir varía la posición de las restas. Se comprueban raíces arriba y abajo y la aceptación de letras reordenadas y fracciones sin simplificar. [Dos factores en el denominador](R1-dos-denominadores.png).
+
+### R2 · Interpretación de A y B
+
+La [captura del caso reproducido](R2-estrategia.png) muestra log₆(2) + log₆(18), con la opción de calcular por separado y las entradas 6, 36 y 2. Antes se marcaban las tres entradas como correctas. Ahora se explica la dificultad de expresar ambos valores parciales en el formato exacto y se suspende la corrección de los tres campos dependientes. Cambiar la estrategia actualiza las etiquetas y retira los mensajes anteriores. Se conservan el error y las ayudas tras cambiar de idioma y recargar. La corrección de la misma instancia queda como práctica con apoyo y un ejercicio análogo permite recuperar la independencia.
+
+Cuando ambos logaritmos tienen valor racional se admiten las dos vías exactas. Por ejemplo, log₄(2) + log₄(8) admite tanto 1/2 + 3/2 como log₄(16). Al introducir una base equivocada en una unión compatible, el aviso pide conservar la original. E14 se reserva para bases de partida distintas.
+
+### R3 · Hipótesis y práctica guiada
+
+Las hipótesis están visibles junto a las expresiones simbólicas en los tres modos y en ambos idiomas. [Condiciones en Demostrar](R3-condiciones.png). En Practicar, dos indicaciones distinguen los factores y sus signos al desarrollar, o los términos y su posición al reducir. Se adaptan a la presencia de un denominador. [Reducción guiada](R3-reduccion-guiada.png) · [Producto sin denominador](R3-producto.png). En Demostrar desaparece esa secuencia. Los campos siguen vacíos y el alumno elige cada elemento en ambas etapas.
+
+### Compatibilidad y comprobaciones
+
+Para recuperar una reserva se prueba el generador actual y, si la clave difiere, se reconstruye el ejercicio con los parámetros de la edición anterior. Solo se acepta una coincidencia completa. Las instancias iniciales retiradas siguen disponibles para sus registros anteriores y se conservan los índices 0–3 del laboratorio antiguo. Una comprobación adicional de las seis familias modificadas recorrió las 60 012 claves actuales, incluidas todas las reservas hasta el parámetro 10 000. No hubo duplicados ni claves compartidas con la edición anterior que hubieran cambiado de índice.
+
+| Prueba ejecutada en Chromium 156.0.8078.79 sin conexión | Resultado |
+|---|---|
+| `python3 tests/i1.py`, `python3 tests/i2a.py`, `python3 tests/i2b.py` | PASS · Se conservaron los tres programas sin cambios. |
+| `python3 tests/i3a.py` | PASS · 63 actividades iniciales y 331 reservas. El oráculo lee el MathML y usa fracciones exactas. Comprueba 40 reservas por familia revisada y siete por cada una de las otras 13. Comprueba cada igualdad de las cadenas y las transferencias, incluidos los doce casos libres. |
+| Compatibilidad v4 | PASS · Se cargó una partida creada con el HTML de `407f70a` con 18 instancias iniciales y 30 reservas. Se compararon datos, enunciados, eventos, respuestas de transferencia y laboratorio. Se reanudó una fracción incompleta con ayuda y error previos y se rechazó un parámetro manipulado. |
+| Interacción y presentación | PASS · Se probaron las dos estrategias, el cambio de método, el historial de ayudas, la recarga, las hipótesis en ES/EN y la retirada de la guía. Se generaron capturas con la opción `--screens` indicada arriba y se verificó el ancho en 1280 × 800 y 1366 × 768. |
+
+La prueba matemática por lectura del enunciado cubre la muestra indicada. El recorrido completo de claves solo comprueba identidad y compatibilidad de índices. Las respuestas siguen limitadas a las representaciones exactas de la plantilla. WebKit y la apertura directa por archivo local permanecen fuera de esta revisión.

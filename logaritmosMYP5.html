@@ -146,6 +146,7 @@ fieldset .row{gap:8px}
 .theory math{margin:4px}
 .reviews{max-height:300px;overflow:auto;padding:5px}
 @media(max-height:820px){.compact h1{font-size:1.55em}.compact .stack{gap:10px}.compact .problem{font-size:1.8em;padding:12px}.compact .theory{line-height:1.38}}
+.guideSteps{display:grid;gap:4px;padding-left:12px;border-left:3px solid var(--purple)}
 .lawFields{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:12px}
 .lawFields label{display:grid;gap:4px;font-size:.92em;grid-template-columns:minmax(0,1fr)}
 .lawFields input[type=text],.lawFields select{width:100%;padding:7px 10px;min-width:0;font-size:1.04em}
@@ -1124,6 +1125,9 @@ Object.assign(messages,{
  E11:'Una suma dentro del argumento no se reparte. Comprueba si hay factores.|A sum inside the argument does not split. Look for factors.',
  E12:'Sumar logaritmos de la misma base corresponde a multiplicar potencias. Revisa la operación interior.|Adding logs with the same base means multiplying powers. Check the operation inside.',
  E13:'Conserva el orden. El logaritmo que restas corresponde al denominador.|Keep the order. The log you subtract corresponds to the denominator.',
+ keepBase:'Conserva la base original al unir los logaritmos.|Keep the original base when combining the logs.',
+ compatible:'Las bases coinciden. Revisa si puedes aplicar directamente la propiedad.|The bases match. Check whether you can apply the law directly.',
+ exactRoute:'Los dos valores por separado no se pueden escribir como fracciones exactas en estos campos. Busca un primer paso que permita calcular sin redondear.|The two separate values cannot be written as exact fractions in these fields. Look for a first step that avoids rounding.',
  E14:'Compara las bases. Si difieren, calcula por separado o cambia de base antes de unir.|Compare bases. If they differ, calculate separately or change base before combining.',
  E15:'Distingue elevar el argumento de elevar el resultado. Solo el exponente del argumento pasa delante.|Distinguish raising the argument from raising the result. Only the argument’s exponent moves to the front.',
  E16:'Escribe la raíz como potencia. El índice divide al exponente del radicando.|Rewrite the root as a power. The index divides the exponent of the radicand.',
@@ -1161,7 +1165,7 @@ function basicLaw(kind,n){
  selectField('Operación|Operation',operation,literals(['+','−','·','÷']),v=>!out&&v==='+'&&!sub?'E12':'law'),
  selectField('Segundo argumento|Second argument',String(y),literals([x,y]))];
  if(kind==='product')inputs.push(selectField('¿También se puede separar el logaritmo de una suma en general?|Can the log of a sum also be split in general?','no',{yes:'Sí|Yes',no:'No|No'},'E11'));
- return {content:[base,...operandKey(x,y,sub)],inputs,layout:kind==='product'?[3,1]:[3],
+ return {symbolic:typeof x==='string',content:[base,...operandKey(x,y,sub)],inputs,layout:kind==='product'?[3,1]:[3],
  question:()=>out?t('Desarrolla en dos logaritmos','Expand into two logarithms'):t('Reduce a un solo logaritmo','Condense into one logarithm'),
  prompt:()=>math(out?inside:outside),theory:productLesson,
  guide:()=>tr(messages[sub?'E13':'E12']),
@@ -1181,7 +1185,7 @@ function baseCase(n){
  return {content:rows.map(([b,x,c,y])=>[b+'.'+x,c+'.'+y].sort().join('+')).sort(),
  question:()=>t('¿Se pueden unir directamente? Decide en cada caso.','Can you combine directly? Decide for each case.'),
  prompt:()=>rows.map((p,i)=>letter(i)+'　'+math(logPair(...p))).join('　　 '),
- inputs:rows.map(([b,,c],i)=>selectField(letter(i)+'|'+letter(i),b===c?'merge':'split',methods,'E14')),layout:[1,1],
+ inputs:rows.map(([b,,c],i)=>selectField(letter(i)+'|'+letter(i),b===c?'merge':'split',methods,b===c?'compatible':'E14')),layout:[1,1],
  theory:productLesson,guide:lawDomain,hints:()=>[t('Lee los subíndices.','Read the subscripts.'),tr(messages.E14),
  lessonLines(...rows.map(([b,x,c,y],i)=>letter(i)+' · '+(b===c?t('Misma base. ','Same base. ')+eq(L(b,atom(x)+times+atom(y)),atom(3)):
  t('Bases distintas, busca cada exponente.','Different bases, find each exponent.')+' '+math(pow(b,2)+equals+atom(x))+' '+math(pow(c,2)+equals+atom(y))+' '+math(atom(2)+plus+atom(2)+equals+atom(4))))) ]};
@@ -1194,7 +1198,7 @@ function powersLaw(kind,n){
  const draw=(mode,v)=>mode==='coef'?atom(v)+times+plain:mode==='power'?L(b,pow(x,v)):
  mode==='whole'?raised(brackets(plain),v):L(b,radical(atom(x),rational(v).n));
  const inner=draw(root?'root':'power',k),outer=draw('coef',e);
- return {content:[b,x,rational(e).key],question:()=>out?t('Escribe un múltiplo del logaritmo simple','Write a multiple of the simple logarithm'):
+ return {symbolic:true,content:[b,x,rational(e).key],question:()=>out?t('Escribe un múltiplo del logaritmo simple','Write a multiple of the simple logarithm'):
  root?t('Introduce el coeficiente mediante una raíz','Move the coefficient inside using a root'):t('Introduce el coeficiente como potencia','Move the coefficient inside as a power'),
  inputs:[selectField('¿Dónde va el valor?|Where does the value go?',form,{power:'Exponente del argumento|Exponent of the argument',whole:'Exponente del logaritmo|Exponent of the logarithm',coef:'Coeficiente delante|Coefficient in front',root:'Índice de la raíz|Root index'},'E15'),
  lawNumber('Valor|Value',out?e:k,'scale')],layout:[2],prompt:()=>math(out?inner:outer),theory:powerLesson,
@@ -1251,7 +1255,8 @@ const linearSteps=(terms,intermediate,initial='')=>equation(terms.map((term,i)=>
 function algebraSteps(terms,out,source,nested=false){
  const combined=L(10,productMath(terms));
  const steps=nested?[math(source),t('Divide cada exponente por el índice exterior.','Divide every exponent by the outer index.'),math(equals+combined)]:[out?math(source):linearSteps(terms,false)];
- return lessonLines(...steps,t('El denominador aporta los términos negativos. Los factores de arriba aportan los positivos.','Denominator terms are negative. Numerator factors give positive terms.'),
+ return lessonLines(...steps,terms.some(([,v])=>val(v)<0)?t('El denominador aporta los términos negativos. Los factores de arriba aportan los positivos.','Denominator terms are negative. Numerator factors give positive terms.'):
+ t('Al multiplicar los factores se suman los logaritmos.','Multiplying the factors adds their logs.'),
  linearSteps(terms,true,equals),out?t('Extrae los exponentes. Cada raíz divide por su índice.','Bring out the powers. Each root divides by its index.'):
  t('Los coeficientes pasan a exponentes. Multiplica los factores de cada parte.','Coefficients become exponents. Multiply the factors in each part.'),
  out?linearSteps(terms,false,equals):math(equals+combined));
@@ -1264,14 +1269,37 @@ function algebraLesson(){
 }
 const combination={many:'Combinación de logaritmos|Combination of logs',one:'Un único logaritmo|One logarithm'};
 const positions={p:'Numerador|Numerator',m:'Denominador|Denominator'},signs={p:'+|+',m:'−|−'};
-function algebraLaw(kind,n){
- const nested=kind==='nested',out=['expand','roots','nested'].includes(kind);
- const root=['roots','fractions'].includes(kind);
- const k=2+Math.floor(n/3),j=2+n%3;
+function algebraFactors(kind,n,previous){
+ const root=['roots','fractions'].includes(kind),group=Math.floor(n/3),k=2+group,j=2+n%3;
  const letters=['xyz','yzx','zxy'][n%3];
- const values=nested?[2*k,3,-2,-1]:[k,root?(kind==='fractions'&&j===2?'3/2':'1/'+j):n%2?1:j,-(1+n%4)];
- const inner=values.map((v,i)=>[letters[i]||'t',v]);
+ if(kind==='nested')return [2*k,3,-2,-1].map((v,i)=>[letters[i]||'t',v]);
+ const f=root?(kind==='fractions'&&j===2?'3/2':'1/'+j):n%2?1:j;
+ if(previous||n%6===0)return [[letters[0],k],[letters[1],f],[letters[2],-(1+n%4)]];
+ // Each group contains a product and quotients with one and two divisors.
+ // Keep the variable carrying k identifiable even when the display order changes.
+ const [a,b,c]=['yzx','zxy','xyz'][group%3];
+ const terms=n%3===0?[['x',k],['y',root?'-1/2':-2],['z',1]]:
+   n%3===1?[[a,k],[b,root?'-1/3':-1],[c,-2]]:
+   [[b,root?'1/4':2],[c,1],[a,k]];
+ if(group%2)terms.reverse();
+ return terms;
+}
+function algebraGuide(terms,out){
+ const hasDivisor=terms.some(([,v])=>val(v)<0);
+ const start=out?
+   hasDivisor?t('Observa el denominador. Cada factor de abajo dará un término que resta.','Look at the denominator. Each factor below gives a term to subtract.'):
+     t('Solo hay un producto. Separa sus factores en una suma de logaritmos.','There is only a product. Separate its factors into a sum of logs.'):
+   hasDivisor?t('Busca los términos que restan. Sus argumentos pasarán al denominador.','Find the terms being subtracted. Their arguments go in the denominator.'):
+     t('Todos los términos se suman. Sus argumentos se multiplican sin denominador.','All terms are added. Multiply their arguments without a denominator.');
+ const next=out?t('En cada fila elige signo y letra. Convierte el exponente en coeficiente.','In each row choose a sign and a letter. Turn the exponent into a coefficient.'):
+   t('En cada fila elige posición y letra. Convierte el coeficiente en exponente.','In each row choose a position and a letter. Turn the coefficient into an exponent.');
+ return '<span class="guideSteps"><span>1 · '+start+'</span><span>2 · '+next+'</span></span>';
+}
+function algebraLaw(kind,n,previous=false){
+ const nested=kind==='nested',out=['expand','roots','nested'].includes(kind);
+ const inner=algebraFactors(kind,n,previous);
  const terms=nested?inner.map(([x,v])=>[x,v+'/2']):inner;
+ const divisor=terms.find(([,v])=>val(v)<0);
  const source=out?L(10,nested?radical(productMath(inner),2n):productMath(inner)):linear(terms);
  const mode=out?'many':'one';
  const inputs=[selectField('Forma final|Final form',mode,combination)];
@@ -1286,10 +1314,10 @@ function algebraLaw(kind,n){
      return [x,{n:side==='p'?q.n:-q.n,d:q.d}];
    });
  }
- return {instruction:()=>t('Usa una fila por letra. Escribe 1 cuando el valor sea la unidad. Puedes usar fracciones (a/b) o decimales exactos.','Use one row per letter. Enter 1 for a unit value. Fractions (a/b) and exact decimals are accepted.'),content:algebraKey(terms),inputs,algebra:true,layout:[1,...terms.map(()=>3)],
+ return {instruction:()=>t('Usa una fila por letra. Escribe 1 cuando el valor sea la unidad. Puedes usar fracciones (a/b) o decimales exactos.','Use one row per letter. Enter 1 for a unit value. Fractions (a/b) and exact decimals are accepted.'),content:algebraKey(terms),inputs,algebra:true,symbolic:true,layout:[1,...terms.map(()=>3)],
  question:()=>out?t('Desarrolla en logaritmos simples','Expand into simple logs'):t('Reduce a un único logaritmo','Condense into a single logarithm'),
  prompt:()=>math(source),theory:algebraLesson,
- guide:()=>t('Localiza primero el denominador. Marca cada letra una sola vez y usa 1 si no ves exponente.','Find the denominator first. Use each letter once and use 1 for an unwritten exponent.'),
+ guide:()=>algebraGuide(terms,out),
  preview:values=>{
    const rows=read(values).filter(Boolean).map(([x,q])=>[x,q.n+'/'+q.d]);
    if(rows.some(([,v])=>v.length>32))return '';
@@ -1309,7 +1337,8 @@ function algebraLaw(kind,n){
  },
  hints:()=>[t('Separa las decisiones sobre signos y exponentes.','Consider signs and exponents separately.'),
  nested?t('La raíz exterior afecta también al denominador.','The outer root also applies to the denominator.'):
- t('Localiza la letra ','Find the letter ')+letters[2]+'. '+tr(messages.E13),
+ divisor?t('Localiza la letra ','Find the letter ')+divisor[0]+'. '+tr(messages.E13):
+   t('Empieza por la letra ','Start with the letter ')+terms[0][0]+'. '+tr(messages.E12),
  algebraSteps(terms,out,source,nested)]};
 }
 
@@ -1322,26 +1351,71 @@ function strategyLesson(){
  t('Al revisar un razonamiento comprueba cada signo de igualdad desde el principio.','When reviewing a solution check each equality from the start.'));
 }
 const routesLaw={merge:'Unir como producto|Combine as product',divide:'Unir como cociente|Combine as quotient',add:'Sumar argumentos|Add arguments',split:'Calcular por separado|Calculate separately'};
-function calculation(kind,n){
- const separate=kind==='separate',sub=n%2===1;
- const b=separate?n+3:6*(n+1),c=separate?b+1:b;
- const p=2+(n+1)%2,q=2+Math.floor(n/2)%2;
- const x=separate?b**p:sub?b*b*(b+1):2;
- const y=separate?c**q:sub?b+1:b*b/2;
- const source=logPair(b,x,c,y,sub);
- const inputs=[selectField('Primer paso para obtener un valor exacto|First step for an exact value',separate?'split':sub?'divide':'merge',routesLaw,
- v=>v==='add'?'E12':separate?'E14':'strategy')];
- inputs.push(lawNumber('A|A',separate?p:b,separate?'retry':'E14'),lawNumber('B|B',separate?q:b*b,separate?'retry':'law'));
- inputs.push(lawNumber('Resultado|Result',separate?sub?p-q:p+q:2,'total'));
+// The first examples include two ways of finding exact values. For later
+// pairs, t has a prime factor outside the base, so neither separate log
+// can be entered as an exact rational. Each cycle uses a new t.
+const firstCalculations=[
+ // base, subtract, x, y, combined argument, result, optional partial values
+ [6,false,2,18,36,2], [3,true,2,6,'1/3',-1], [5,false,3,'1/3',1,0],
+ [9,true,9,3,3,'1/2',[1,'1/2']], [4,false,2,8,16,2,['1/2','3/2']], [2,true,24,3,8,3]
+];
+const exactTargets=[
+ // base, subtract, numerator, denominator, result, first auxiliary factor
+ [9,false,3,1,'1/2',2], [5,true,1,1,0,3], [3,false,1,3,-1,2],
+ [2,true,4,1,2,3], [5,false,5,1,1,2], [4,true,1,2,'-1/2',3],
+ [2,false,8,1,3,5], [9,true,3,1,'1/2',4], [4,false,1,2,'-1/2',3],
+ [3,true,1,9,-2,5], [7,false,1,1,0,4], [5,true,5,1,1,2]
+];
+function exactPair(n,offset=0){
+ const [b,sub,u,d,e,start]=exactTargets[n%exactTargets.length];
+ const t=start+b*(3*Math.floor(n/exactTargets.length)+offset);
+ const other=sub?u*t+'/'+d:u+'/'+(d*t);
+ const [x,y]=sub||n%4===0?[other,t]:[t,other];
+ return [b,sub,x,y,u+'/'+d,e];
+}
+function calculationData(separate,n,previous){
+ const sub=n%2===1;
+ if(separate){
+   const b=n+3,p=2+(n+1)%2,q=2+Math.floor(n/2)%2;
+   return [b,sub,b**p,(b+1)**q,null,sub?p-q:p+q,[p,q]];
+ }
+ if(previous){
+   const b=6*(n+1);
+   return [b,sub,sub?b*b*(b+1):2,sub?b+1:b*b/2,b*b,2];
+ }
+ return firstCalculations[n]||exactPair(n-firstCalculations.length);
+}
+function calculation(kind,n,previous=false){
+ const separate=kind==='separate';
+ const [b,sub,x,y,target,result,partial]=calculationData(separate,n,previous);
+ const c=separate?b+1:b,source=logPair(b,x,c,y,sub);
+ const method=separate?'split':sub?'divide':'merge';
+ const inputs=[selectField('Primer paso para obtener un valor exacto|First step for an exact value',method,routesLaw,
+   v=>separate?'E14':v==='add'?'E12':v==='split'?'exactRoute':'law'),
+   lawNumber('A|A',separate?partial[0]:b,separate?'retry':'keepBase'),
+   lawNumber('B|B',separate?partial[1]:target,separate?'retry':'law'),lawNumber('Resultado|Result',result,'total')];
  const pair=[b+'.'+rational(x).key,c+'.'+rational(y).key];
- return {content:[sub?'-':'+',...operandKey(...pair,sub)],inputs,layout:[1,inputs.length-1],
+ const splitSteps=()=>lessonLines(t('Busca cada exponente.','Find each exponent.'),
+   eq(pow(b,partial[0]),atom(x))+'　'+eq(pow(c,partial[1]),atom(y)),
+   math(atom(partial[0])+(sub?minus:plus)+atom(partial[1])+equals+atom(result)));
+ return {content:[sub?'-':'+',...operandKey(...pair,sub)],inputs,layout:[1,3],strategyFields:true,
  question:()=>t('Elige el primer paso y calcula sin aproximar','Choose a first step and calculate exactly'),
  prompt:()=>math(source),theory:strategyLesson,guide:()=>tr(messages.strategy),
- instruction:()=>t('Si calculas por separado, escribe en A y B los dos valores en orden. Si unes, escribe la base en A y el nuevo argumento en B.','If working separately, enter the two values in order in A and B. If combining, put the base in A and the new argument in B.'),
+ instruction:()=>t('Usa valores exactos en A y B. Puedes escribir enteros, fracciones o decimales exactos.','Use exact values for A and B. Enter integers, fractions or exact decimals.'),
+ check:([route,a,bValue],res)=>{
+   if(route==='split'&&partial){
+     res[0]='ok';
+     res[1]=same(rational(a),partial[0])?'ok':'retry';
+     res[2]=same(rational(bValue),partial[1])?'ok':'retry';
+   }
+   // The other fields have no interpretation under an incompatible first step.
+   if(res[0]!=='ok')res.fill(null,1);
+ },
  hints:()=>[tr(messages.strategy),separate?tr(messages.E14):tr(messages[sub?'E13':'E12']),
- separate?lessonLines(t('Las bases son distintas. Busca cada exponente.','Different bases. Find each exponent.'),eq(pow(b,p),atom(x))+'　'+eq(pow(c,q),atom(y)),
- math(atom(p)+(sub?minus:plus)+atom(q)+equals+atom(sub?p-q:p+q))):
- lessonLines(lawRule(+sub),equation([L(b,sub?ratio(atom(x),atom(y)):atom(x)+times+atom(y)),equals+L(b,atom(b*b))]),eq(pow(b,2),atom(b*b)),eq(L(b,atom(b*b)),atom(2)))]};
+ separate?splitSteps():lessonLines(lawRule(+sub),
+   equation([L(b,sub?ratio(atom(x),atom(y)):atom(x)+times+atom(y)),equals+L(b,atom(target))]),
+   eq(pow(b,result),atom(target)),eq(L(b,atom(target)),atom(result)),
+   ...(partial?[t('También puedes calcular por separado.','You can also calculate separately.'),splitSteps()]:[]))]};
 }
 // Use integer units of the fourth decimal place, including the contribution
 // of log(10). The reciprocal basis log(5)=1-log(2) is also supported.
@@ -1376,39 +1450,73 @@ function knownLaw(kind,n){
  t('El cálculo directo con más cifras puede dar otro redondeo.','Using more digits in a direct calculation may give different rounding.'))]};
 }
 
-function repairCase(n,free=false){
- const sub=n%2===1,delay=n%4>=2,b=free?(sub?2:10):sub?3+Math.floor(n/2):15+5*n;
- const x=sub?3*b*b:5,y=sub?3:b*b/5;
- const initial=logPair(b,x,b,y,sub);
+// Positions count equalities, excluding the starting expression. Lengths
+// overlap across positions. A correct combination may precede the bad step.
+const errorPaths=[[0,2],[1,1],[2,1],[0,2],[1,2],[2,1],
+                  [1,2],[0,2],[1,2],[2,1],[0,2],[1,2]];
+const labStart=4,labCount=errorPaths.length;
+function repairData(n,free,previous){
+ if(previous){
+   const sub=n%2===1,delay=n%4>=2,b=free?(sub?2:10):sub?3+Math.floor(n/2):15+5*n;
+   const x=sub?3*b*b:5,y=sub?3:b*b/5,a=sub?2*b:b,c=sub?2:b*b;
+   const pair=logPair(b,x,b,y,sub);
+   return {b,sub,x,y,a,c,target:sub?b:b**3,result:sub?1:3,
+     prefix:delay?[pair+plus+L(b,atom(1)),pair]:[pair],after:1,content:[b,x,y,sub,delay,a,c]};
+ }
+ const [b,sub,a,c,target,result]=exactPair(n,free?2:1);
+ const [before,after]=errorPaths[n%errorPaths.length];
+ const u=2+n%5,v=u+1+(n*3)%4,x=4*u,y=4*v;
+ const pair=logPair(b,x,b,y,sub);
+ const combined=L(b,sub?ratio(atom(x),atom(y)):atom(x)+times+atom(y));
+ const expanded=L(b,atom(4)+times+atom(u))+(sub?minus:plus)+L(b,atom(y));
+ const prefix=before===0?[pair]:before===2?[expanded,pair,combined]:
+   n%3===1?[pair,combined]:[expanded,pair];
+ return {b,sub,x,y,a,c,target,result,prefix,after,
+   content:[b,x,y,sub,before,before===1&&n%3===1,after,...operandKey(rational(a).key,rational(c).key,sub)]};
+}
+function repairCase(n,free=false,previous=false){
+ const {b,sub,x,y,a,c,target,result,prefix,after,content}=repairData(n,free,previous);
  const bad=sub?ratio(atom(y),atom(x)):atom(x)+plus+atom(y);
- const steps=[...(delay?[initial]:[]),L(b,bad),L(b,sub?ratio(atom(1),atom(b*b)):atom(x+y))];
- const first=delay?initial+plus+L(b,atom(1)):initial;
- const a=sub?2*b:b,c=sub?2:b*b;
+ // x and y are different multiples of four, so x+y cannot equal xy,
+ // and y/x cannot equal x/y. All following steps preserve the wrong value.
+ const steps=[...prefix.slice(1),L(b,bad)];
+ if(after===2)steps.push(L(b,sub?ratio(atom(y/2),atom(x/2)):atom(2)+times+atom((x+y)/2)));
+ steps.push(L(b,sub?(previous?ratio(atom(1),atom(b*b)):atom(y+'/'+x)):atom(x+y)));
+ const first=prefix[0],position=prefix.length;
  const sign=sub?'÷':'·',rule=sub?'quotient':'product';
  const options={product:lawNames[0],quotient:lawNames[1],power:lawNames[2],root:lawNames[3]};
  const signals={mul:'x · y|x · y',sum:'x + y|x + y',div:'x / y|x / y',flip:'y / x|y / x'};
  const fix=sub?'div':'mul';
- const inputs=[selectField('Primer paso incorrecto|First incorrect step',delay?'2':'1',literals(steps.map((_,i)=>i+1)),'firstError'),
+ const inputs=[selectField('Primer paso incorrecto|First incorrect step',String(position),literals(steps.map((_,i)=>i+1)),'firstError'),
  selectField('Propiedad afectada|Law involved',rule,options),
  selectField('Argumento corregido|Corrected argument',fix,signals,v=>v==='sum'&&!sub?'E12':sub&&v==='flip'?'E13':'law'),
  selectField('Operación interior|Operation inside',sign,literals(['+','−','·','÷']),v=>!sub&&v==='+'?'E12':'law'),
- lawNumber('Argumento obtenido|New argument',sub?b:b**3),lawNumber('Valor final|Final value',sub?1:3,'total')];
- return {content:[b,x,y,sub,delay,a,c],inputs,layout:[3,3],
+ lawNumber('Argumento obtenido|New argument',target),lawNumber('Valor final|Final value',result,'total')];
+ return {content,inputs,layout:[3,3],
  before:{3:()=>'<b>'+t('Aplica la corrección a otro caso','Apply the correction to another case')+'</b>　'+math(logPair(b,a,b,c,sub))},
  question:()=>t('Localiza y corrige el primer error','Find and fix the first mistake'),
  prompt:()=>'<div class="chain">'+math(first)+steps.map((step,i)=>'<span><b>'+(i+1)+'</b>'+math(equals+step)+'</span>').join('')+'</div>',
- instruction:()=>t('Usa x para el primer argumento e y para el segundo. Corrige el paso con esas letras.','Call the first argument x and the second y. Use these letters for the correction.'),
+ instruction:()=>t('Usa x e y para los dos primeros argumentos del inicio. Corrige el paso con esas letras.','Use x and y for the first two arguments in the starting expression. Use them to correct the step.'),
  theory:strategyLesson,guide:()=>tr(messages.firstError),hints:()=>[tr(messages.firstError),
- (delay?t('Recuerda que el logaritmo de 1 vale 0. ','Recall that the log of 1 is 0. '):'')+tr(messages[sub?'E13':'E12']),
- lessonLines(t('Primer error en el paso ','First error at step ')+(delay?2:1)+'. '+tr(messages[sub?'E13':'E12']),
- math(L(b,sub?ratio(atom(x),atom(y)):atom(x)+times+atom(y))+equals+L(b,pow(b,2))+equals+atom(2)),
+ tr(messages[sub?'E13':'E12']),
+ lessonLines(t('Primer error en el paso ','First error at step ')+position+'. '+tr(messages[sub?'E13':'E12']),
+ equation([L(b,sub?ratio(atom(x),atom(y)):atom(x)+times+atom(y)),equals+L(b,atom(sub?x+'/'+y:x*y))]),
  t('Los pasos posteriores arrastran ese error. En el otro caso,','Later steps carry that error forward. In the new case,'),
- equation([L(b,sub?ratio(atom(a),atom(c)):atom(a)+times+atom(c)),equals+L(b,atom(sub?b:b**3)),equals+atom(sub?1:3)]))]};
+ equation([L(b,sub?ratio(atom(a),atom(c)):atom(a)+times+atom(c)),equals+L(b,atom(target)),equals+atom(result)]),
+ eq(pow(b,result),atom(target)))]};
+}
+function labErrorCase(index){
+ // v4 indices 0–3 still refer to the original four lab drafts.
+ return index<labStart?repairCase(index,true,true):repairCase(index-labStart,true);
 }
 function registerLaws(skill,names,make){
  for(const name of names.split(' ')){
    const extra=['nested','advanced'].includes(name);
-   family(skill,name,[0,1,2],{id:'laws.'+name,generate:n=>n,build:n=>make(name,n),
+   const expanded=name==='repair'||name==='simplify';
+   const count=expanded?6:3;
+   const revised=expanded||(skill==='3.3'&&!extra);
+   const previous=revised?n=>make(name,n,true):null;
+   family(skill,name,sequence(count,i=>i),{id:'laws.'+name,generate:n=>n+count-3,build:n=>make(name,n),previous,
      tags:extra?'X':skills[skill].tags.replace('X',''),difficulty:extra?4:3});
  }
 }
@@ -1418,7 +1526,7 @@ registerLaws('3.2','extract integer root fraction',powersLaw);
 registerLaws('3.3','expand roots reduce fractions nested',algebraLaw);
 registerLaws('3.4','separate simplify',calculation);
 registerLaws('3.4','known advanced',knownLaw);
-registerLaws('3.4','repair',(_,n)=>repairCase(n));
+registerLaws('3.4','repair',(_,n,previous)=>repairCase(n,false,previous));
 
 function structuredFields(a,r,results){
  const invalid=!validAttempt(results);
@@ -1431,6 +1539,11 @@ function structuredFields(a,r,results){
    const cells=a.inputs.slice(at,at+size).map(f=>{
      const i=at++,result=r.checked&&(!invalid||formatIssues.includes(results[i]))?results[i]:null;
      let label=tr(f.label),options=f.options;
+     if(a.strategyFields&&(i===1||i===2)){
+       const route=r.answers[0];
+       if(route==='split')label+=i===1?t(' · Primer logaritmo',' · First log value'):t(' · Segundo logaritmo',' · Second log value');
+       else if(route)label+=i===1?t(' · Base',' · Base'):t(' · Nuevo argumento',' · New argument');
+     }
      if(a.algebra&&i){
        if(one&&i%3===1){label=t('Posición','Position');options=Object.entries(positions).map(([k,v])=>[k,()=>tr(v)])}
        if(one&&i%3===0)label=t('Exponente','Exponent');
@@ -1453,7 +1566,7 @@ const lab3Links={'3.1':['powers'],'3.2':['powers'],'3.3':['errors'],'3.4':['stra
 const newWorkshop=()=>({
  powers:{m:3,n:2,op:0,prediction:'',shown:false,rule:'',previous:null},
  strategy:{index:0,method:'',reason:'',shown:false},
- errors:{index:0,answers:Array(6).fill(''),checked:false}
+ errors:{index:labStart,answers:Array(6).fill(''),checked:false}
 });
 const strategies3={...routesLaw,power:'Potencia o raíz|Power or root',known:'Usar el dato|Use given value',reject:'Rechazar el paso|Reject the step'};
 const reasons3={different:'Bases distintas|Different bases',same:'Producto que es potencia exacta|Product is an exact power',root:'Índice de la raíz|Root index',data:'Aproximación obligatoria|Required approximation',sum:'Suma dentro del argumento|Sum inside the argument'};
@@ -1478,8 +1591,8 @@ function workshopValid(w){
  for(const [v,opts] of [[s.method,strategies3],[s.reason,reasons3]])
    requireValid(typeof v==='string'&&(v===''||Object.hasOwn(opts,v)));
  shape(e,'index answers checked');
- requireValid(range(e.index,0,3)&&typeof e.checked==='boolean');
- validateAnswers(repairCase(e.index,true),e.answers);
+ requireValid(range(e.index,0,labStart+labCount-1)&&typeof e.checked==='boolean');
+ validateAnswers(labErrorCase(e.index),e.answers);
 }
 function powerExperiment({m,n,op:i}){
  const value=[m+n,m-n,m*n,m+'/'+n][i];
@@ -1514,7 +1627,7 @@ function workshopPage(id){
     (w.shown?'<div role="status" class="theory">'+(method===w.method&&reason===w.reason?t('¡Coincide!','It matches!'):t('Compara tu camino con esta propuesta.','Compare your approach with this suggestion.'))+
      ' '+tr(strategies3[method])+' · '+tr(reasons3[reason])+'<br>'+explain()+'</div>'+next:'');
  }else{
-   const a=repairCase(w.index,true),results=assess(a,w.answers);
+   const a=labErrorCase(w.index),results=assess(a,w.answers);
    content='<h3>'+a.question()+'</h3><div class="problem">'+a.prompt()+'</div>'+a.instruction()+'<fieldset class="stack freeFields">'+structuredFields(a,w,results)+'</fieldset>'+check+
     (w.checked&&correct(results)?'<div class="good" role="status">'+a.hints()[2]+'</div>'+next:'');
    aside+='<p>'+tr(messages.firstError)+'</p>';
@@ -1537,7 +1650,11 @@ function changeWorkshop(key,value){
 }
 function tryWorkshop(next){
  const id=state.route.split('/')[1],w=state.workshop[id];
- if(next)state.workshop[id]={...newWorkshop()[id],index:(w.index+1)%(id==='strategy'?strategy3Cases.length:4)};
+ if(next){
+   const index=id==='strategy'?(w.index+1)%strategy3Cases.length:
+     w.index<labStart?labStart:labStart+(w.index-labStart+1)%labCount;
+   state.workshop[id]={...newWorkshop()[id],index};
+ }
  else if(id==='errors')w.checked=true;
  else if(id==='powers'?rational(w.prediction):w.method&&w.reason)w.shown=true;
  else{document.querySelector('#labError').textContent=t('Completa tu predicción con valores válidos.','Complete your prediction with valid values.');return}
@@ -1562,6 +1679,16 @@ for(const f of families)for(const params of f.params){
  const a=instance(f,params);
  if(bank.has(a.key))throw Error(a.key);
  bank.set(a.key,a);
+}
+// Old v4 keys are never remapped to new maths. Only a saved record can
+// bring an obsolete exercise back, and it must reproduce the complete key.
+function previousInstance(f,n){
+ return instance({...f,build:f.previous,legacy:true},n);
+}
+const previousInitial=new Map();
+for(const f of families.filter(f=>f.previous))for(let n=0;n<3;n++){
+ const a=previousInstance(f,n);
+ if(!bank.has(a.key))previousInitial.set(a.key,a);
 }
 const available=id=>[...bank.values()].filter(a=>a.skill===id&&!a.legacy);
 // Rebuild reserve exercises from a bounded integer parameter, including after import.
@@ -1698,15 +1825,19 @@ function validate(data){
  const keys=new Set(),orders=[];
  for(const r of data.records){
    const generated=Object.hasOwn(r,'source');
-   let a=bank.get(r.key);
+   let a=bank.get(r.key)||previousInitial.get(r.key);
    if(generated){
      requireValid(Array.isArray(r.source)&&r.source.length===2);
      const [id,n]=r.source,f=families.find(f=>f.id===id&&!f.legacy&&(f.skill[0]==='1'||f.generate));
      requireValid(f&&Number.isInteger(n)&&n>=3&&n<=reserveLimit(f));
-     const rebuilt=reserveInstance(f,n);
+     let rebuilt=reserveInstance(f,n);
+     if(rebuilt.key!==r.key&&f.previous)rebuilt={...previousInstance(f,n),source:[id,n]};
      requireValid(rebuilt.key===r.key&&(!a||a.source?.[0]===id&&a.source[1]===n));
      a=rebuilt;restored.set(a.key,a);
-   }else requireValid(!a?.source);
+   }else{
+     requireValid(!a?.source);
+     if(previousInitial.has(r.key))restored.set(r.key,a);
+   }
    requireValid(a&&!keys.has(r.key)&&[0,1,2].includes(r.stage)&&[0,1,2,3].includes(r.help));
    const hasPrecision=Object.hasOwn(r,'decimals');
    shape(r,'key stage answers help open error checked order'+(generated?' source':'')+(a.steps?' step calc':'')+(hasPrecision?' decimals':''));
@@ -1881,7 +2012,9 @@ function choose(id,stage,prior,variant){
  const skip=prior?.key;
  const previous=skip&&bank.get(skip);
  if(previous?.tags==='X')variant=previous.variants[0];
- const pool=available(id).filter(a=>a.key!==skip&&(variant?a.variants.includes(variant):a.tags!=='X'));
+ const resumed=state.records.filter(r=>!r.order).map(r=>bank.get(r.key))
+   .filter(a=>a.legacy&&a.previous&&a.skill===id);
+ const pool=available(id).concat(resumed).filter(a=>a.key!==skip&&(variant?a.variants.includes(variant):a.tags!=='X'));
  const fresh=pool.filter(a=>!record(a.key));
  const pending=pool.filter(a=>record(a.key)&&!record(a.key).order);
  const similar=previous&&fresh.find(a=>a.id===previous.id);
@@ -1985,6 +2118,7 @@ function work(r){
  <div class="view"><form class="box stack ${a.layout?'lawWork':''}">
  ${r.stage===0?`<div class="theory">${a.theory(a.params)}</div>`:''}
  <h2>${a.question()}</h2>${a.inputs.every(f=>f.caption)?'':`<div class="problem">${a.prompt(a.params)}</div>`}
+ ${a.symbolic?'<small class="assumptions">'+t('Las letras representan factores positivos. La base es positiva y distinta de 1.','Letters represent positive factors. The base is positive and different from 1.')+'</small>':''}
  ${r.stage===1?`<p>${a.guide(a.params)}</p>`:''}
  ${a.instruction?'<small>'+a.instruction()+'</small>':a.template?`<div class="template">${a.template()}</div><small>${t('Sustituye A, B y C por números o por x. Usa a/b para las fracciones.','Replace A, B and C with numbers or x. Use a/b for fractions.')}</small>`:
  a.steps?`<small>${r.step===0?t('Escribe los dos enteros consecutivos entre los que está x.','Enter the consecutive integers surrounding x.'):r.step===1?t('Completa el cociente con los números A y B.','Fill in the quotient with numbers A and B.'):t('Usa la calculadora. Comprueba que x sigue dentro del intervalo.','Use the calculator. Check that x still lies inside the interval.')}</small>`:
@@ -2108,6 +2242,7 @@ main.addEventListener('input',e=>{
  }else{
    main.querySelector('#feedback').textContent='';
    const a=bank.get(r.key);
+   if(a.strategyFields&&i==='0'){refresh('[data-field="0"]');return}
    if(a.algebra&&i==='0'){
      // Signs and positions are separate decisions. Never translate them for the student.
      if((previousMode==='one')!==(r.answers[0]==='one'))for(let j=1;j<r.answers.length;j+=3)r.answers[j]='';

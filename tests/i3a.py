@@ -87,7 +87,9 @@ def logs(math):
 
 
 def exponent(b, x):
-    return next(i for i in range(-10, 11) if b**i == x)
+    # Test half-integer powers by squaring positive arguments, without floats.
+    assert b > 0 and b != 1 and x > 0
+    return next(F(i, 2) for i in range(-20, 21) if b**i == x*x)
 
 
 def factorisation(x):
@@ -164,6 +166,7 @@ def oracle(kind, markup, transfer):
         result = a*given[0] + (b*given[-1]) + c
         return ['2', str(a)] + ([str(b)] if b else []) + [str(c), str(result)]
     if kind == 'repair':
+        assert all(base == row[0][1] for case in cases for _, base, _ in case)
         values = list(map(argument_total, cases))
         first = next(i for i in range(1, len(values)) if values[i] != values[i-1])
         assert all(x == values[first] for x in values[first:])
@@ -180,6 +183,20 @@ def oracle(kind, markup, transfer):
     assert kind == 'simplify'
     x = argument_total(row)
     return ['merge' if b[0] == 1 else 'divide', str(a[1]), str(x), str(exponent(a[1], x))]
+
+
+def check_chains(cases):
+    positions, after, transfers = {}, set(), {}
+    for v, markup in cases:
+        size = len(ET.fromstring(markup).findall('.//math')) - 1
+        first = int(v[0])
+        assert 1 <= first < size
+        positions.setdefault(size, set()).add(first)
+        after.add(size-first)
+        transfers.setdefault(v[3], set()).add(F(v[-1]))
+    assert len(positions) >= 2 and all(len(p) >= 2 for p in positions.values())
+    assert len(after) >= 2 and set(transfers) == {'·', '÷'}
+    assert min(map(len, transfers.values())) >= 2
 
 
 def run(browser):
@@ -227,21 +244,23 @@ def run(browser):
     rows = js("""()=>{
       const rows=[];
       for(const f of families.filter(f=>f.build)){
-        for(let n=0;n<10;n++){
-          const a=n<3?instance(f,n):reserveInstance(f,n);
-          if(n<3&&!bank.has(a.key))throw Error(a.key);
+        const count=f.params.length;
+        const reserves=['expand','reduce','roots','fractions','simplify','repair'].includes(f.id.split('.')[1])?40:7;
+        for(let n=0;n<count+reserves;n++){
+          const a=n<count?instance(f,n):reserveInstance(f,n-count+3);
+          if(n<count&&!bank.has(a.key))throw Error(a.key);
           bank.set(a.key,a);
           main.innerHTML=work({key:a.key,stage:2,help:0,answers:a.inputs.map(()=>'')});
-          rows.push([a.key,n,a.id.split('.')[1],main.querySelector('.problem').innerHTML,
+          rows.push([a.key,n<count,a.id.split('.')[1],main.querySelector('.problem').innerHTML,
              main.querySelector('fieldset math')?.outerHTML||'',a.tags]);
         }
       }
       return rows;
     }""")
-    assert len(set(r[0] for r in rows)) == len(rows) == 190
+    assert len(set(r[0] for r in rows)) == len(rows) == 394
     assert len(Counter(r[2] for r in rows)) == 19
     solutions = {}
-    for key, n, kind, markup, transfer, tags in rows:
+    for key, initial, kind, markup, transfer, tags in rows:
         solutions[key] = oracle(kind, markup, transfer)
         assert tags == ('X' if kind in ('advanced', 'nested') else
                         'ET' if kind in ('product', 'sum', 'quotient', 'difference', 'bases',
@@ -267,7 +286,35 @@ def run(browser):
         }
       }
     }""", solutions)
-    print('PASS 57 initial and 133 reserve DOM exercises, rational oracle, labels, fields and examples')
+    assert sum(r[1] for r in rows) == 63
+    print('PASS 63 initial and 331 reserve DOM exercises, rational oracle, labels, fields and examples')
+    for initial in (True, False):
+        group = [(kind, solutions[key], markup) for key, is_initial, kind, markup, _, _ in rows
+                 if initial == is_initial]
+        simple = [v for k, v, _ in group if k == 'simplify']
+        for route in ['merge', 'divide']:
+            results = {F(v[-1]) for v in simple if v[0] == route}
+            assert len(results) >= 2
+            assert any(F(v[2]) != F(v[1])**2 for v in simple if v[0] == route)
+        results = {F(v[-1]) for v in simple}
+        assert min(results) < 0 < max(results) and 0 in results and any(e.denominator == 2 for e in results)
+        check_chains([(v, markup) for k, v, markup in group if k == 'repair'])
+        for kind in ['expand', 'roots', 'reduce', 'fractions']:
+            # The oracle reversed the visible terms before filling the template.
+            items = [v for k, v, _ in group if k == kind]
+            signs = {tuple(reversed(v[1::3])) for v in items}
+            assert {row.count('m') for row in signs} == {0, 1, 2}
+            assert len({tuple(v[2::3]) for v in items}) >= 2
+            if kind in ('reduce', 'fractions'):
+                assert any(row[1] == 'm' for row in signs)
+                if not initial:
+                    assert ('p', 'm', 'p') in signs and any(row[0] == 'm' for row in signs)
+            else:
+                assert all(list(row) == sorted(row, reverse=True) for row in signs)
+            if kind in ('roots', 'fractions'):
+                assert {sign for v in items for sign, value in zip(v[1::3], v[3::3])
+                        if F(value).denominator > 1} == {'p', 'm'}
+    print('PASS R1 diversity of exact values, operations, step positions, signs, roots and denominators')
     assert js("""()=>{
       const test=(name,v,code)=>assess(bank.get([...bank.keys()].find(k=>k.startsWith('laws.'+name+':'))),v).includes(code);
       return test('product',['x','+','y','yes'],'E11')&&test('sum',['x','+','y'],'E12')
@@ -326,13 +373,16 @@ def run(browser):
         assert loc('main [role=status]').is_visible()
         click('moreLab')
     js("go('workshop/errors')")
-    for i in range(4):
+    lab_cases = []
+    for i in range(12):
         values = oracle('repair', loc('.problem').inner_html(), loc('fieldset math').evaluate('m=>m.outerHTML'))
+        lab_cases.append((values, loc('.problem').inner_html()))
         fill(values)
         click('tryLab')
         page.reload()
         assert loc('.good').count() == 1
         click('moreLab')
+    check_chains(lab_cases)
     assert js("events().length===2&&progress(skills['3.4']).level===0")
     print('PASS first visit, keyboard, three stages, workshops, comparison, conclusion and no credit')
     start('3.1', 'bases')
@@ -537,6 +587,194 @@ def run(browser):
         submit()
         assert js("id=>current().error&&progress(skills[id],true).level===3", skill)
         print('PASS separate extra recovery, consolidation, no degradation', skill)
+
+
+    # R2. The same numbers mean different things after changing the strategy.
+    page.set_viewport_size({'width': 1280, 'height': 800})
+    js("state=fresh();go('home')")
+    start('3.4', 'simplify')
+    assert shown() == ['merge', '6', '36', '2']
+    click('help')
+    fill(['split', '6', '36', '2'])
+    submit()
+    assert js("current().error&&!current().order&&current().help===1")
+    assert loc('#msg0').inner_text() == js('tr(messages.exactRoute)')
+    assert 'Primer logaritmo' in loc('fieldset').inner_text()
+
+    def suspended():
+        assert not loc('fieldset small.ok').count()
+        for i in [1, 2, 3]:
+            assert not loc(f'#msg{i}').inner_text()
+            assert loc(f'[data-field="{i}"]').get_attribute('aria-invalid') == 'false'
+
+    suspended()
+    shot('R2-estrategia')
+    click('language')
+    page.reload()
+    suspended()
+    assert 'First log value' in loc('fieldset').inner_text()
+    assert js('current().error&&current().help===1')
+    fill(['merge'])
+    assert 'New argument' in loc('fieldset').inner_text()
+    assert not loc('#msg0').inner_text() and not loc('#feedback').inner_text()
+    fill(['3'], 1)
+    submit()
+    assert loc('#msg1').inner_text() == js('tr(messages.keepBase)')
+    click('language')
+    fill(['6'], 1)
+    submit()
+    assert js("current().order&&!events().at(-1).independent")
+    click('next')
+    assert js("bank.get(current().key).id==='laws.simplify'&&!current().error&&!current().help")
+    assert F(shown()[-1]) < 0
+    fill(shown())
+    submit()
+    assert js("events().at(-1).independent")
+    shot('R1-simplificar')
+    start('3.4', 'separate')
+    v = shown()
+    fill(['merge']+v[1:])
+    submit()
+    suspended()
+    assert loc('#msg0').inner_text() == js('tr(messages.E14)')
+    fill(v)
+    submit()
+    assert js("current().order&&!events().at(-1).independent")
+    assert js("""()=>{
+        const a=available('3.1').find(a=>a.id==='laws.bases');
+        return assess(a,['split','split'])[1]==='compatible'
+           &&assess(a,['merge','merge'])[0]==='E14';
+    }""")
+
+    def exercise(kind, index, stage=2):
+        js("""([kind,index,stage])=>{
+          state=fresh();
+          const f=families.find(f=>f.id==='laws.'+kind);
+          const a=instance(f,f.params[index]);
+          start(bank.get(a.key),stage);
+        }""", [kind, index, stage])
+
+    for index in (3, 4):
+        exercise('simplify', index)
+        a, b = list(logs(ET.fromstring(loc('.problem').inner_html())))
+        v = ['split', str(exponent(a[1], arithmetic(a[2]))),
+             str(exponent(b[1], arithmetic(b[2]))), shown()[-1]]
+        fill(v)
+        submit()
+        page.reload()
+        assert js('current().order&&events().at(-1).independent')
+    print('PASS R2 suspended feedback, changing methods, ES/EN, retained errors, E14 and exact alternatives')
+
+    exercise('repair', 2)
+    assert shown()[0] == '3'
+    fill(shown()[:3])
+    shot('R1-primer-error')
+    exercise('repair', 4)
+    assert shown()[0] == '2'
+    fill(shown()[:3])
+    shot('R1-misma-longitud')
+    # R3. Check all symbolic families, every stage and both languages with closed hints.
+    js("""()=>{
+      state=fresh();
+      for(const lang of ['es','en']){
+        state.lang=lang;
+        for(const a of bank.values()){
+          if(!['3.1','3.2','3.3'].includes(a.skill)||a.source||a.legacy)continue;
+          if(a.skill==='3.1'&&!a.prompt().includes('<mi>x</mi>'))continue;
+          for(const stage of [0,1,2]){
+            main.innerHTML=work({key:a.key,stage,help:0,open:false,answers:a.inputs.map(()=>'')});
+            const note=main.querySelector('form>.assumptions');
+            if(!note?.getClientRects().length||!note.innerText.includes(t('factores positivos','positive factors'))
+                ||!note.innerText.includes(t('distinta de 1','different from 1')))throw Error(a.key);
+            if(a.skill!=='3.3')continue;
+            const guide=main.querySelector('.guideSteps');
+            if((stage===1)!==!!guide||main.querySelectorAll('[data-field]').length!==a.inputs.length||
+               [...main.querySelectorAll('[data-field]')].some(e=>e.disabled||e.value))throw Error('scaffold '+a.key);
+            if(stage!==1)continue;
+            const expand=a.id==='laws.expand'||a.id==='laws.roots'||a.id==='laws.nested';
+            const denominator=expand?!!main.querySelector('.problem mfrac'):
+              [...main.querySelectorAll('.problem mo')].some(el=>el.textContent==='−');
+            const expected=expand?denominator?t('Observa el denominador','Look at the denominator'):
+              t('Solo hay un producto','There is only a product'):denominator?
+              t('Busca los términos que restan','Find the terms being subtracted'):
+              t('Todos los términos se suman','All terms are added');
+            if(!guide.innerText.includes(expected))throw Error(guide.innerText);
+          }
+        }
+      }
+    }""")
+    exercise('reduce', 1, 1)
+    v = shown()
+    assert v.count('m') == 2
+    fill(v[:4])
+    shot('R3-reduccion-guiada')
+    fill(v[4:], 4)
+    submit()
+    assert js('current().order')
+    shot('R1-dos-denominadores')
+    page.set_viewport_size({'width': 1366, 'height': 768})
+    exercise('roots', 2, 1)
+    shot('R3-producto')
+    exercise('extract', 1)
+    assert loc('.problem msup mi').text_content() == 'y' and loc('.problem msup mn').text_content() == '4'
+    shot('R3-condiciones')
+    print('PASS R3 permanent assumptions in all modes and languages, distinct guides, unfilled fields')
+
+    # Use the actual 407f70a generators to make historical records, including
+    # identical source indices with changed content, a draft and a live lab.
+    old = context.new_page()
+    prior = subprocess.check_output(['git', 'show', '407f70a:logaritmosMYP5.html'], cwd=root)
+    old.route(url, lambda route: route.fulfill(body=prior, content_type='text/html'))
+    js('localStorage.clear()')
+    old.goto(url)
+    snapshot = """()=>[state,events(),state.records.map(r=>{
+        const a=bank.get(r.key);return [a.prompt(a.params),a.before?.[3]?.()||''];
+    }),main.querySelector('.problem').innerHTML,main.querySelector('fieldset math').outerHTML]"""
+    old.evaluate("""()=>{
+        state=fresh();
+        const names=['expand','roots','reduce','fractions','simplify','repair'];
+        for(const name of names){
+          const f=families.find(f=>f.id==='laws.'+name);
+          for(const n of [0,1,2,3,4,5,39,10000]){
+            const a=n<3?instance(f,n):reserveInstance(f,n);
+            bank.set(a.key,a);
+            state.records.push({key:a.key,stage:2,answers:a.inputs.map(i=>String(i.expected)),
+               help:n===5?2:0,open:false,error:n===4,checked:true,order:state.records.length+1,
+               ...(n<3?{}:{source:a.source})});
+          }
+        }
+        const draft=state.records.pop();
+        Object.assign(draft,{order:0,checked:false,error:true,help:2,open:true});
+        draft.answers[4]='3/';
+        state.records.push(draft);
+        state.workshop.errors={index:3,answers:['2','quotient','div','÷','2','1'],checked:true};
+        go('workshop/errors');
+    }""")
+    before = old.evaluate(snapshot)
+    old.close()
+    page.reload()
+    assert js(snapshot) == before
+    assert js("""()=>{
+       const copy=structuredClone(state);
+       validate(copy);
+       copy.records.at(-1).source[1]--;
+       try{validate(copy);return false}catch{return true}
+    }""")
+    click('moreLab')
+    assert js('state.workshop.errors.index===labStart')
+    start('3.4', 'repair')
+    assert js('current()') == before[0]['records'][-1]
+    page.reload()
+    assert js('current()') == before[0]['records'][-1]
+    fill(shown())
+    submit()
+    assert js('current().order&&!events().at(-1).independent')
+    click('next')
+    assert js("!bank.get(current().key).legacy&&!current().order&&!current().help")
+    assert js('current().key') not in {r['key'] for r in before[0]['records']}
+    page.reload()
+    assert js("events().length===48&&bank.get(current().key).id==='laws.repair'")
+    print('PASS 407f70a v4 restoration, 18 initial and 30 reserve exercises, old lab and new retry')
 
 
     for width, height in [(1280, 800), (1366, 768)]:
