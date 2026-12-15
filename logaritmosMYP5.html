@@ -1,0 +1,754 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Level Up · Logaritmos</title>
+<style>
+:root{--ink:#302348;--purple:#6640c8;--deep:#5230a5;--line:#e6dff3;--muted:#655b78;--lav:#eee7ff;--mint:#d2f6e8}
+*{box-sizing:border-box}
+body{margin:0;min-width:1000px;color:var(--ink);font:16px/1.48 "Segoe UI",system-ui,sans-serif;background:radial-gradient(ellipse at 2% 12%,#eee9ff,transparent 52%),radial-gradient(ellipse at 100% 20%,#e7fbf4,transparent 50%),#fcfaf8;min-height:100vh}
+body.large{font-size:18px}
+.large .brand{font-size:1.04em}.large nav button{padding-inline:7px}.large .art{width:64px}
+button,input,select{font:inherit;color:inherit}
+button{border:1px solid var(--line);border-radius:13px;background:white;font-size:.92em;font-weight:650;cursor:pointer;padding:10px 15px;display:inline-flex;align-items:center;justify-content:center;gap:8px;box-shadow:0 2px 3px #30234808;transition:box-shadow .16s,background .16s}
+button:hover{background:#f7f4ff;box-shadow:0 3px 10px #38215b19;border-color:#baa3ef}
+:focus-visible{outline:3px solid #1857b1;outline-offset:3px}
+main:focus{outline:none}
+.primary,.selected{background:var(--purple);color:white;border-color:var(--purple);box-shadow:0 3px 0 var(--deep)}
+.primary:hover,.selected:hover{background:var(--deep)}
+.primary{padding:12px 21px;font-size:1em}
+.plain{background:transparent;box-shadow:none;border-color:transparent}
+.icon{width:20px;height:20px;flex:none;vertical-align:middle}
+.wrap{width:min(1160px,93%);margin:auto}
+header{background:#ffffffed;border-bottom:1px solid var(--line)}
+.row,.between,nav,.brand,.hero,.tools{display:flex;align-items:center;gap:12px}
+.between,nav{justify-content:space-between}
+.row{flex-wrap:wrap}
+nav{min-height:80px;gap:5px}
+nav button{padding:10px 11px;font-size:.89em}
+.brand{font-size:1.28em;padding:0;line-height:1.15;text-align:left;gap:10px;letter-spacing:-.7px;font-weight:800}
+.brand b{color:var(--purple)}
+.brand small,.eyebrow{display:block;color:var(--deep);font-size:.72rem;text-transform:uppercase;letter-spacing:1.35px;font-weight:800}
+.brand small{font-size:.62rem;margin-top:5px}
+.tools{gap:6px}
+.tools .active{color:var(--deep);background:var(--lav)}
+main{padding:28px 0 42px}
+h1,h2,h3,p{margin:0}
+h1,h2,h3{line-height:1.19;letter-spacing:-.035em}
+h1{font-size:2em}
+h2{font-size:1.52em}
+h3{font-size:1.18em}
+p{color:#554b68}
+small,.small{font-size:.86em;color:var(--muted)}
+.hero,.box,.tile,dialog{border:1px solid #fff;border-radius:24px;box-shadow:0 5px 16px #4224690c,0 1px 3px #4224690a;background:white}
+.hero{background:linear-gradient(112deg,#e1d6ff 0%,#efe5ff 34%,#ffeedb 100%);padding:24px 4% 24px 2%;gap:2%;position:relative;overflow:hidden}
+.hero .copy{flex:1}
+.hero h1{margin:4px 0 6px;font-size:clamp(27px,2.4vw,36px)}
+.hero .primary{margin-top:16px}
+.nova{width:18%;max-width:199px;flex:none}
+.summary{display:flex;align-items:center;gap:17px;border-left:1px solid #75559735;padding:15px 0 15px 3%;font-size:.92em}
+.ring{display:grid;place-items:center;width:87px;height:87px;background:conic-gradient(var(--purple) var(--pct),#fff9 0);border-radius:50%}
+.ring b{display:grid;place-items:center;width:71px;height:71px;background:#fff2e6;border-radius:50%;font-size:1.4em}
+.summary strong{display:block;font-size:1.55em}
+.section{margin:26px 0 16px}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.two{grid-template-columns:repeat(2,1fr)}
+.tile{display:flex;align-items:stretch;justify-content:flex-start;flex-direction:column;text-align:left;padding:21px 23px;font-size:1em;position:relative;gap:9px;min-height:208px;font-weight:400;background:linear-gradient(125deg,#ffffff47,transparent),var(--tint)}
+.tile:hover{background:var(--tint);box-shadow:0 6px 16px #372b5921;border-color:#fff}
+.tile:hover .go{background:var(--purple);color:white}
+.art{position:absolute;width:84px;right:15px;top:11px;transform:rotate(7deg)}
+.tile h3{max-width:73%;font-size:1.24em;min-height:2.38em;display:flex;align-items:center}
+.tile .eyebrow{color:var(--accent);font-size:.69em}
+.tile .desc{font-size:.91em;line-height:1.4;color:#504661}
+.foot{display:flex;align-items:center;gap:14px;margin-top:auto;padding-top:5px;font-size:.81em;font-weight:650}
+.go{margin-left:auto;background:white;color:var(--ink);border-radius:50%;height:34px;width:34px;display:grid;place-items:center;flex:none}
+meter{appearance:none;display:block;width:100%;height:7px;border-radius:8px;background:#39265b17;border:0;margin-top:7px}
+meter::-webkit-meter-bar{background:transparent;border:0;height:7px}
+meter::-webkit-meter-optimum-value{background:var(--purple);border-radius:6px}
+meter::-moz-meter-bar{background:var(--purple)}
+.foot>span:first-child{width:70%}
+.box{padding:24px}
+.stack{display:grid;gap:16px;align-content:start}
+.stack>*{min-width:0}
+.crumb{color:var(--deep);padding:5px 0}
+.tags{display:flex;gap:6px;flex-wrap:wrap}
+.tag,.pill{font-size:.78em;letter-spacing:0;border-radius:8px;background:#fff9;padding:4px 8px;font-weight:650;color:#463761}
+.tag{background:#f3effb}
+.X{background:#fff0c9}
+.T{background:#dcf6ec}
+.P{background:#e2f1ff}
+.pill{background:var(--lav)}
+.skill{display:grid;grid-template-rows:auto auto 1fr auto;gap:13px}
+.skill h3{font-size:1.32em}
+.view{display:grid;grid-template-columns:minmax(0,1.95fr) minmax(295px,1fr);gap:20px;align-items:start}
+.stage{display:flex;gap:8px}
+.stage button{flex:1}
+.notice,.good,.error,.theory{padding:14px 17px;border-radius:14px;background:#fff2da;color:#684115}
+.good{background:#daf8ed;color:#165c4f}
+.error{background:#ffe9e7;color:#902f33}
+.theory{background:#f4f0ff;color:var(--ink)}
+.problem{display:grid;place-items:center;padding:24px;border-radius:16px;background:#f7f5fc;font-size:2.2em}
+math{font-size:1.16em;font-family:math,"DejaVu Serif",serif}
+input,select{max-width:100%;background:#fff;border:1.5px solid #a798c8;border-radius:10px;padding:10px}
+input[type=text]{width:160px;font-size:1.18em}
+label{display:flex;align-items:center;gap:12px;font-weight:650}
+label:has(select){flex-wrap:wrap}
+[aria-invalid=true]{border:2px solid #b43638}
+ul{padding-left:22px;margin:0}
+li+li{margin-top:6px}
+details summary{color:var(--deep);font-weight:650;cursor:pointer}
+details[open] summary{margin-bottom:10px}
+dialog{width:min(620px,90%);padding:26px;color:inherit}
+dialog::backdrop{background:#21133866}
+#warning:empty,[hidden]{display:none}
+#warning{margin-top:14px}
+@media(max-width:1130px){nav button{padding:9px 7px}.brand{font-size:1.1em}.summary{gap:9px}.art{width:70px}.tile{padding:18px}}
+@media(max-height:800px){nav{min-height:67px}main{padding-top:18px}.hero{padding-block:15px}.nova{max-width:155px}.section{margin:17px 0 12px}.tile{min-height:186px;padding-block:16px;gap:6px}.grid{gap:14px}}
+</style>
+</head>
+<body>
+<header><nav class="wrap"></nav></header>
+<div id="warning" class="wrap notice" role="alert"></div>
+<main class="wrap" tabindex="-1"></main>
+<dialog aria-labelledby="modalTitle"></dialog>
+<script>
+'use strict';
+// Bilingual strings are paired at the point of definition. IDs never use translated text.
+const t=(es,en)=>state.lang==='es'?es:en;
+const tr=pair=>t(...pair.split('|'));
+const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;');
+const spaces=[
+ ['Descubre los logaritmos|Discover logarithms','Potencias, definición, equivalencias y condiciones de existencia.|Powers, definition, equivalent forms and conditions for existence.','#e8dfff','#5b39a9'],
+ ['Calcula con precisión|Calculate accurately','Cálculo exacto, raíces, estimación y cambio de base.|Exact values, roots, estimation and change of base.','#d6f5e8','#116452'],
+ ['El poder de las propiedades|The power of the laws','Productos, cocientes y estrategias para simplificar expresiones.|Products, quotients and strategies to simplify expressions.','#ffe3d4','#953f24'],
+ ['Encuentra lo desconocido|Find the unknown','Incógnitas, ecuaciones y parejas de soluciones.|Unknowns, equations and pairs of solutions.','#ffefbc','#81540b'],
+ ['Cambia de perspectiva|Change perspective','Patrones, funciones inversas y escalas logarítmicas.|Patterns, inverse functions and logarithmic scales.','#dceeff','#215787'],
+ ['Logaritmos en el mundo real|Real-world logarithms','Sonido, crecimiento, decrecimiento e investigación con datos.|Sound, growth, decay and data investigations.','#f8def0','#873065']
+];
+// Namespaced variant keys. X in a mixed skill describes only the additional track.
+const skills={};
+function skill(id,name,tags,description,variants){
+ const keys=Object.keys(variants).map(k=>id+'.'+k);
+ skills[id]={id,name,tags,description,space:Number(id[0]),required:keys,
+   labels:Object.fromEntries(keys.map((k,i)=>[k,Object.values(variants)[i]]))};
+}
+skill('1.1','El exponente perdido|The missing exponent','ET','Encuentra el exponente que transforma una base en la potencia indicada.|Find the exponent that gives the target power.',{
+ positive:'Entero positivo|Positive integer',zero:'Nulo|Zero',negative:'Negativo|Negative',fraction:'Fraccionario|Fractional',fractionBase:'Base fraccionaria|Fractional base'});
+skill('1.2','¿Qué es un logaritmo?|What is a logarithm?','ET','Relaciona base, argumento y resultado y decide qué operación necesitas.|Connect base, argument and result and choose the operation.',{
+ parts:'Elementos|Elements',meaning:'Interpretación y comprobación|Meaning and verification',operation:'Elegir operación|Choose an operation'});
+skill('1.3','Dos formas de decir lo mismo|Two ways to say the same thing','ET','Pasa de potencia a logaritmo y viceversa sin resolver la incógnita.|Convert between powers and logarithms without solving for the unknown.',{
+ logBase:'A logaritmo · base|To log · base',logExp:'A logaritmo · exponente|To log · exponent',logArg:'A logaritmo · argumento|To log · argument',powBase:'A potencia · base|To power · base',powExp:'A potencia · exponente|To power · exponent',powArg:'A potencia · argumento|To power · argument'});
+skill('1.4','Existencia, signo y tamaño|Existence, sign and size','T','Decide si existe el logaritmo y anticipa su signo según la base.|Check whether a logarithm exists and predict its sign from the base.',{
+ base:'Base inválida|Invalid base',arg:'Argumento inválido|Invalid argument',special:'Casos especiales|Special cases',above:'Base mayor que uno|Base above one',below:'Base entre cero y uno|Base between zero and one'});
+skill('2.1','Cálculo exacto|Exact calculation','ET','Calcula sin calculadora y comprueba el resultado con una potencia.|Calculate without a calculator and check with a power.',{
+ positive:'Entero positivo|Positive integer',one:'Argumento 1|Argument 1',same:'Argumento igual a la base|Argument equals base',decimal:'Argumento fraccionario o decimal|Fractional or decimal argument',negative:'Resultado negativo|Negative result',fraction:'Resultado fraccionario|Fractional result'});
+skill('2.2','Fracciones, raíces y bases comunes|Fractions, roots and common bases','ETX','Expresa la base y el argumento como potencias de un mismo número.|Express both base and argument as powers of one number.',{
+ common:'Base común|Common base',reciprocal:'Recíprocos|Reciprocals',root:'Raíces sencillas|Simple roots'});
+skill('2.3','Logaritmos decimales y neperianos|Common and natural logarithms','TPX','Reconoce las bases implícitas de log y ln y trabaja con potencias de 10 y de e.|Recognise the bases of log and ln and work with powers of 10 and e.',{
+ ten:'Potencias de 10|Powers of 10',tenRoot:'Raíces de 10|Roots of 10',e:'Potencias de e|Powers of e',eRoot:'Raíces de e|Roots of e'});
+skill('2.4','Estimación y cambio de base|Estimation and change of base','TPX','Acota el resultado, cambia de base y comprueba la precisión.|Bound the result, change base and check precision.',{
+ bounds:'Acotar|Bounds',log:'Con log|Using log',ln:'Con ln|Using ln',check:'Aproximar y comprobar|Approximate and check'});
+skill('3.1','Productos y cocientes|Products and quotients','ET','Transforma productos y cocientes en sumas y restas, y al revés.|Convert products and quotients to sums and differences and back.',{
+ product:'Producto|Product',sum:'Suma|Sum',quotient:'Cociente|Quotient',difference:'Diferencia|Difference',bases:'Compatibilidad de bases|Compatible bases'});
+skill('3.2','Potencias y raíces|Powers and roots','T','Conecta exponentes e índices de raíces con coeficientes.|Connect exponents and root indices to coefficients.',{
+ extract:'Extraer exponente|Extract exponent',integer:'Introducir entero|Move integer inside',root:'Desarrollar raíz|Expand root',fraction:'Introducir fracción|Move fraction inside'});
+skill('3.3','Desarrollar y reducir|Expand and condense','TX','Combina varias propiedades para escribir una expresión equivalente.|Combine laws to write an equivalent expression.',{
+ expand:'Desarrollar con enteros|Expand with integers',roots:'Desarrollar con raíces|Expand with roots',reduce:'Reducir productos y cocientes|Condense products and quotients',fractions:'Reducir fracciones|Condense fractions'});
+skill('3.4','Combinar propiedades y estrategias|Combine laws and strategies','ETX','Elige cómo simplificar, usa valores conocidos y corrige igualdades falsas.|Choose a strategy, use known values and correct false equations.',{
+ separate:'Cálculos separados|Separate calculations',simplify:'Simplificar|Simplify',known:'Valores conocidos|Known values',repair:'Corregir errores|Correct errors'});
+skill('4.1','Encuentra la incógnita|Find the unknown value','ET','Resuelve para la base, el argumento o el resultado y comprueba las condiciones.|Solve for base, argument or result and check conditions.',{
+ exp:'Exponente|Exponent',arg:'Argumento|Argument',base:'Base|Base',frac:'Exponente fraccionario|Fractional exponent',fracBase:'Base fraccionaria|Fractional base'});
+skill('4.2','Despeja el exponente|Isolate the exponent','TPX','Aísla la potencia y resuelve ecuaciones y modelos exponenciales.|Isolate the power and solve exponential equations and models.',{
+ exact:'Exacta|Exact',approx:'No exacta|Non-exact',factor:'Factor|Factor',model:'Modelo de base a|Base a model',natural:'Modelo de base e|Base e model'});
+skill('4.3','Ecuaciones logarítmicas|Logarithmic equations','X','Estudia el dominio y descarta soluciones incompatibles con la ecuación original.|Check the domain and reject candidates that violate the original equation.',{
+ single:'Un logaritmo|One logarithm',equal:'Igualdad|Equality',combined:'Combinación|Combination',invalid:'Candidato inválido|Invalid candidate'});
+skill('4.4','Infinitos caminos|Endless paths','ETX','Construye parejas positivas para una ecuación y explica el procedimiento.|Build positive solution pairs and explain the method.',{
+ same:'Misma base|Same base',different:'Bases distintas|Different bases',pair:'Pareja no entera o comprobación|Non-integer pair or verification',general:'Generalización|Generalisation'});
+skill('5.1','Sumar no es multiplicar|Adding and multiplying','TP','Distingue cambios aditivos y multiplicativos usando diferencias y cocientes.|Use differences and ratios to distinguish additive and multiplicative changes.',{
+ add:'Aditivo|Additive',grow:'Creciente|Growth',decay:'Decreciente|Decay',percent:'Porcentual|Percentage',irregular:'Irregular|Irregular'});
+skill('5.2','Funciones que se deshacen|Functions that undo each other','TX','Intercambia coordenadas y relaciona la exponencial con su inversa.|Swap coordinates to connect the exponential function with its inverse.',{
+ graph:'Reconocer gráficas|Identify graphs',swap:'Coordenadas|Coordinates',domain:'Dominio y recorrido|Domain and range',growth:'Crecimiento|Growth'});
+skill('5.3','Aprende a leer escalas logarítmicas|Learn to read logarithmic scales','P','Lee marcas, coloca puntos y relaciona distancias iguales con factores iguales.|Read ticks, plot points and relate equal distances to equal factors.',{
+ ticks:'Marcas|Ticks',valid:'Valores válidos|Valid values',distance:'Distancias|Distances',points:'Puntos|Points'});
+skill('5.4','Lo que esconden las gráficas|What graphs hide','TPX','Compara datos originales, ejes logarítmicos y datos transformados.|Compare raw data, logarithmic axes and transformed data.',{
+ axes:'Ejes y transformaciones|Axes and transformations',growth:'Crecimiento|Growth',decay:'Decrecimiento|Decay',irregular:'Irregularidad|Irregularity'});
+skill('6.1','El mundo del sonido|The world of sound','EP','Relaciona intensidad y nivel en decibelios y compara sus cambios.|Connect intensity and decibel level and compare their changes.',{
+ level:'Nivel|Level',intensity:'Intensidad|Intensity',factor:'Factores|Factors',double:'Duplicaciones|Doubling'});
+skill('6.2','¿Cuánto tardará en crecer?|How long will it take to grow?','TP','Elige un modelo de crecimiento e interpreta el tiempo en su contexto.|Choose a growth model and interpret time in context.',{
+ bacteria:'Bacterias|Bacteria',views:'Visualizaciones|Views',interest:'Interés compuesto|Compound interest',algae:'Algas con base e|Algae with base e'});
+skill('6.3','Cuando las cantidades disminuyen|When quantities decrease','TPX','Calcula cantidades restantes y tiempos a partir del ritmo de pérdida.|Calculate remaining amounts and times from the rate of decay.',{
+ amount:'Cantidad restante|Remaining amount',time:'Tiempo|Time',loss:'Pérdida porcentual|Percentage loss',half:'Vida media|Half-life'});
+skill('6.4','Investiga como un matemático|Investigate like a mathematician','TP','Analiza datos, representa patrones y comunica tus conclusiones con evidencias.|Analyse data, plot patterns and support conclusions with evidence.',{});
+const all=Object.values(skills), core=all.filter(s=>s.tags!=='X');
+const tracks={E:'📝 Examen|📝 Exam',T:'📚 Temario|📚 Syllabus',P:'🔬 Proyecto|🔬 Project',X:'⭐ Ampliación · Extra|⭐ Extension · Extra'};
+const levels=['Por explorar|Not explored','En desarrollo|Developing','Autónomo|Independent','Consolidado|Consolidated'];
+const stages=['Aprender|Learn','Practicar|Practise','Demostrar lo que sabes|Show what you know'];
+
+// Exact rational arithmetic for answers and canonical instance keys.
+function rational(raw){
+ const s=String(raw).trim().replaceAll('−','-').replace(',','.');
+ if(s.length>64)return null;
+ let n,d;
+ const f=s.match(/^([+-]?\d+)\s*\/\s*([+-]?\d+)$/);
+ if(f){n=BigInt(f[1]);d=BigInt(f[2])}
+ else if(/^[+-]?(?:\d+(?:\.\d+)?|\.\d+)$/.test(s)){
+   n=BigInt(s.replace('.',''));d=10n**BigInt(s.split('.')[1]?.length||0);
+ }else return null;
+ if(!d)return null;
+ if(d<0){n=-n;d=-d}
+ let a=n<0?-n:n,b=d;
+ while(b)[a,b]=[b,a%b];
+ n/=a;d/=a;
+ return {n,d,key:n+'/'+d,value:Number(n)/Number(d)};
+}
+function checkField(field,raw){
+ if(field.type==='choice'){
+   if(!field.options.some(([id])=>id===raw))return 'missing';
+   return raw===field.expected?'ok':'relation';
+ }
+ if(field.type==='quantity'){
+   if(!raw.endsWith(field.unit))return 'unit';
+   raw=raw.slice(0,-field.unit.length);
+ }
+ const v=rational(raw);
+ if(!v)return 'invalid';
+ if(field.domain&&!field.domain(v))return 'domain';
+ const equal=field.digits===undefined?v.key===rational(field.expected).key:
+   Math.abs(v.value-field.expected)<=0.5*10**(-field.digits);
+ if(equal)return field.form==='fraction'&&!raw.includes('/')?'form':'ok';
+ return field.diagnose?.(v)||'retry';
+}
+const messages={
+ unit:'Incluye la unidad indicada.|Include the required unit.',
+ invalid:'Escribe un número o fracción con denominador distinto de cero.|Enter a number or fraction with a non-zero denominator.',
+ missing:'Elige una opción.|Select an option.',
+ domain:'Revisa las condiciones del valor.|Check the conditions on this value.',
+ form:'Valor equivalente. Escríbelo como fracción.|Equivalent value. Write it as a fraction.',
+ relation:'Revisa qué número es la base y cuál es el resultado de la potencia.|Check which number is the base and which is the result of the power.',
+ E01:'Busca un exponente. Dividir el argumento por la base no comprueba la potencia.|Look for an exponent. Dividing the argument by the base does not check the power.',
+ E03:'Revisa el signo. Un exponente negativo da la potencia recíproca.|Check the sign. A negative exponent gives the reciprocal power.',
+ E05:'Revisa el índice de la raíz. El índice va en el denominador del exponente.|Check the root index. It belongs in the denominator of the exponent.',
+ retry:'Revisa el valor sustituyéndolo en la potencia.|Check the value by substituting it into the power.',
+ ok:'Correcto|Correct'
+};
+const math=body=>`<math>${body}</math>`;
+function atom(value){
+ const r=rational(value);
+ if(!r)return `<mi>${esc(value)}</mi>`;
+ return r.d===1n?`<mn>${r.n}</mn>`:`<mfrac><mn>${r.n}</mn><mn>${r.d}</mn></mfrac>`;
+}
+const pow=(b,e)=>`<msup>${atom(b)}${atom(e)}</msup>`;
+const log=(b,a)=>`<msub><mi>log</mi>${atom(b)}</msub>${atom(a)}`;
+const eq=(left,right)=>math(left+'<mo>=</mo>'+right);
+const decimal=v=>v.toLocaleString(state.lang,{maximumSignificantDigits:10,useGrouping:false});
+// Real-coordinate SVG axes shared by future plots. No implicit filtering or index spacing.
+function plot(points,x,y,fn){
+ const axis=(a,size)=>{
+   const transform=v=>{
+     if(!Number.isFinite(v)||(a.log&&v<=0))throw RangeError(t('Valor incompatible con la escala','Value incompatible with scale'));
+     return a.log?Math.log10(v):v;
+   };
+   const low=transform(a.min),span=transform(a.max)-low;
+   if(!(span>0))throw RangeError('axis');
+   return v=>size*(transform(v)-low)/span;
+ };
+ const X=axis(x,400),Y=axis(y,160);
+ const line=fn?Array.from({length:201},(_,i)=>{
+   const v=x.log?x.min*(x.max/x.min)**(i/200):x.min+(x.max-x.min)*i/200;
+   return X(v)+','+(160-Y(fn(v)));
+ }).join(' '):'';
+ const title=a=>esc(a.label)+' · '+(a.log?'log₁₀':t('lineal','linear'));
+ return `<svg viewBox="-70 -38 510 265" style="width:100%" fill="currentColor">
+ <text y="-15">${title(y)}</text><text x="200" y="215" text-anchor="middle">${title(x)}</text>
+ <path d="M0 0V160H400" stroke="currentColor" fill="none"/>
+ ${x.ticks.map(v=>`<text text-anchor="middle" x="${X(v)}" y="181">${decimal(v)}</text>`).join('')}
+ ${y.ticks.map(v=>`<path stroke="#ded5f5" d="M0 ${160-Y(v)}h400"/><text text-anchor="end" x="-7" y="${165-Y(v)}">${decimal(v)}</text>`).join('')}
+ <polyline stroke="#6640c8" stroke-width="2" fill="none" points="${line}"/>
+ ${points.map(([a,b],i)=>`<circle role="button" tabindex="0" data-point="${i}" aria-label="${decimal(a)} ; ${decimal(b)}" cx="${X(a)}" cy="${160-Y(b)}" r="6" fill="#5737ae" style="cursor:pointer"/>`).join('')}</svg>`;
+}
+// Activity definitions own prompts, fields and explanations. Only the two demo families are active.
+const families=[
+ {id:'power.positive',skill:'1.1',tags:'ET',variants:['1.1.positive'],difficulty:1,tools:[],
+  params:[[3,27,3],[2,32,5],[4,64,3],[5,625,4]],
+  question:()=>t('¿Qué exponente falta?','Which exponent is missing?'),
+  theory:()=>t('El exponente indica cuántas veces aparece la base como factor. ¿Cuántos factores hay aquí?','The exponent tells you how many times the base appears as a factor. How many factors are there here?')+
+   '<br>'+eq(pow(6,2),'<mn>6</mn><mo>·</mo><mn>6</mn><mo>=</mo><mn>36</mn>'),
+  guide:([b])=>t(`Empieza por ${b} y multiplica por ${b} hasta llegar al valor de la derecha. Cuenta los factores.`,`Start at ${b} and multiply by ${b} until you reach the right side. Count the factors.`),
+  prompt:([b,a])=>eq(pow(b,'x'),atom(a)),
+  fields:([b,a,e])=>[{label:'Exponente x|Exponent x',type:'number',expected:e,diagnose:v=>v.n<0?'E03':'retry'}],
+  hints:([b,a,e])=>[t('Piensa en la potencia como un producto.','Think of the power as a product.'),
+   t(`Dos factores dan ${b*b}. ¿Cuántos necesitas para llegar a ${a}?`,`Two factors give ${b*b}. How many do you need to reach ${a}?`),
+   eq(Array(e).fill(atom(b)).join('<mo>·</mo>'),atom(a))+' → '+eq(pow(b,e),atom(a))+' → '+eq(atom('x'),atom(e))]},
+ {id:'log.simpleRoot',skill:'2.1',tags:'ET',variants:['2.1.fraction'],difficulty:2,tools:[],
+  params:[[9,3,'1/2'],[16,2,'1/4'],[8,2,'1/3'],[25,5,'1/2']],
+  question:()=>t('Calcula el valor exacto y elige la igualdad que lo comprueba.','Find the exact value and choose the equality that verifies it.'),
+  theory:()=>t('Un logaritmo pregunta por un exponente. ¿Qué potencia de 36 da 6?','A logarithm asks for an exponent. What power of 36 gives 6?')+
+   '<br>'+eq(pow(36,'1/2'),'<msqrt><mn>36</mn></msqrt><mo>=</mo><mn>6</mn>')+' ↔ '+eq(log(36,6),atom('1/2')),
+  guide:([b,a,e])=>t(`Escribe ${b} como potencia de ${a}. Al elevar otra vez, multiplica los exponentes.`,`Write ${b} as a power of ${a}. When raising a power to a power, multiply the exponents.`),
+  prompt:([b,a])=>eq(log(b,a),atom('x')),
+  fields:([b,a,e])=>[
+   {type:'number',label:'Resultado x|Result x',expected:e,diagnose:v=>v.n<0?'E03':v.key===rational(rational(e).d).key?'E05':v.value===a/b?'E01':'retry'},
+   {type:'choice',label:'Comprobación|Verification',expected:'direct',
+    options:[['reverse',()=>eq(pow(a,'x'),atom(b))],['direct',()=>eq(pow(b,'x'),atom(a))],['swap',()=>eq(pow('x',b),atom(a))]].slice().sort(([u],[v])=>(b%3===0?1:-1)*u.localeCompare(v))}],
+  hints:([b,a,e])=>[t('Recuerda la definición de logaritmo.','Recall the definition of a logarithm.'),
+   t('Usa esta relación entre los dos números. ','Use this relationship between the numbers. ')+eq(pow(a,e.split('/')[1]),atom(b)),
+   eq(pow(b,'x'),atom(a))+' → '+eq(atom(e.split('/')[1])+atom('x'),atom(1))+' → '+eq(atom('x'),atom(e))+' · '+eq(pow(b,e),atom(a))]}
+];
+function identity(task,numbers,context=''){
+ return [task,...numbers.map(v=>rational(v).key),encodeURIComponent(context)].join(':');
+}
+const bank=new Map();
+for(const f of families)for(const params of f.params){
+ const key=identity('exponent',params.slice(0,2));
+ if(bank.has(key))throw Error(key);
+ bank.set(key,{...f,key,params,inputs:f.fields(params)});
+}
+const available=id=>[...bank.values()].filter(a=>a.skill===id);
+const assess=(a,answers)=>a.inputs.map((f,i)=>checkField(f,answers[i]));
+const validAttempt=results=>!results.some(r=>['missing','invalid','form','unit'].includes(r));
+const correct=results=>results.every(r=>r==='ok');
+// Reducer for completed, verified work in chronological order. Partial or reviewed work never enters.
+function mastery(required,events,extra=false,cases=false){
+ const seen=new Set(),covered=new Set();
+ let independent=0,level=0;
+ for(const e of events){
+   if(e.extra!==extra||!e.complete||seen.has(e.key))continue;
+   seen.add(e.key);
+   level=Math.max(1,level);
+   if(e.independent){
+     independent++;
+     for(const v of e.variants)if(required.includes(v))covered.add(v);
+   }
+   if(level===2&&e.independent&&(cases?seen.size:independent)>=3)level=3;
+   else if(level===1&&(cases?seen.size>=2&&independent>=1:
+     independent>=2&&required.length>0&&covered.size===required.length))level=2;
+ }
+ return {level,independent,covered,completed:seen.size};
+}
+const achievementIds=['eff_first','eff_explorer','eff_repair','eff_growth','eff_curious',
+ 'master_exp','master_props','master_paths','master_world','master_all'];
+// Pure local awards. Replaying a save reconstructs exactly the same event IDs.
+function awards(events){
+ const first=events.find(e=>e.complete);
+ return first?[{achievement:achievementIds[0],id:'levelup.logs.eff_first:'+first.key}]:[];
+}
+function events(){
+ return state.records.filter(r=>r.order).sort((a,b)=>a.order-b.order).map(r=>{
+   const a=bank.get(r.key);
+   return {key:r.key,skill:a.skill,variants:a.variants,extra:a.tags==='X',
+     complete:true,independent:!r.error&&r.help<2};
+ });
+}
+function progress(s,extra=s.tags==='X'){
+ const required=extra&&s.tags!=='X'?(extraVariants[s.id]||[]).map(k=>s.id+'.'+k):s.required;
+ const result=mastery(required,events().filter(e=>e.skill===s.id),extra,s.id==='6.4');
+ if(!result.level&&state.records.some(r=>{
+   const a=bank.get(r.key);return a.skill===s.id&&(a.tags==='X')===extra;
+ }))result.level=1;
+ return result;
+}
+const count=(list,threshold=2)=>list.filter(s=>progress(s,false).level>=threshold).length;
+// Save schema v1: bank keys encode exact parameters. Derive credit, coverage and awards, never trust imported totals.
+const STORAGE='levelup.logarithms';
+const fresh=()=>({version:1,lang:'es',large:false,route:'home',records:[]});
+const routes=['home','progress','exam','tools','settings','save',...spaces.map((_,i)=>'space/'+(i+1)),...all.map(s=>'skill/'+s.id)];
+function requireValid(value){if(!value)throw Error('schema')}
+function shape(obj,keys){
+ requireValid(obj&&typeof obj==='object'&&!Array.isArray(obj)&&Object.keys(obj).length===keys.split(' ').length&&
+   keys.split(' ').every(k=>Object.hasOwn(obj,k)));
+}
+function validate(data){
+ shape(data,'version lang large route records');
+ requireValid(data.version===1&&['es','en'].includes(data.lang)&&typeof data.large==='boolean');
+ requireValid(Array.isArray(data.records)&&data.records.length<=bank.size);
+ const keys=new Set(),orders=[];
+ for(const r of data.records){
+   shape(r,'key stage answers help open error checked order');
+   const a=bank.get(r.key);
+   requireValid(a&&!keys.has(r.key)&&[0,1,2].includes(r.stage)&&[0,1,2,3].includes(r.help));
+   keys.add(r.key);
+   requireValid([r.open,r.error,r.checked].every(v=>typeof v==='boolean')&&(!r.open||r.help>0));
+   requireValid(Array.isArray(r.answers)&&r.answers.length===a.inputs.length);
+   r.answers.forEach((v,i)=>requireValid(typeof v==='string'&&v.length<=64&&!/[\r\n\0]/.test(v)&&
+     (a.inputs[i].type!=='choice'||!v||a.inputs[i].options.some(([k])=>k===v))));
+   const result=assess(a,r.answers);
+   requireValid(Number.isInteger(r.order)&&r.order>=0&&!!r.order===(r.checked&&correct(result)));
+   if(r.checked&&validAttempt(result)&&!correct(result))requireValid(r.error);
+   if(r.order)orders.push(r.order);
+ }
+ requireValid(orders.sort((a,b)=>a-b).every((n,i)=>n===i+1));
+ requireValid(routes.includes(data.route)||[...keys].some(k=>data.route==='work/'+k));
+ return data;
+}
+let state=fresh(),snapshot=null,issue='';
+try{
+ snapshot=localStorage.getItem(STORAGE);
+ if(snapshot!==null)state=validate(JSON.parse(snapshot));
+}catch{issue=snapshot===null?'storage':'corrupt'}
+const issues={
+ storage:'No se pudo guardar en el navegador. Exporta una copia antes de salir.|Could not save in this browser. Export a copy before leaving.',
+ corrupt:'El guardado está dañado o es incompatible. Se conserva sin sobrescribir. Importa una copia válida.|The save is damaged or incompatible. It was left untouched. Import a valid backup.',
+ conflict:'El guardado ha cambiado en otra pestaña. Exporta tu trabajo y recarga para abrir la otra versión.|Another tab changed the save. Export your work and reload to open the other version.'
+};
+function warn(){
+ document.querySelector('#warning').textContent=issue?tr(issues[issue]):'';
+}
+function save(){
+ if(issue==='conflict'||issue==='corrupt')return warn();
+ try{
+   if(localStorage.getItem(STORAGE)!==snapshot)issue='conflict';
+   else{
+     const raw=JSON.stringify(state);
+     localStorage.setItem(STORAGE,raw);
+     snapshot=raw;issue='';
+   }
+ }catch{issue='storage'}
+ warn();
+}
+addEventListener('storage',e=>{
+ if((e.key===STORAGE||e.key===null)&&e.newValue!==snapshot){issue='conflict';warn()}
+});
+function exportSave(){
+ const url=URL.createObjectURL(new Blob([JSON.stringify(state,null,2)],{type:'application/json'}));
+ const link=document.createElement('a');
+ link.href=url;link.download='level-up-log.json';link.click();
+ setTimeout(()=>URL.revokeObjectURL(url),2000);
+}
+
+// Inline illustrations and shared controls
+const icons={
+ map:'M3 5l6-2 6 2 6-2v16l-6 2-6-2-6 2z M9 3v16m6-14v16',
+ chart:'M4 20v-6h3v6z M11 20V9h3v11z M18 20V4h3v16z',
+ tools:'M7 7V4h10v3 M2 8h20v12H2z M2 12q10 3 20 0 M10 13v2h4v-2',
+ save:'M4 3h13l4 4v14H3V3z M8 3v6h8V3M7 21v-8h10v8',
+ settings:'M9 4l1-2h4l1 2 3 2 2 .3 2 4-2 2v2l1 2-3 4-3-1-2 1-1 2H9l-1-3-2-1H4l-2-4 2-2v-2l-1-2 2-3 2 .1z M16 12a4 4 0 1 1-8 0 4 4 0 1 1 8 0',
+ arrow:'M4 12h16m-7-7 7 7-7 7',back:'M20 12H4m7-7-7 7 7 7',
+ exam:'M6 3h12v18H4V3z M8 8h6m-6 4h3m2 4 2 2 6-7',
+ globe:'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0 M2 12h20 M12 2q-9 10 0 20 9-10 0-20'
+};
+const icon=k=>`<svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="${icons[k]}"/></svg>`;
+const logo=`<svg width="41" height="41" viewBox="0 0 44 44" aria-hidden="true">
+ <rect width="44" height="44" rx="13" fill="#6842cd"/>
+ <path d="M11 23 22 13 33 23M11 32 22 22 33 32" stroke="white" fill="none" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+ <path d="M33 3l1.7 5L40 10l-5.3 2-1.7 5-2-5-5-2 5-2Z" fill="#ffdd62"/></svg>`;
+const nova=`<svg class="nova" viewBox="0 0 210 178" role="img" aria-label="Nova">
+ <ellipse cx="104" cy="158" rx="54" ry="7" fill="#6835af" opacity=".12"/>
+ <ellipse cx="105" cy="92" rx="100" ry="40" transform="rotate(-24 105 92)" stroke="white" stroke-width="2.5" stroke-dasharray="6 5" fill="none"/>
+ <g fill="#8554de"><path d="M37 18q2 15 14 16-12 2-14 16-3-14-15-16 12-1 15-16M166 107q2 15 15 16-13 2-15 17-3-15-15-17 12-1 15-16"/>
+ <circle cx="18" cy="96" r="4"/><circle cx="151" cy="31" r="3"/></g>
+ <path fill="#fff" d="M172 15l4 12 12 4-12 4-4 12-4-12-12-4 12-4zM43 120l3 9 9 3-9 3-3 9-3-9-9-3 9-3z"/>
+ <g transform="rotate(-9 105 85)">
+ <path d="M94 21Q103 3 113 21L132 56 172 62Q190 66 177 80L148 107 153 145Q155 164 138 155L103 136 67 154Q51 162 54 143L61 105 32 77Q20 63 38 60L77 55Z" fill="#ffb534" stroke="#542f60" stroke-width="4" stroke-linejoin="round"/>
+ <path d="M96 21Q103 8 111 22L130 59 170 65Q180 67 172 75L141 101 146 141Q147 150 138 146L104 126 64 147Q55 152 58 140L65 103 34 74Q27 65 40 63L80 58Z" fill="#ffdf58"/>
+ <path d="M85 58 102 26M46 69l24-3" stroke="#fff6b8" stroke-linecap="round" stroke-width="6"/>
+ <g fill="#ff9776"><ellipse cx="71" cy="99" rx="10" ry="6"/><ellipse cx="136" cy="99" rx="10" ry="6"/></g>
+ <g fill="#372247"><ellipse cx="81" cy="86" rx="6" ry="9"/><ellipse cx="127" cy="86" rx="6" ry="9"/>
+ <path d="M93 96Q104 100 115 96Q104 119 93 96Z" stroke="#372247" stroke-width="3" stroke-linejoin="round"/></g>
+ <circle cx="83" cy="83" r="2" fill="white"/><circle cx="129" cy="83" r="2" fill="white"/>
+ </g></svg>`;
+const drawings=[
+ '<path fill="#89dc80" d="M42 54Q10 59 8 24Q41 18 42 54"/><path fill="#49c58c" d="M42 45Q38 11 76 8Q79 43 42 45"/><path d="M42 70Q46 36 62 23M43 59 23 37" fill="none"/><path fill="#e69f72" d="M17 72Q42 47 67 72Z"/>',
+ '<circle cx="39" cy="45" r="32" fill="#ff877b"/><circle cx="39" cy="45" r="22" fill="white"/><circle cx="39" cy="45" r="11" fill="#ff877b"/><path d="m39 45 30-30" /><path fill="#ffd257" d="M56 28v-9L70 5v10h10L66 29Z"/>',
+ '<path fill="#aa8cf6" d="M16 20h19Q23 1 43 2Q58 3 51 20h17v18Q85 28 84 47Q83 60 68 54v18H50Q58 54 42 54Q25 54 33 72H16V53Q2 61 2 45Q2 31 16 38Z"/><path stroke="white" d="M23 32v-5h8"/>',
+ '<path fill="#a082ee" d="M46 52 56 44 78 67Q82 78 69 79Z"/><circle cx="34" cy="33" r="29" fill="#ffac69"/><circle cx="34" cy="33" r="22" fill="#fff"/><path d="m26 25 16 16m0-16L26 41" stroke-width="5"/>',
+ '<path d="M11 8v62h66" fill="none"/><path fill="#77cdb3" d="M20 69V52h11v17zm18 0V41h11v28zm18 0V29h11v40z"/><path d="M18 42Q55 28 65 7L52 9M65 7l4 12" fill="none" stroke="#6540bc" stroke-width="4"/>',
+ '<circle cx="42" cy="40" r="33" fill="#83d3ff"/><path fill="#68d5a1" d="M14 23Q24 6 43 7L36 18 24 21 29 30 18 33 16 41 9 40Q9 30 14 23ZM24 39l17 3 6 12-11 16-5-15-9-6ZM61 15l-9 13 4 10 12 3 4 10Q81 32 61 15Z"/><path d="M4 75h76M42 75v6" stroke-width="4"/>'
+];
+const art=i=>`<svg aria-hidden="true" class="art" viewBox="-8 -6 106 98"><g fill="#fff"><path d="M82 0l3 9 9 3-9 3-3 9-3-9-9-3 9-3zM6 60l3 8 8 3-8 3-3 8-3-8-8-3 8-3z"/></g><g stroke="#402c57" stroke-width="3.1" stroke-linecap="round" stroke-linejoin="round">${drawings[i]}</g></svg>`;
+const btn=(action,body,cls='',attrs='')=>`<button type="button" class="${cls}" data-action="${action}" ${attrs}>${body}</button>`;
+const tags=codes=>`<div class="tags">${[...codes].map(k=>`<span class="tag ${k}">${tr(tracks[k])}</span>`).join('')}</div>`;
+const spaceName=n=>t('Espacio ','Space ')+n;
+const menu=()=>t('Menú principal','Main menu');
+const pending=()=>t('Pendiente de implementación','Pending implementation');
+const bySpace=(n,list=all)=>list.filter(s=>s.space===n);
+const title=s=>s.id+' · '+tr(s.name);
+const main=document.querySelector('main'),dialog=document.querySelector('dialog');
+const pages={
+ home:['map','Espacios|Spaces'],progress:['chart','Mi progreso|My progress'],
+ tools:['tools','Herramientas|Tools'],save:['save','Guardar / Recuperar|Save / Restore'],
+ settings:['settings','Ajustes|Settings'],exam:['exam','Prepara el examen|Prepare for the exam']
+};
+function header(){
+ const logoText=t('Logaritmos','Logarithms');
+ document.title='Level Up · '+logoText;
+ return btn('home',logo+`<span><b>Level Up</b> · ${logoText}<small>${t('Matemáticas · 4.º ESO / MYP 5','Mathematics · MYP 5 / 4.º ESO')}</small></span>`,'brand plain',`aria-label="${menu()}"`)+
+ `<div class="tools">${Object.entries(pages).slice(0,4).map(([k,[i,label]])=>btn(k,icon(i)+tr(label),'plain '+(state.route===k?'active':''))).join('')}</div>
+ <div class="tools">${btn('language',icon('globe')+t('EN','ES'),'','aria-label="'+t('English','Español')+'"')}
+ ${btn('settings',icon('settings'),'','aria-label="'+tr(pages.settings[1])+'"')}</div>`;
+}
+function summary(){
+ const n=count(core),pct=Math.round(n*100/core.length);
+ return `<div class="summary"><div class="ring" style="--pct:${pct}%"><b>${pct}%</b></div>
+ <div>${t('Dominio fundamental','Core mastery')}<strong>${n} / ${core.length}</strong>${t('destrezas autónomas','independent skills')}</div></div>`;
+}
+function recommendation(){
+ const last=state.records.findLast(r=>!r.order&&r.help!==3);
+ if(last)return bank.get(last.key);
+ return [...bank.values()].find(a=>!record(a.key)&&a.variants.some(v=>!progress(skills[a.skill]).covered.has(v)))||
+   [...bank.values()].find(a=>!record(a.key))||bank.get(state.records.findLast(r=>!r.order)?.key);
+}
+function home(){
+ const next=recommendation(),r=next&&record(next.key);
+ return `<section class="hero">${nova}<div class="copy">
+ <span class="eyebrow">${t('Tu guía · Nova','Your guide · Nova')}</span>
+ <h1>${next?title(skills[next.skill]):t('Has terminado las demos','Demos complete')}</h1>
+ <p>${next?spaceName(skills[next.skill].space)+'　/　'+tr(stages[r?.stage??0]):t('El resto del recorrido está en desarrollo.','The rest of the course is in development.')}</p>
+ ${btn(next?'continue':'progress',(next?t('Continuar','Continue'):tr(pages.progress[1]))+icon('arrow'),'primary')}</div>${summary()}</section>
+ <div class="between section"><h2>${t('Espacios de aprendizaje','Learning spaces')}</h2>${btn('exam',icon('exam')+tr(pages.exam[1]))}</div>
+ <div class="grid">${spaces.map(([name,desc,tint,accent],i)=>{
+   const list=bySpace(i+1,core),n=count(list);
+   return btn('space/'+(i+1),`${art(i)}<span class="eyebrow">${spaceName(i+1).replace(' ',' 0')}</span>
+   <h3>${tr(name)}</h3><span class="desc">${tr(desc)}</span>
+   <span class="foot"><span>${n} / ${list.length} ${t('autónomas','independent')}<meter aria-label="${tr(name)}" max="${list.length}" value="${n}"></meter></span>
+   <span class="go">${icon('arrow')}</span></span>`,'tile',`style="--tint:${tint};--accent:${accent}"`);
+ }).join('')}</div>
+ <p class="small" style="margin-top:16px">${t('I1 · Demostraciones en 1.1 y 2.1. El resto de actividades está pendiente de implementación.','I1 · Demos in 1.1 and 2.1. All other activities are pending implementation.')}</p>`;
+}
+function back(n){
+ return btn(n?'space/'+n:'home',icon('back')+(n?t('Volver al espacio ','Back to space ')+n:menu()),'plain crumb');
+}
+// Stable extra variant IDs are not appended to fundamental requirements.
+const extraVariants={
+ '2.2':['combinedRoots'],'2.3':['advancedNatural'],'2.4':['chainedBase'],
+ '3.3':['nested'],'3.4':['advanced'],'4.2':['algebraicExponent'],'4.4':['parametric'],
+ '5.2':['formal'],'5.4':['slope'],'6.3':['cooling']
+};
+function variantList(s){
+ const p=progress(s);
+ if(s.id==='6.4')return t('Dos expedientes completos, al menos uno independiente. Un tercero independiente para consolidar.','Complete two cases, at least one independently. Consolidate with a third independent case.');
+ return `<ul class="small">${s.required.map(k=>`<li>${tr(s.labels[k])} · ${p.covered.has(k)?t('Demostrada','Demonstrated'):t('Pendiente','Pending')}</li>`).join('')}</ul>`;
+}
+function card(s,detail=false){
+ const has=available(s.id).length>0;
+ return `<article class="box skill"><div class="between"><span class="eyebrow">${t('Destreza','Skill')} ${s.id}</span><span class="pill">${tr(levels[progress(s).level])}</span></div>
+ <h3>${tr(s.name)}</h3>${detail?variantList(s):`<p>${tr(s.description)}</p>`}
+ ${tags(s.tags)}<div class="between"><small>${has?t('Demostración I1','I1 demo'):pending()}</small>${btn('skill/'+s.id,t('Ver destreza','View skill')+icon('arrow'),has?'primary':'')}</div></article>`;
+}
+function space(n){
+ return `<div class="stack"> <div>${back()}</div><span class="eyebrow">${spaceName(n)}</span><h1>${tr(spaces[n-1][0])}</h1>
+ <div class="grid two">${bySpace(n).map(s=>card(s)).join('')}</div></div>`;
+}
+function panel(){
+ return `<div class="stack"><div>${back()}</div><h1>${tr(pages.progress[1])}</h1>
+ <div class="box between">${summary()}<div><h3>${count(core,3)} / 23 ${t('consolidadas','consolidated')}</h3>
+ ${t('Esfuerzo · Actividades completadas','Effort · Completed activities')} · ${events().length}
+ <p>${awards(events()).length?t('🐾 Primera huella','🐾 First footprint'):t('Sin huellas aún','No footprints yet')}</p></div>
+ <div>${tags('X')}<p>${events().filter(e=>e.extra).length} ${t('actividades completadas','completed activities')}</p></div></div>
+ ${spaces.map(([name],i)=>{
+ const list=bySpace(i+1,core);
+ return `<h2>${spaceName(i+1)} · ${tr(name)} · ${count(list)}/${list.length}</h2><div class="grid two">${list.map(s=>card(s,true)).join('')}</div>`;
+ }).join('')}<h2>${tr(tracks.X)}</h2>${card(skills['4.3'],true)}</div>`;
+}
+
+// Common learning journey
+const record=key=>state.records.find(r=>r.key===key);
+function choose(id,stage,skip){
+ const pool=available(id).filter(a=>a.key!==skip);
+ return pool.find(a=>record(a.key)?.stage===stage&&!record(a.key).order)||
+   pool.find(a=>!record(a.key))||pool.find(a=>!record(a.key).order);
+}
+function start(a,stage){
+ const prev=record(a.key);
+ if(prev&&!prev.order)prev.stage=stage;
+ if(!prev){
+   state.records.push({key:a.key,stage,answers:a.inputs.map(()=>''),help:0,open:false,error:false,checked:false,order:0});
+ }
+ go('work/'+a.key);
+}
+function skillHeading(s,codes=s.tags){
+ return `<div class="between">${back(s.space)}${tags(codes)}</div><h1>${title(s)}</h1>`;
+}
+function skillPage(s){
+ const demos=available(s.id);
+ const records=state.records.filter(r=>bank.get(r.key).skill===s.id);
+ return `<div class="stack">${skillHeading(s)}<p>${tr(s.description)}</p><div class="view">
+ <section class="stack box"><h2>${t('Tu recorrido','Your path')}</h2>
+ ${demos.length?`<div class="notice">${t('Demostración I1 · Solo está disponible una variante. Las demás están pendientes de implementación.','I1 demo · Only one variant is available. The others are pending implementation.')}</div>
+ ${records.length===demos.length&&records.every(r=>r.order)?
+      '<p>'+t('Has completado las demostraciones. Puedes revisar tus respuestas.','All demos complete. Review your answers below.')+'</p>':
+      stages.map((label,i)=>btn('begin/'+s.id+'/'+i,tr(label)+icon('arrow'),i===0?'primary':'')).join('')}
+ ${records.length?`<h3>${t('Tus actividades','Your activities')}</h3>${records.map(r=>btn('work/'+r.key,
+ tr(stages[r.stage])+' · '+bank.get(r.key).prompt(bank.get(r.key).params)+' · '+(r.order?t('Revisar','Review'):t('Reanudar','Resume')))).join('')}`:''}`:
+ stages.map(label=>`<div class="theory">${tr(label)} · ${pending()}</div>`).join('')}
+ ${s.tags.length>1&&s.tags.includes('X')?`<p>${t('Solo algunas actividades son de ampliación. Se registran por separado.','Only some activities are extensions. They are tracked separately.')}</p>`:''}
+ </section><aside class="box stack"><h3>${tr(levels[progress(s).level])}</h3>
+ <b>${s.tags==='X'?tr(tracks.X):t('Evidencias fundamentales','Core evidence')}</b>${variantList(s)}</aside></div></div>`;
+}
+function fieldInput(f,i,r,result){
+ const attrs=`data-field="${i}" aria-describedby="msg${i}" aria-invalid="${!!result&&result!=='ok'}"`;
+ const message=`<small id="msg${i}">${result?tr(messages[result]):''}</small>`;
+ if(f.type==='choice')return `<fieldset style="border:0;padding:0;margin:0"><legend>${tr(f.label)}</legend>
+ <div class="row">${f.options.map(([k,label])=>`<label class="theory" style="font-size:1.12em"><input type="radio" name="f${i}" ${attrs} value="${k}" ${k===r.answers[i]?'checked':''}>${label()}</label>`).join('')}</div>${message}</fieldset>`;
+ return `<div><label>${tr(f.label)} <input type="text" maxlength="64" autocomplete="off" ${attrs} value="${esc(r.answers[i])}"></label>${message}</div>`;
+}
+function feedback(r,results){
+ if(!r.checked)return '';
+ if(r.order)return `<div class="good" role="status"><b>${t('¡Correcto!','Correct!')}</b> ${r.error||r.help>=2?
+ t('Práctica completada con apoyo. Prueba otra instancia para demostrar autonomía.','Supported practice completed. Try another instance to show independence.'):
+ t('Evidencia independiente registrada.','Independent evidence recorded.')}</div>`;
+ return `<div role="status" class="${validAttempt(results)?'error':'notice'}">${validAttempt(results)?
+ t('Revisa los campos indicados y vuelve a intentarlo.','Check the marked fields and try again.'):
+ t('Completa el formato indicado. Esto no cuenta como fallo.','Complete the required format. This does not count as a mistake.')}</div>`;
+}
+function helpPanel(a,r){
+ const names=['Orientación general|General guidance','Pista específica|Specific hint','Solución completa|Full solution'];
+ const hints=a.hints(a.params);
+ return `<aside class="stack box"><div class="row">${nova}<h3>${t('Ayuda de Nova','Nova’s help')}</h3></div>
+ <p class="small">${t('La orientación general conserva la autonomía. Una pista específica, ver la solución o un error matemático convierten este ejercicio en práctica con apoyo.','General guidance preserves independence. A specific hint, seeing the solution or a mathematical error turns this exercise into supported practice.')}</p>
+ ${r.help?btn('toggle',r.open?t('Ocultar ayudas','Hide help'):t('Mostrar ayudas','Show help')):''}
+ ${r.open?hints.slice(0,r.help).map((h,i)=>`<div class="theory"><b>${tr(names[i])}</b><br>${h}</div>`).join(''):''}
+ ${r.help<3&&!r.order?btn('help',tr(names[r.help])):''}
+ <small>${r.error||r.help>=2?t('Práctica con apoyo','Supported practice'):t('Sin errores ni ayuda específica','No errors or specific help')}</small>
+ </aside>`;
+}
+function work(r){
+ const a=bank.get(r.key),s=skills[a.skill],results=assess(a,r.answers);
+ const nextStage=Math.min(2,r.stage+1),next=choose(s.id,nextStage,r.key);
+ const invalid=r.checked&&!validAttempt(results);
+ return `<div class="stack">${skillHeading(s,a.tags)}
+ <div class="between">${btn('skill/'+s.id,t('Ver recorrido','View path'))}
+ <span class="eyebrow">${t('Demo I1','I1 demo')} · ${tr(stages[r.stage])}</span>
+ <small>${a.tools.includes('calculator')?t('Calculadora permitida','Calculator allowed'):t('Sin calculadora','No calculator')}</small></div>
+ <div class="view"><form class="box stack">
+ ${r.stage===0?`<div class="theory">${a.theory()}</div>`:''}
+ <h2>${a.question()}</h2><div class="problem">${a.prompt(a.params)}</div>
+ ${r.stage===1?`<p>${a.guide(a.params)}</p>`:''}
+ <small>${t('Usa un entero, un decimal exacto o una fracción (a/b).','Use an integer, an exact decimal or a fraction (a/b).')}</small>
+ <fieldset class="stack" style="border:0;margin:0;padding:0" ${r.order?'disabled':''}>
+ ${a.inputs.map((f,i)=>fieldInput(f,i,r,r.checked&&(!invalid||['invalid','missing','form','unit'].includes(results[i]))?results[i]:null)).join('')}</fieldset>
+ <div id="feedback">${feedback(r,results)}</div>
+ ${!r.order?`<button class="primary" type="submit">${t('Comprobar','Check')}</button>`:`<p>${a.hints(a.params)[2]}</p>`}
+ ${r.order||r.help===3?next?btn('next',t('Siguiente actividad','Next activity')+icon('arrow'),r.order?'primary':''):
+ `<p>${t('No quedan más ejemplos nuevos de esta demo.','There are no new examples left in this demo.')}</p>${btn('skill/'+s.id,t('Ver recorrido','View path'))}`:''}
+ </form>${helpPanel(a,r)}</div></div>`;
+}
+// Secondary pages
+function scaleExample(){
+ const data=[[0,.1],[1,1],[2,10],[3,100]];
+ return plot(data,{label:'t (s)',min:0,max:3,ticks:[0,1,2,3]},
+   {label:'Q (g)',min:.1,max:100,log:true,ticks:[.1,1,10,100]})+
+   `<output id="point">${t('Selecciona un punto con el ratón o con Tab e Intro.','Select a point with the mouse or Tab and Enter.')}</output>`;
+}
+function other(page){
+ const details={
+ exam:()=>['Repaso inteligente|Smart review','Simulacro fiel|Practice exam','Reto global|Global challenge'].map(v=>`<p>${tr(v)} · ${pending()}</p>`).join(''),
+ tools:()=>`<div class="grid two"><div class="stack"><h3>${t('Ejemplo de eje logarítmico','Logarithmic axis example')}</h3>
+ <p>${t('Datos de ejemplo. Cada segundo la masa se multiplica por diez.','Sample data. Mass increases tenfold every second.')}</p>${scaleExample()}</div>
+ <div class="stack"><h3>${pending()}</h3>${['Calculadora|Calculator','Explorador de funciones|Function explorer','Comparador de escalas|Scale comparison','Tabla de propiedades|Laws table'].map(v=>`<p>${tr(v)}</p>`).join('')}</div></div>`,
+ settings:()=>`<label><input id="large" type="checkbox" ${state.large?'checked':''}>${t('Texto grande','Large text')}</label><div>${btn('language',icon('globe')+t('English','Español'))}</div>`,
+ save:()=>`<p>${t('Guardado automático en este navegador y origen. En modo privado, al mover el HTML o al borrar datos puedes perder el progreso. Exporta una copia para cambiar de equipo.','Autosave uses this browser and origin. Private mode, moving the HTML or clearing data may lose progress. Export a copy to switch computers.')}</p>
+ <div class="row">${btn('export',t('Exportar progreso','Export progress'),'primary')}${btn('import',t('Importar JSON','Import JSON'))}</div>
+ <input type="file" id="file" accept=".json,application/json" hidden><div id="importStatus" role="status"></div>`
+ };
+ return `<div class="stack"><div>${back()}</div><h1>${tr(pages[page][1])}</h1><div class="box stack">${details[page]()}</div></div>`;
+}
+function render(){
+ document.documentElement.lang=state.lang;
+ document.body.classList.toggle('large',state.large);
+ document.querySelector('nav').innerHTML=header();
+ const [page,id]=state.route.split('/');
+ const r=record(state.route.slice(5));
+ main.innerHTML=page==='home'?home():page==='space'?space(+id):page==='skill'?skillPage(skills[id]):
+  page==='work'?work(r):page==='progress'?panel():other(page);
+ warn();
+}
+function go(route){
+ state.route=route;
+ // Keep the most recently visited draft last, independent of evidence order.
+ const draft=current();
+ if(draft&&!draft.order)state.records=[...state.records.filter(r=>r!==draft),draft];
+ save();render();main.focus({preventScroll:true});scrollTo(0,0);
+}
+function current(){return state.route.startsWith('work/')&&record(state.route.slice(5))}
+function refresh(selector){
+ save();render();
+ (main.querySelector(selector)||main).focus({preventScroll:true});
+}
+let candidate=null;
+async function importFile(file){
+ if(!file)return;
+ const status=document.querySelector('#importStatus');
+ try{
+   requireValid(file.size<=1024*1024);
+   const data=validate(JSON.parse(await file.text()));
+   if(!status.isConnected)return;
+   candidate=data;
+   dialog.innerHTML=`<div class="stack"><h2 id="modalTitle">${t('¿Sustituir el progreso actual?','Replace current progress?')}</h2>
+   <p>${t('Esta copia reemplazará tus datos. Puedes exportar antes un respaldo.','This file will replace your data. You can export a backup first.')}</p>
+   <div class="row">${btn('cancel',t('Cancelar','Cancel'))}${btn('export',t('Exportar respaldo','Export backup'))}${btn('confirm',t('Sustituir','Replace'),'primary')}</div></div>`;
+   dialog.showModal();
+ }catch{
+   status.textContent=t('Archivo inválido o incompatible. Conservamos tu progreso.','Invalid or incompatible file. Your progress is unchanged.');
+ }
+}
+dialog.oncancel=()=>{candidate=null};
+document.addEventListener('change',e=>{
+ if(e.target.id==='file'){importFile(e.target.files[0]);e.target.value=''}
+ if(e.target.id==='large'){state.large=e.target.checked;refresh('#large')}
+});
+main.addEventListener('input',e=>{
+ const r=current(),i=e.target.dataset.field;
+ if(!r||r.order||i===undefined)return;
+ r.answers[i]=e.target.value;
+ r.checked=false;
+ main.querySelector('#feedback').textContent='';
+ main.querySelectorAll('[id^=msg]').forEach(n=>n.textContent='');
+ main.querySelectorAll('[aria-invalid]').forEach(n=>n.setAttribute('aria-invalid','false'));
+ save();
+});
+main.addEventListener('submit',e=>{
+ e.preventDefault();
+ const r=current();
+ if(!r||r.order)return;
+ const results=assess(bank.get(r.key),r.answers);
+ r.checked=true;
+ if(correct(results))r.order=events().length+1;
+ else if(validAttempt(results))r.error=true;
+ refresh(r.order?'[data-action=next]':'[aria-invalid=true]');
+});
+function selectPoint(el){document.querySelector('#point').textContent='(t, Q) = ('+el.getAttribute('aria-label')+')'}
+main.addEventListener('keydown',e=>{
+ if(e.target.hasAttribute('data-point')&&['Enter',' '].includes(e.key)){e.preventDefault();selectPoint(e.target)}
+});
+document.addEventListener('click',e=>{
+ if(e.target.hasAttribute('data-point'))return selectPoint(e.target);
+ const action=e.target.closest('button')?.dataset.action;
+ if(!action)return;
+ const [cmd,id,index]=action.split('/'),r=current();
+ switch(cmd){
+   case 'language':
+     state.lang=t('en','es');save();render();document.querySelector('[data-action=language]').focus({preventScroll:true});break;
+   case 'continue':{
+     const a=recommendation();start(a,record(a.key)?.stage??0);break;
+   }
+   case 'begin':{
+     const a=choose(id,+index);
+     if(a)start(a,+index);
+     break;
+   }
+   case 'next':{
+     const stage=Math.min(2,r.stage+1),a=choose(bank.get(r.key).skill,stage,r.key);
+     if(a)start(a,stage);
+     break;
+   }
+   case 'help':r.help++;r.open=true;refresh('[data-action=toggle]');break;
+   case 'toggle':r.open=!r.open;refresh('[data-action=toggle]');break;
+   case 'export':exportSave();break;
+   case 'import':document.querySelector('#file').click();break;
+   case 'cancel':candidate=null;dialog.close();break;
+   case 'confirm':
+     if(candidate){
+       state=candidate;candidate=null;dialog.close();
+       if(issue==='corrupt')issue='';
+       go(state.route);
+     }
+     break;
+   default:go(action);
+ }
+});
+render();
+</script>
+</body>
+</html>
