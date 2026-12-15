@@ -4,14 +4,14 @@ Se partió de la fusión `42734eb` en `main`. El archivo publicable es [logaritm
 
 ## Recorrido y evidencia
 
-| Destreza | Variantes | Instancias | Evidencia solicitada |
+| Destreza | Variantes | Instancias iniciales actuales | Evidencia solicitada |
 |---|---:|---:|---|
 | 1.1 El exponente perdido | 5 | 49 | Exponente exacto. Se aceptan fracciones equivalentes y decimales exactos. |
 | 1.2 ¿Qué es un logaritmo? | 3 | 28 | Identificación, valor con verificación y elección de la operación para tres incógnitas. |
 | 1.3 Dos formas de decir lo mismo | 6 | 76 | Tres campos por igualdad. La x debe conservar su papel, con restricción explícita si es la base. |
-| 1.4 Existencia, signo y tamaño | 5 | 60 | Distinguir condiciones incumplidas, valores especiales e intervalos cualitativos. |
+| 1.4 Existencia, signo y tamaño | 5 | 39 | Distinguir condiciones incumplidas y clasificar todos los resultados de cada ejercicio de contraste. |
 
-Las 213 instancias se generan con parámetros acotados. La identidad incluye la tarea matemática y sus datos normalizados. Cambiar de etapa o de idioma no crea otra evidencia. Las actividades de 2.1 siguen siendo las cuatro demostraciones anteriores. Los demás contenidos siguen marcados como pendientes.
+El catálogo ofrece 192 instancias iniciales. Otras 36 instancias individuales de 1.4 permiten restaurar y revisar el trabajo anterior. Al agotar los datos de una variante, el generador busca parámetros nuevos y comprueba la identidad matemática antes de ofrecer el ejercicio. La identidad incluye la tarea matemática y sus datos normalizados. Cambiar de etapa o de idioma no crea otra evidencia. Las actividades de 2.1 siguen siendo las cuatro demostraciones anteriores. Los demás contenidos siguen marcados como pendientes.
 
 Se conservaron los criterios de I1 y la clave de almacenamiento. El esquema 2 añade los dos laboratorios. Al leer una partida de la versión 1 se incorporan estados iniciales para los laboratorios y se mantienen las actividades. Los laboratorios permiten experimentar sin bloquear el recorrido ni otorgar dominio.
 
@@ -21,7 +21,7 @@ Pruebas con Chromium 156.0.8078.79 y Playwright, sin conexión. El navegador rec
 
 | Comprobación | Resultado |
 |---|---|
-| Oráculo en Python con fracciones exactas para las 213 instancias, respuestas correctas y una modificación incorrecta por campo | PASS |
+| Oráculo en Python con fracciones exactas para las 228 instancias actuales e históricas, respuestas correctas y una modificación incorrecta por campo | PASS |
 | Diagnósticos E01–E07, error genérico, conservación de x, condiciones de base y equivalencias | PASS |
 | Recorridos independientes por las 19 variantes, autonomía, evidencia posterior y consolidación tras recargar en las cuatro destrezas | PASS |
 | Teclado, respuestas parciales, cambio de idioma, pista específica, solución y nueva instancia análoga | PASS |
@@ -39,6 +39,19 @@ Se recorrió la aplicación desde una partida vacía. Se empieza contando factor
 
 [Espacio 1](espacio.png) · [Error y ayuda de Nova](exponente.png) · [Concepto](concepto.png) · [Máquina de exponentes](maquina.png) · [Conversión](conversion.png) · [Laboratorio del signo](signo.png)
 
+## Revisión docente R1–R4
+
+| Ajuste | Prueba ejecutada en Chromium sin conexión | Resultado |
+|---|---|---|
+| R1 | Cuatro perfiles de prueba con todas las instancias iniciales de la destreza completadas con error previo o pista específica. Desde el selector se resolvió una instancia nueva por variante, se alcanzó autonomía y se resolvió una posterior para consolidar. | PASS |
+| R1 | Recarga antes de responder a cada una de las 23 instancias generadas en esos recorridos. Se verificaron sus claves, respuestas con el oráculo y rechazo de parámetros de restauración manipulados. | PASS |
+| R2 | En casos especiales se requieren los dos resultados, cero y uno. En las dos variantes de signo se requieren un resultado negativo, uno entre cero y uno y uno mayor que uno, con la misma base dentro del ejercicio. El oráculo lee las expresiones de cada campo. Se probó cambiar una respuesta y entregar una comparación incompleta. | PASS |
+| R2 | Restauración de una evidencia independiente del formato individual anterior de 1.4. | PASS |
+| R3 | Comparación de los colores de las funciones de cada símbolo en el ejemplo numérico y en la igualdad general. Verificación del paso intermedio con recíproco y del ejemplo que conecta cuadrado y raíz en ambos idiomas. | PASS |
+| R4 | Predicción, comprobación y cambio de parámetro en ambos laboratorios. Recuperación del resultado anterior, predicción nueva, aclaración sobre el argumento 1 y ausencia de evidencias de dominio. | PASS |
+
+El identificador de cada ejercicio procede de su contenido matemático. Para restaurar un ejercicio generado se guarda también la familia y su parámetro y se comprueba que reproducen la clave registrada. Los laboratorios conservan únicamente los dos índices de la combinación anterior comprobada. Las pruebas utilizaron perfiles simulados.
+
 ## Reproducción y límites
 
 Desde la raíz, en un entorno con Python, Playwright y Chromium:
@@ -55,5 +68,3 @@ python3 -m playwright install chromium webkit
 python3 tests/i1.py --file
 python3 tests/i1.py --webkit
 ```
-
-El banco es finito. Si se agotan todas las instancias de una variante con errores o pistas específicas, las revisiones conservan el trabajo y no generan evidencia independiente adicional.

@@ -3,6 +3,7 @@ import argparse
 from collections import Counter
 from fractions import Fraction
 from pathlib import Path
+import xml.etree.ElementTree as ET
 import shutil
 
 from playwright.sync_api import sync_playwright
@@ -27,6 +28,22 @@ def exponent(base, argument):
 
 def oracle(item):
     skill, variant, params, captions = item
+    if len(params)==1:
+        def number(node):
+            if node.tag=='mrow':
+                return number(node[1])
+            if node.tag=='mfrac':
+                return number(node[0])/number(node[1])
+            return Fraction(node.text)
+        answers=[]
+        for caption in captions:
+            root=ET.fromstring(caption)
+            b,a=number(root[0][1]),number(root[1])
+            e=exponent(b,a)
+            answers.append('negative' if e<0 else 'zero' if e==0 else 'small' if e<1 else 'one' if e==1 else 'large')
+            assert (b<1)==variant.endswith('below')
+        assert set(answers)==({'one','zero'} if variant.endswith('special') else {'negative','small','large'})
+        return answers
     b, a, *rest = params
     if skill == '1.3':
         assert params.count('x') == 1
@@ -123,10 +140,36 @@ def run(browser):
     js('localStorage.clear()')
     page.reload()
     print('PASS v1 migration')
+    assert js("""()=>{
+       const data=fresh(),old=[...bank.values()].filter(a=>a.legacy);
+       const original=old.find(a=>a.variants.includes('1.4.special'));
+       data.records=[{key:original.key,stage:2,answers:[original.inputs[0].expected],help:0,
+          error:false,open:false,checked:true,order:1}];
+       state=validate(data);
+       const p=progress(skills['1.4']);
+       const valid=p.covered.has('1.4.special')&&p.independent===1;
+       state=fresh();go('home');return valid;
+    }""")
+    for lang in ['es','en']:
+        assert js("""lang=>{
+            state.lang=lang;
+            const wrapper=document.createElement('div');
+            wrapper.innerHTML=example(powers.negative.lesson,powers.negative.sample());
+            const fraction=wrapper.querySelector('mfrac');
+            if(!fraction||!fraction.querySelector('msup'))return false;
+            wrapper.innerHTML=powers.fraction.sample();
+            return wrapper.querySelectorAll('math').length===2&&!!wrapper.querySelector('msqrt');
+        }""",lang)
+    js("()=>{state.lang='es';go('home')}")
+    print('PASS previous 1.4 evidence and intermediate examples in both languages')
     click('space/1')
     shot('espacio')
     click('skill/1.2')
     click('begin/1.2/0')
+    assert loc('.bridge').count()==2
+    for expr in loc('.bridge').all():
+        colors=[node.evaluate('el=>getComputedStyle(el).color') for node in expr.locator('msup > *, msub > :last-child, msub + *, msub + * + mo + *').all()]
+        assert len(set(colors))==3 and colors[0]==colors[2] and colors[1]==colors[-1]
     shot('concepto')
     click('skill/1.2')
     click('lab/1.2')
@@ -138,6 +181,9 @@ def run(browser):
     assert loc('.good').count()
     loc('[data-lab=value]').select_option('0')
     assert not js("state.labs['1.2'].revealed")
+    assert js("JSON.stringify(labTriple('1.2',state.labs['1.2'].previous))==='[2,8,3]'")
+    page.reload()
+    assert loc('main').get_by_text('Resultado anterior').count()
     prediction.fill('1/4')
     click('reveal')
     loc('input[value=right]').check()
@@ -153,6 +199,9 @@ def run(browser):
     for base, sign, x in [('0', 'negative', 90), ('1', 'positive', 330)]:
         loc('[data-lab=base]').select_option(base)
         assert not loc('.bridge').count()
+        if base=='1':
+            assert js("labTriple('1.4',state.labs['1.4'].previous)[2]===-2")
+            assert 'argumento 1' in loc('aside').inner_text()
         loc(f'input[value={sign}]').check()
         click('reveal')
         assert loc('.good').count() and loc('svg[aria-label^="x ="] circle').get_attribute('cx') == str(x)
@@ -253,6 +302,46 @@ def run(browser):
         }
     }""")
     print('PASS ES/EN rendering including all help levels')
+    # Recover an exhausted save by exercising the real selector and submit handler.
+    for skill in ['1.1','1.2','1.3','1.4']:
+        js("""id=>{
+          state=fresh();
+          available(id).filter(a=>!a.source).forEach((a,i)=>state.records.push({
+            key:a.key,stage:2,answers:a.inputs.map(f=>String(f.expected)),order:i+1,
+            help:i%2?2:0,error:i%2===0,checked:true,open:false}));
+          go('skill/'+id);
+        }""",skill)
+        page.reload()
+        seen=set()
+        required=js('id=>skills[id].required',skill)
+        for i, variant in enumerate(required+[required[0]]):
+            loc('#variant').select_option(variant)
+            click('begin/'+skill+'/2')
+            key=js('current().key')
+            assert js('Boolean(current().source)') and key not in seen
+            seen.add(key)
+            item=js("""()=>{const a=bank.get(current().key);return [a.skill,a.variants[0],a.params,a.inputs.map(f=>f.caption?.())]}""")
+            answers=list(map(str,oracle(item)))
+            page.reload()
+            assert js('current().key')==key
+            if len(item[2])==1:
+                assert len(answers)>=2
+                loc('input[data-field="0"][value="'+answers[0]+'"]').check()
+                loc('button[type=submit]').click()
+                assert not js('current().order')
+            for j,answer in enumerate(answers):
+                field=loc(f'[data-field="{j}"]')
+                if field.first.get_attribute('type')=='radio':
+                    loc(f'[data-field="{j}"][value="{answer}"]').check()
+                else:
+                    field.fill(answer)
+            loc('button[type=submit]').click()
+            assert js('id=>progress(skills[id]).level',skill)==(1 if i+1<len(required) else 2 if i+1==len(required) else 3)
+            click('skill/'+skill)
+        assert js("""()=>{const copy=structuredClone(state);validate(copy);
+           copy.records.at(-1).source[1]+=3;
+           try{validate(copy);return false}catch{return true}}""")
+        print('PASS exhausted initial catalogue, new evidence, reload and consolidation',skill)
     assert not errors, errors
     print('PASS offline; no page errors or external requests')
     context.close()
