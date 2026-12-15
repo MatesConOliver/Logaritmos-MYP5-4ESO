@@ -61,7 +61,9 @@ def run(browser):
         for k in range(1, 5):
             click(f'skill/{n}.{k}')
             assert loc('h1').inner_text().startswith(f'{n}.{k}')
-            if n > 2:
+            if n == 3:
+                assert loc('#variant').is_visible()
+            if n > 3:
                 assert 'Pendiente de implementación' in loc('main').inner_text()
             click(f'space/{n}')
         click('home')
