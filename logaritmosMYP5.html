@@ -243,7 +243,7 @@ function rational(raw){
  n/=a;d/=a;
  return {n,d,key:n+'/'+d,value:Number(n)/Number(d)};
 }
-function checkField(field,raw){
+function checkField(field,raw,answers){
  if(field.type==='choice'){
    if(!field.options.some(([id])=>id===raw))return 'missing';
    return raw===field.expected?'ok':field.mistake?.(raw)||'relation';
@@ -266,7 +266,7 @@ function checkField(field,raw){
  const equal=field.digits===undefined?v.key===rational(field.expected).key:
    Math.abs(v.value-field.expected)<=0.5*10**(-field.digits);
  if(equal)return field.form==='fraction'&&!raw.includes('/')?'form':'ok';
- return field.diagnose?.(v)||'retry';
+ return field.diagnose?.(v,answers)||'retry';
 }
 const messages={
  E02:'Revisa qué número elevas (base) y qué valor obtienes (argumento).|Check which number you raise (base) and which value you obtain (argument).',
@@ -642,6 +642,9 @@ Object.assign(messages,{
  E08:'¿Qué base queda oculta? Distingue log (10) de ln (e).|Which base is hidden? Distinguish log (10) from ln (e).',
  E09:'Revisa el orden del cociente. Arriba va el logaritmo del argumento y abajo el de la base. Usa la misma función en ambos.|Check the quotient. Put the log of the argument on top and the log of the base below. Use the same function for both.',
  E10:'Revisa el redondeo. Conserva todas las cifras en la calculadora y redondea solo al final.|Check your rounding. Keep full precision in the calculator and round only at the end.',
+ roundForm:'Tu aproximación va bien. Redondéala a los decimales pedidos antes de entregar.|Your approximation is on track. Round it to the requested decimal places before submitting.',
+ quotientValue:'Revisa el cociente con los dos valores del paso anterior y comprueba la tecla elegida.|Check the quotient using both values from the previous step and check the calculator key.',
+ previousPrecision:'Respuesta aceptada con la tolerancia anterior. Compara el redondeo con la solución.|Answer accepted under the previous tolerance. Compare the rounding with the solution.',
  bounds:'Prueba los dos exponentes consecutivos y compara sus potencias con el argumento.|Test both consecutive exponents and compare their powers with the argument.',
  compare:'¿Cambia el exponente que buscas al cambiar la tecla de la calculadora?|Does the exponent you need change when you switch calculator keys?',
  product:'Al elevar una potencia a otra, multiplica los exponentes. Comprueba qué producto necesitas.|When raising a power to a power, multiply the exponents. Check which product you need.',
@@ -683,12 +686,15 @@ const directCases={
  },
  one:{
    make:i=>[i+2,1,0],
-   lesson:powers.zero.lesson,sample:()=>pair([12,1,0]),guide:powers.zero.guide
+   lesson:powers.zero.lesson,sample:b=>pair([b===12?11:12,1,0]),guide:powers.zero.guide
  },
  same:{
    make:i=>[i+2,i+2,1],
    lesson:'¿Qué exponente deja la base igual? Compara lo que ocurre al usar cero y uno.|Which exponent leaves the base unchanged? Compare using zero and one.',
-   sample:()=>powerForm([12,1,0])+' · '+pair([12,12,1]),
+   sample:b=>{
+     const base=b===12?11:12;
+     return powerForm([base,1,0])+' · '+pair([base,base,1]);
+   },
    guide:'¿Cuántos factores necesitas para tener solo la propia base?|How many factors give just the base itself?'
  },
  decimal:{
@@ -703,18 +709,43 @@ const directCases={
    guide:'Invierte la base y busca el exponente positivo. ¿Qué signo falta al volver a la base original?|Invert the base and find the positive exponent. What sign is needed for the original base?'
  }
 };
+function exactSolution([b,a,e],variant){
+ const steps=[unknownPower([b,a])];
+ if(variant==='one'){
+   steps.push(eq(pow(b,0),ratio(atom(b),atom(b))+'<mo>=</mo>'+atom(1)));
+ }else if(variant==='same'){
+   steps.push(eq(pow(b,'x'),pow(b,1)));
+ }else if(variant==='positive'){
+   steps.push(eq(atom(a),Array(e).fill(atom(b)).join('<mo>·</mo>')+'<mo>=</mo>'+pow(b,e)));
+ }else{
+   const reciprocal=val(b)<1,base=reciprocal?rational(b).d:b;
+   const exponent=reciprocal?-e:e;
+   if(exponent<0){
+     const fraction=atom(a);
+     const decimalForm=showDecimal(a)?numeric(val(a))+'<mo>=</mo>':'';
+     steps.push(eq(decimalForm+fraction,ratio(atom(1),pow(base,-exponent))+'<mo>=</mo>'+pow(base,exponent)));
+   }
+   if(reciprocal){
+     const minusX='<mrow><mo>−</mo><mi>x</mi></mrow>';
+     steps.push(eq('<msup>'+atom(base)+minusX+'</msup>',pow(base,exponent)),eq(minusX,atom(exponent)));
+   }else steps.push(eq(pow(b,'x'),pow(b,e)));
+ }
+ steps.push(eq(atom('x'),atom(e)));
+ return steps.join(' → ');
+}
+const showDecimal=a=>val(a)>=0.001&&Number.isInteger(1000*val(a));
 for(const [variant,c] of Object.entries(directCases)){
  precision('2.1',variant,{
    generate:c.make,
    question:exactQuestion,
-   theory:()=>example(c.lesson,c.sample())+(variant==='decimal'?t(' Si solo ves log, la base es 10.',' When you see log alone, the base is 10.'):''),
+   theory:([b])=>example(c.lesson,c.sample(b))+(variant==='decimal'?t(' Si solo ves log, la base es 10.',' When you see log alone, the base is 10.'):''),
    guide:()=>tr(c.guide),
    prompt:([b,a])=>{
-     const argument=variant==='decimal'&&val(a)>=0.001&&Number.isInteger(1000*val(a))?numeric(val(a)):atom(a);
+     const argument=variant==='decimal'&&showDecimal(a)?numeric(val(a)):atom(a);
      return eq(b===10?implicit('log',argument):'<msub><mi>log</mi>'+atom(b)+'</msub>'+argument,atom('x'));
    },
    fields:exactFields,
-   hints:p=>[meaningHint(),unknownPower(p)+' · '+tr(c.guide),pair(p)]
+   hints:p=>[meaningHint(),unknownPower(p)+' · '+tr(c.guide),exactSolution(p,variant)]
  });
 }
 
@@ -751,16 +782,23 @@ for(const [variant,generate] of Object.entries(commonCases)){
  precision('2.2',variant,{
    generate,key:p=>identity('common',p),...(variant==='combinedRoots'?{tags:'X',difficulty:3}:{}),
    question:()=>t('Encuentra m y n. ¿Cuánto vale x?','Find m and n. What is x?'),
-   theory:()=>example(commonLesson,logForm([27,9,'x'])+' → '+commonSolution([3,3,2]))+'<br>'+eq(radical(atom(7),3n),pow(7,'1/3'))+'　'+eq(atom('1/25'),pow(5,-2)),
+   theory:([b])=>{
+     const base=b===3?5:3,root=b===7?11:7,inverse=b===5?7:5;
+     return example(commonLesson,logForm([base**3,base**2,'x'])+' → '+commonSolution([base,3,2]))+
+       '<br>'+eq(radical(atom(root),3n),pow(root,'1/3'))+'　'+eq(atom(frac(inverse,2)),pow(inverse,-2));
+   },
    guide:([b])=>t('Busca los exponentes de ','Find the powers of ')+b+t('. Después resuelve mx = n.','. Then solve mx = n.'),
    prompt:([b,m,n])=>eq('<msub><mi>log</mi>'+rowMath(powerValue(b,m))+'</msub>'+powerValue(b,n),atom('x')),
    fields:([b,m,n])=>[
      num('m para que '+b+'ᵐ sea la base|m such that '+b+'ᵐ is the base',m,v=>exponentError(b,0,m,v)),
      num('n para que '+b+'ⁿ sea el argumento|n such that '+b+'ⁿ is the argument',n,v=>exponentError(b,0,n,v)),
-     num('Resultado x|Result x',divideExact(n,m),v=>{
+     {...num('Resultado x|Result x',divideExact(n,m),(v,answers)=>{
+       if(same(v,divideExact(m,n))&&same(rational(answers?.[0]),m)&&same(rational(answers?.[1]),n))return 'inverted';
        if(Math.sign(v.value)!==Math.sign(val(n)/val(m)))return val(m)<0?'E07':'E03';
        return 'product';
-     })],
+     }),feedback:code=>code==='inverted'?eq(atom(m)+atom('x'),atom(n))+' · '+
+       t('Revisa el orden del cociente. En mx = n, divide ambos lados entre m para dejar x sola.',
+         'Check the order of the quotient. In mx = n, divide both sides by m to isolate x.'):null}],
    hints:p=>[t('Convierte raíces y recíprocos en potencias.','Convert roots and reciprocals to powers.'),
      eq(powerValue(p[0],p[1]),pow(p[0],p[1])),commonSolution(p)]
  });
@@ -782,8 +820,11 @@ for(const variant of ['ten','tenRoot','e','eRoot','advancedNatural']){
    },
    key:([b,e])=>identity('implicit.'+b,[e]),
    question:()=>t('Identifica la base implícita y recupera el exponente exacto.','Identify the implicit base and recover the exact exponent.'),
-   theory:()=>example(impliedLesson,eq(implicit('log',numeric(0.01)),atom(-2))+'　'+eq(implicit('ln',pow('e',7)),atom(7)))+
-     '<br>'+eq(radical(pow('e',4),3n),pow('e','4/3'))+'　'+eq(ratio(atom(1),pow('e',2)),pow('e',-2)),
+   theory:([base,e])=>{
+     const n=base==='e'&&same(rational(e),7)?6:7;
+     return example(impliedLesson,eq(implicit('log',numeric(0.01)),atom(-2))+'　'+eq(implicit('ln',pow('e',n)),atom(n)))+
+       '<br>'+eq(radical(pow('e',4),3n),pow('e','4/3'))+'　'+eq(ratio(atom(1),pow('e',2)),pow('e',-2));
+   },
    guide:()=>t('Escribe el argumento como potencia de la base oculta. ¿Cuántas veces multiplicas o divides?','Write the argument as a power of the hidden base. How many times do you multiply or divide?'),
    prompt:p=>eq(implicit(name,impliedArgument(p)),atom('x')),
    fields:([b,e])=>[choice('Base implícita|Implicit base',String(b),{'10':'10|10',e:'e|e','2':'2|2'},()=> 'E08'),
@@ -800,6 +841,20 @@ function boundsText(b,a){
  const sign=val(b)<1?'<mo>&gt;</mo>':'<mo>&lt;</mo>';
  return math(pow(b,low)+sign+atom(a)+sign+pow(b,high))+' → '+math(atom(low)+'<mo>&lt;</mo>'+atom('x')+'<mo>&lt;</mo>'+atom(high));
 }
+// Compare the requested value exactly. Extra significant digits can still
+// represent a good intermediate approximation, but never complete the step.
+function roundedField(label,value,digits,diagnose){
+ const expected=value.toFixed(digits);
+ const scale=10n**BigInt(digits);
+ const target=BigInt(expected.replace('.',''));
+ const field=num(label,expected,v=>{
+   const scaled=v.n*scale;
+   const rounded=(scaled+(scaled<0n?-1n:1n)*(v.d/2n))/v.d;
+   if(rounded===target)return 'roundForm';
+   return diagnose(v);
+ });
+ return {...field,previouslyAccepted:v=>v&&Math.abs(v.value-value)<=0.5*10**-digits};
+}
 function changeFields([b,a,digits],variant){
  const x=estimate(b,a),lo=Math.floor(x);
  const boundError=v=>val(b)<1&&Math.sign(v.value)!==Math.sign(x)?'E07':'bounds';
@@ -812,10 +867,23 @@ function changeFields([b,a,digits],variant){
  if(variant==='ln')fields.push(choice('Compara con log(A) / log(B)|Compare with log(A) / log(B)','equal',{
    larger:'ln da más|ln gives more',equal:'Mismo cociente|Same quotient',smaller:'ln da menos|ln gives less'
  },()=> 'compare'));
- const rounded=Number(x.toFixed(digits));
- fields.push({...num('3 · x a '+digits+' decimales|3 · x to '+digits+' decimal places',x,v=>
-   Math.abs(v.value-1/x)<0.5*10**-digits?'E09':'E10'),digits});
- if(variant==='check')fields.push({...num('4 · Base elevada a x redondeado, a 2 decimales|4 · Base raised to rounded x, to 2 decimal places',val(b)**rounded,()=> 'verify'),digits:2});
+ const exponent=roundedField('3 · x a '+digits+' decimales|3 · x to '+digits+' decimal places',x,digits,v=>{
+   const unit=10**-digits;
+   if(Math.abs(v.value-1/x)<=0.5*unit)return 'E09';
+   if(v.value<=lo||v.value>=lo+1)return 'outside';
+   const fewerDigits=10**(digits-1);
+   const shortened=Math.trunc(x*fewerDigits)/fewerDigits;
+   const earlyRound=Number(x.toFixed(digits-1));
+   return Math.abs(v.value-x)<=unit||v.value===shortened||v.value===earlyRound?'E10':'quotientValue';
+ });
+ exponent.feedback=code=>code==='outside'?
+   t('Revisa el orden de magnitud. Ya comprobaste que ','Check the order of magnitude. You established that ')+
+   math(atom(lo)+'<mo>&lt;</mo>'+atom('x')+'<mo>&lt;</mo>'+atom(lo+1))+'.':null;
+ fields.push(exponent);
+ if(variant==='check'){
+   fields.push(roundedField('4 · Base elevada a x redondeado, a 2 decimales|4 · Base raised to rounded x, to 2 decimal places',
+     val(b)**Number(exponent.expected),2,()=> 'verify'));
+ }
  return fields;
 }
 function changeSolution([b,a,d],variant){
@@ -829,15 +897,15 @@ const estimates={
  bounds:[[2,13],['1/2',6],[3,15],['1/3','1/5'],[5,32]],
  log:[[3,40],['1/2',5],[2,11],['1/4',7],[5,18]],
  ln:[[2,7],['1/3',11],[4,21],[3,'1/7'],['1/2','1/6']],
- check:[['1/2',10],[5,42],[2,21],['1/3',5],[3,'1/5']]
+ check:[[5,42,2],['1/2',10,3],[2,21],['1/3',5],[3,'1/5']]
 };
 for(const [variant,items] of Object.entries(estimates)){
  const bounds=variant==='bounds';
  precision('2.4',variant,{
    generate:i=>{
      const k=i+6;
-     const [b,a]=items[i]||[i%2?'1/'+k:k,2*k+Object.keys(estimates).indexOf(variant)+1];
-     return [b,a,i%2?2:3];
+     const [b,a,digits]=items[i]||[i%2?'1/'+k:k,2*k+Object.keys(estimates).indexOf(variant)+1];
+     return [b,a,digits??(i%2?2:3)];
    },
    tools:bounds?[]:['calculator'],steps:bounds?null:[2,variant==='ln'?5:4],
    theory:()=>example('¿Entre qué potencias cae el argumento? Si la base es menor que uno, al subir el exponente la potencia baja. Los exponentes se ordenan de menor a mayor igualmente.|Which powers surround the argument? For a base below one, increasing the exponent decreases the power. The exponents still go from smaller to larger.',boundsText('1/2',3))+
@@ -1027,8 +1095,19 @@ function reserve(variant){
    if(known.id===f.id&&!record(a.key))return known;
  }
 }
-const assess=(a,answers)=>a.inputs.map((f,i)=>checkField(f,answers[i]));
-const validAttempt=results=>!results.some(r=>['missing','invalid','form','unit'].includes(r));
+const assess=(a,answers)=>a.inputs.map((f,i)=>checkField(f,answers[i],answers));
+const formatIssues=['missing','invalid','form','unit','roundForm'];
+function validAttempt(results){
+ if(results.some(code=>code!=='roundForm'&&formatIssues.includes(code)))return false;
+ return !results.includes('roundForm')||results.some(code=>code!=='ok'&&code!=='roundForm');
+}
+// Completed v3 reviews retain their original answers and credit. Live
+// submissions and drafts always use the stricter rounding rule.
+function reviewResults(a,r){
+ const result=assess(a,r.answers);
+ if(!r.order||!a.steps||Object.hasOwn(r,'decimals'))return result;
+ return result.map((code,i)=>code!=='ok'&&a.inputs[i].previouslyAccepted?.(rational(r.answers[i]))?'previousPrecision':code);
+}
 const correct=results=>results.every(r=>r==='ok');
 // Reducer for completed, verified work in chronological order. Partial or reviewed work never enters.
 function mastery(required,events,extra=false,cases=false){
@@ -1109,13 +1188,15 @@ function validate(data){
      a=rebuilt;restored.set(a.key,a);
    }else requireValid(!a?.source);
    requireValid(a&&!keys.has(r.key)&&[0,1,2].includes(r.stage)&&[0,1,2,3].includes(r.help));
-   shape(r,'key stage answers help open error checked order'+(generated?' source':'')+(a.steps?' step calc':''));
+   const hasPrecision=Object.hasOwn(r,'decimals');
+   shape(r,'key stage answers help open error checked order'+(generated?' source':'')+(a.steps?' step calc':'')+(hasPrecision?' decimals':''));
+   if(hasPrecision)requireValid(a.steps&&r.order&&r.decimals===a.params[2]);
    keys.add(r.key);
    requireValid([r.open,r.error,r.checked].every(v=>typeof v==='boolean')&&(!r.open||r.help>0));
    requireValid(Array.isArray(r.answers)&&r.answers.length===a.inputs.length);
    r.answers.forEach((v,i)=>requireValid(typeof v==='string'&&v.length<=64&&!/[\r\n\0]/.test(v)&&
      (a.inputs[i].type!=='choice'||!v||a.inputs[i].options.some(([k])=>k===v))));
-   const result=assess(a,r.answers);
+   const result=reviewResults(a,r).map(code=>code==='previousPrecision'?'ok':code);
    if(a.steps){
      requireValid(Array.isArray(r.calc)&&r.calc.length===2&&r.calc.every(v=>typeof v==='string'&&v.length<=64&&!/[\r\n\0]/.test(v)));
      requireValid(Number.isInteger(r.step)&&r.step>=0&&r.step<=a.steps.length);
@@ -1333,14 +1414,16 @@ function skillPage(s){
  <b>${s.tags==='X'?tr(tracks.X):t('Evidencias fundamentales','Core evidence')}</b>${variantList(s)}${s.space===2&&extraVariants[s.id]?`<b>${tr(tracks.X)}</b>${tr(levels[progress(s,true).level])}`:''}</aside></div></div>`;
 }
 function fieldInput(f,i,r,result,locked=false){
- const attrs=`${locked?'disabled':''} data-field="${i}" aria-describedby="msg${i}" aria-invalid="${!!result&&result!=='ok'}"`;
- const message=`<small class="${result==='ok'?'ok':''}" id="msg${i}">${result?tr(messages[result]):''}</small>`;
+ const attrs=`${locked?'disabled':''} data-field="${i}" aria-describedby="msg${i}" aria-invalid="${!!result&&result!=='ok'&&result!=='previousPrecision'}"`;
+ const hint=result?(f.feedback?.(result)??tr(messages[result])):'';
+ const message=`<small class="${result==='ok'?'ok':''}" id="msg${i}">${hint}</small>`;
  if(f.type==='choice')return `<fieldset style="border:0;padding:0;margin:0"><legend>${f.caption?f.caption():tr(f.label)}</legend>
  <div class="row">${f.options.map(([k,label])=>`<label class="theory" style="font-size:1.12em"><input type="radio" name="f${i}" ${attrs} value="${k}" ${k===r.answers[i]?'checked':''}>${label()}</label>`).join('')}</div>${message}</fieldset>`;
  return `<div><label>${tr(f.label)} <input type="text" maxlength="64" autocomplete="off" ${attrs} value="${esc(r.answers[i])}"></label>${message}</div>`;
 }
 function feedback(r,results){
  if(!r.checked)return '';
+ if(results.includes('previousPrecision'))return `<div class="notice" role="status">${t('Se conserva el progreso anterior.','Previous progress has been retained.')}</div>`;
  if(r.order)return `<div class="good" role="status"><b>${t('¡Correcto!','Correct!')}</b> ${r.error||r.help>=2?
  t('Práctica completada con apoyo. Prueba otra instancia para demostrar autonomía.','Supported practice completed. Try another instance to show independence.'):
  t('Evidencia independiente registrada.','Independent evidence recorded.')}</div>`;
@@ -1369,7 +1452,7 @@ function forward(r){
 function work(r){
  const a=bank.get(r.key),s=skills[a.skill];
  const end=a.steps?.[r.step]??a.inputs.length,start=a.steps?.[r.step-1]??0;
- const results=assess(a,r.answers).slice(0,end);
+ const results=reviewResults(a,r).slice(0,end);
  const canCalculate=a.tools.includes('calculator')&&r.step===a.steps.length;
  const {next,nextLabel}=forward(r);
  const invalid=r.checked&&!validAttempt(results);
@@ -1385,7 +1468,7 @@ function work(r){
  a.steps?`<small>${r.step===0?t('Escribe los dos enteros consecutivos entre los que está x.','Enter the consecutive integers surrounding x.'):r.step===1?t('Completa el cociente con los números A y B.','Fill in the quotient with numbers A and B.'):t('Usa la calculadora. Comprueba que x sigue dentro del intervalo.','Use the calculator. Check that x still lies inside the interval.')}</small>`:
  a.inputs.some(f=>f.type==='number')?`<small>${t('Usa un entero, un decimal exacto o una fracción (a/b).','Use an integer, an exact decimal or a fraction (a/b).')}</small>`:''}
  <fieldset class="${a.template?'slots':a.id==='discover.parts'?'slots parts':a.id==='discover.operation'?'stack operation':'stack'}" style="border:0;margin:0;padding:0"  ${r.order?'disabled':''}>
- ${a.inputs.slice(0,end).map((f,i)=>fieldInput(f,i,r,r.checked&&(!invalid||['invalid','missing','form','unit'].includes(results[i]))?results[i]:null,i<start)).join('')}</fieldset>
+ ${a.inputs.slice(0,end).map((f,i)=>fieldInput(f,i,r,r.checked&&(!invalid||formatIssues.includes(results[i]))?results[i]:null,i<start)).join('')}</fieldset>
  <div id="feedback">${feedback(r,results)}</div>
  ${!r.order?`<button class="primary" type="submit">${end<a.inputs.length?t('Comprobar y avanzar','Check and continue'):t('Comprobar','Check')}</button>`:`<p>${a.hints(a.params)[2]}</p>`}
  ${r.order||r.help===3?next?btn('next',nextLabel+icon('arrow'),r.order?'primary':''):
@@ -1514,7 +1597,10 @@ main.addEventListener('submit',e=>{
    return;
  }
  r.checked=true;
- if(correct(results))r.order=events().length+1;
+ if(correct(results)){
+   r.order=events().length+1;
+   if(a.steps)r.decimals=a.params[2];
+ }
  else if(validAttempt(results))r.error=true;
  refresh(r.order?'[data-action=next]':'[aria-invalid=true]');
 });

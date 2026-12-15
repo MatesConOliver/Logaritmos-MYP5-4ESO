@@ -183,6 +183,172 @@ def run(browser):
         check('fraction',0,'0.333333333','retry',2)&&check('fraction',0,'2/6','ok',2);
     }""")
     print('PASS E01–E10, exact equivalence and decimal precision')
+    # R1. A close intermediate result is not necessarily the requested rounding.
+    js("""()=>{
+        const check=available('2.4').find(a=>a.id==='precision.check');
+        const log=available('2.4').find(a=>a.id==='precision.log');
+        const expect=(field,input,code)=>{
+          const actual=checkField(field,input);
+          if(actual!==code)throw Error(input+' '+actual+' expected '+code);
+        };
+        const [x,power]=check.inputs.slice(-2);
+        for(const v of ['2,32','2.32','2,320','58/25'])expect(x,v,'ok');
+        for(const v of ['41.84','41,840','1046/25'])expect(power,v,'ok');
+        expect(x,'2.326','E10');
+        expect(x,'2,3223447','roundForm');
+        expect(x,'2.32000000000000000001','roundForm');
+        expect(power,'41.84180489','roundForm');
+        expect(power,'42','verify');
+        expect(log.inputs[4],'3.3574','E10');
+        expect(log.inputs[4],'3.35776278','roundForm');
+        expect(log.inputs[4],'3,3580','ok');
+        expect(log.inputs[4],'30','outside');
+        expect(log.inputs[4],'0.298','E09');
+        expect(log.inputs[4],'3.6','quotientValue');
+        const historic=fresh();
+        historic.records.push({key:check.key,stage:2,answers:['2','3','42','5','2,326','41,84'],
+          calc:['',''],step:2,order:1,checked:true,error:false,help:0,open:false});
+        const restored=validate(historic);
+        if(reviewResults(check,restored.records[0])[4]!=='previousPrecision')throw Error('legacy');
+        historic.records[0].answers[4]='2.4';
+        try{validate(historic)}catch{return}
+        throw Error('unjustified historical credit');
+    }""")
+    start('2.4','check')
+    assert js("JSON.stringify(bank.get(current().key).params)==='[5,42,2]'")
+    fill(0,'2')
+    fill(1,'3')
+    submit()
+    fill(2,'42')
+    fill(3,'5')
+    submit()
+    fill(4,'2,326')
+    fill(5,'41,84')
+    submit()
+    assert js('!current().order && current().error && !events().length')
+    assert 'redondeo' in loc('#msg4').inner_text()
+    fill(4,'2,32')
+    fill(5,'42')
+    submit()
+    assert not js('current().order')
+    assert 'Sustituye' in loc('#msg5').inner_text()
+    fill(5,'41,84')
+    submit()
+    assert js('current().order && !events()[0].independent')
+    js("()=>{state=fresh();go('home')}")
+    start('2.4','log')
+    for i, value_in in enumerate(['3','4','40','3']):
+        fill(i,value_in)
+        if i in (1,3):
+            submit()
+    fill(4,'30')
+    submit()
+    assert 'orden de magnitud' in loc('#msg4').inner_text()
+    assert loc('#msg4 math').text_content()=='3<x<4'
+    shot('intervalo')
+    click('language')
+    assert 'order of magnitude' in loc('#msg4').inner_text()
+    fill(4,'3.3574')
+    submit()
+    assert js('!current().order && current().error')
+    fill(4,'3.358')
+    submit()
+    assert js('current().order && !events()[0].independent')
+    js("()=>{state=fresh();go('home')}")
+    print('PASS R1 and R3.3 incorrect rounding, old reviews, interval, E09, E10 and fallback')
+
+    # Compare lesson expressions against the initial bank and seven reserve rounds.
+    js("""()=>{
+        const rows=[...bank.values()].filter(a=>a.skill[0]==='2');
+        for(const f of families.filter(f=>f.skill[0]==='2')){
+            for(const seed of [3,4,5,6,7,8,9])rows.push(reserveInstance(f,seed));
+        }
+        for(const a of rows){
+            const active=a.prompt(a.params).split('<mo>=</mo>')[0];
+            const lesson=a.theory(a.params);
+            if(lesson.includes(active))throw Error('same expression '+a.key);
+            if(a.skill==='2.1'&&lesson.includes(powerForm(a.params)))throw Error('same power '+a.key);
+        }
+    }""")
+    # R2. Inspect the actual lesson in each mode, including the collapsible example.
+    for variant, seed, params, answers_given in [
+        ('one',8,[12,1,0],['0','direct']),
+        ('same',8,[12,12,1],['1','direct']),
+        ('e',5,['e',7],['e','7']),
+    ]:
+        key=js("""([variant,n,expected])=>{
+            const f=families.find(f=>f.id==='precision.'+variant);
+            const a=reserveInstance(f,n);
+            if(JSON.stringify(a.params)!==JSON.stringify(expected))throw Error(a.key);
+            bank.set(a.key,a);
+            start(a,0);
+            return a.key;
+        }""",[variant,seed,params])
+        for stage in range(3):
+            js("([key,stage])=>start(bank.get(key),stage)",[key,stage])
+            for _ in range(2):
+                if stage:
+                    loc('form details summary').click()
+                lesson=loc('form details .theory' if stage else 'form > .theory')
+                assert lesson.is_visible()
+                numbers=lesson.locator('mn').all_text_contents()
+                if variant=='e':
+                    assert '7' not in numbers and '6' in numbers
+                else:
+                    assert '12' not in numbers and '11' in numbers
+                if variant=='e' and stage==2 and js("state.lang==='es'"):
+                    shot('teoria-reserva')
+                click('language')
+        page.reload()
+        assert js('k=>current().key===k && current().help===0',key)
+        if variant=='e':
+            loc('[value=e]').check()
+            fill(1,answers_given[1])
+        else:
+            fill(0,answers_given[0])
+            loc('[value=direct]').check()
+        submit()
+        assert js('current().order && events().at(-1).independent')
+    js("()=>{state=fresh();go('home')}")
+    page.reload()
+    print('PASS R2 distinct theory for the three affected reserves in all modes, ES/EN, reload and independence')
+
+    # R3. Inspect the mathematical steps in Nova and test the conditional diagnosis.
+    start('2.1','negative')
+    for _ in range(3):
+        click('help')
+    steps=loc('aside .theory').last.locator('math').all_text_contents()
+    assert '2−x=22' in steps and '−x=2' in steps and 'x=-2' in steps
+    shot('base-fraccionaria')
+    start('2.1','decimal')
+    for _ in range(3):
+        click('help')
+    assert '0,25' in loc('aside .theory').last.text_content()
+    assert loc('aside .theory').last.locator('mfrac msup').count()
+    click('language')
+    assert '0.25' in loc('aside .theory').last.text_content()
+    click('language')
+    start('2.2','common')
+    fill(0,'3')
+    fill(1,'2')
+    fill(2,'3/2')
+    submit()
+    assert 'orden del cociente' in loc('#msg2').inner_text()
+    assert loc('#msg2 math').text_content()=='3x=2'
+    shot('cociente')
+    click('language')
+    page.reload()
+    assert 'divide both sides' in loc('#msg2').inner_text()
+    fill(1,'1')
+    submit()
+    assert 'divide both sides' not in loc('#msg2').inner_text()
+    fill(1,'2')
+    fill(2,'2/3')
+    submit()
+    assert js('current().order && !events().at(-1).independent')
+    js("()=>{state=fresh();go('home')}")
+    print('PASS R3.1–R3.2 worked steps, reciprocal quotient only with correct exponents, ES/EN')
+
     start('2.1', 'decimal', 1)
     fill(0, '2')
     loc('[value=direct]').check()
@@ -211,6 +377,38 @@ def run(browser):
     assert js("events().at(-1).extra && progress(skills['2.2'],true).independent===1 && progress(skills['2.2']).independent===1")
     start('2.4', 'check')
     assert not loc('#calcA').count()
+    fill(0, '2')
+    fill(1, '3')
+    submit()
+    fill(2, '42')
+    fill(3, '5')
+    submit()
+    fill(4, '2,3223447')
+    fill(5, '41,84')
+    submit()
+    assert js('!current().order && !current().error')
+    assert 'decimales pedidos' in loc('#msg4').inner_text()
+    shot('forma')
+    click('language')
+    page.reload()
+    assert 'requested decimal places' in loc('#msg4').inner_text()
+    click('language')
+    fill(4, '2,320')
+    fill(5, '41,841805')
+    submit()
+    assert js('!current().order && !current().error')
+    assert 'decimales pedidos' in loc('#msg5').inner_text()
+    fill(5, '41.840')
+    submit()
+    assert js('current().order && events().at(-1).independent')
+    shot('redondeo')
+    assert js("""()=>{
+        const copy=structuredClone(state);
+        copy.records.at(-1).answers[4]='2,326';
+        try{validate(copy);return false}catch{return true}
+    }""")
+    start('2.4', 'check')
+    assert js("JSON.stringify(bank.get(current().key).params)===JSON.stringify(['1/2',10,3])")
     fill(0, '-4')
     fill(1, '-3')
     submit()
@@ -236,7 +434,7 @@ def run(browser):
     loc('#calcB').fill('1')
     click('calc/4')
     assert 'domain' in loc('#calculation').inner_text()
-    fill(4, '-3.322')
+    fill(4, '−3.322')
     loc('#calcA').fill('1/2')
     loc('#calcB').fill('-3.322')
     click('calc/2')
@@ -289,7 +487,7 @@ def run(browser):
         if method=='change':
             shot('estrategia')
         click('experiment/2.4')
-    assert js('events().length===3')
+    assert js('events().length===4')
     print('PASS free explorations, distinct rational pairs, no credit')
     data = js("state")
     click('save')
