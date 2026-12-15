@@ -6,34 +6,37 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
 <title>Level Up · Logaritmos</title>
 <style>
-:root{--ink:#302348;--purple:#6640c8;--deep:#5230a5;--line:#e6dff3;--muted:#655b78;--lav:#eee7ff;--mint:#d2f6e8}
+:root{--ink:#30234c;--purple:#6741b5;--deep:#4a2c89;--line:#e6dff3;--muted:#655b78;--lav:#eee5ff;--mint:#d9f7ec}
 *{box-sizing:border-box}
-body{margin:0;min-width:1000px;color:var(--ink);font:16px/1.48 "Segoe UI",system-ui,sans-serif;background:radial-gradient(ellipse at 2% 12%,#eee9ff,transparent 52%),radial-gradient(ellipse at 100% 20%,#e7fbf4,transparent 50%),#fcfaf8;min-height:100vh}
+body{margin:0;min-width:1000px;color:var(--ink);font:17px/1.55 system-ui,sans-serif;background:radial-gradient(ellipse at top left,#f2e8ff,transparent 45%),radial-gradient(ellipse at top right,#d9f7ec,transparent 45%),#fffaf5;min-height:100vh}
 body.large{font-size:18px}
-.large .brand{font-size:1.04em}.large nav button{padding-inline:7px}.large .art{width:64px}
 button,input,select{font:inherit;color:inherit}
-button{border:1px solid var(--line);border-radius:13px;background:white;font-size:.92em;font-weight:650;cursor:pointer;padding:10px 15px;display:inline-flex;align-items:center;justify-content:center;gap:8px;box-shadow:0 2px 3px #30234808;transition:box-shadow .16s,background .16s}
-button:hover{background:#f7f4ff;box-shadow:0 3px 10px #38215b19;border-color:#baa3ef}
-:focus-visible{outline:3px solid #1857b1;outline-offset:3px}
+button{border:1px solid #c9b8ee;color:var(--purple);border-radius:14px;background:white;font-size:.92em;font-weight:750;cursor:pointer;padding:10px 15px;display:inline-flex;align-items:center;justify-content:center;gap:8px;box-shadow:0 3px 0 #e2d8fa}
+button:hover{filter:brightness(1.07)}
+.primary,.selected{background:var(--purple);color:white;border-color:var(--purple);box-shadow:0 4px 0 var(--deep)}
+.primary{padding:11px 18px;font-size:1em}
+.plain{background:transparent;box-shadow:none;border-color:transparent}
+:focus-visible{outline:3px solid #15806b;outline-offset:3px}
 main:focus{outline:none}
 .primary,.selected{background:var(--purple);color:white;border-color:var(--purple);box-shadow:0 3px 0 var(--deep)}
 .primary:hover,.selected:hover{background:var(--deep)}
 .primary{padding:12px 21px;font-size:1em}
 .plain{background:transparent;box-shadow:none;border-color:transparent}
-.icon{width:20px;height:20px;flex:none;vertical-align:middle}
-.wrap{width:min(1160px,93%);margin:auto}
-header{background:#ffffffed;border-bottom:1px solid var(--line)}
+.wrap{width:min(1160px,94%);margin:auto}
 .row,.between,nav,.brand,.hero,.tools{display:flex;align-items:center;gap:12px}
 .between,nav{justify-content:space-between}
 .row{flex-wrap:wrap}
-nav{min-height:80px;gap:5px}
-nav button{padding:10px 11px;font-size:.89em}
-.brand{font-size:1.28em;padding:0;line-height:1.15;text-align:left;gap:10px;letter-spacing:-.7px;font-weight:800}
-.brand b{color:var(--purple)}
-.brand small,.eyebrow{display:block;color:var(--deep);font-size:.72rem;text-transform:uppercase;letter-spacing:1.35px;font-weight:800}
-.brand small{font-size:.62rem;margin-top:5px}
-.tools{gap:6px}
-.tools .active{color:var(--deep);background:var(--lav)}
+nav{padding-top:20px;gap:10px;flex-wrap:wrap}
+nav button{padding:9px 6px;font-size:14px;white-space:nowrap;gap:5px}
+.brand{font-size:clamp(26px,2.7vw,34px);padding:0;line-height:1.1;text-align:left;letter-spacing:-.04em;font-weight:900;color:var(--ink)}
+.brand small,.eyebrow{display:block;color:var(--purple);font-size:13px;text-transform:uppercase;letter-spacing:.12em;font-weight:800}
+.brand small{margin-bottom:4px}
+.tools{gap:7px}
+.tools .active{background:var(--lav)}
+.languages{display:flex;background:var(--lav);padding:4px;border-radius:14px;gap:4px;border:1px solid #d9c9ec}
+.languages>*{padding:7px 8px;border-radius:10px;font-size:14px;font-weight:700;white-space:nowrap}
+.languages button{background:transparent;color:var(--ink);box-shadow:none;border:0}
+.languages .selected{box-shadow:0 2px 0 var(--deep)}
 main{padding:28px 0 42px}
 h1,h2,h3,p{margin:0}
 h1,h2,h3{line-height:1.19;letter-spacing:-.035em}
@@ -42,12 +45,13 @@ h2{font-size:1.52em}
 h3{font-size:1.18em}
 p{color:#554b68}
 small,.small{font-size:.86em;color:var(--muted)}
-.hero,.box,.tile,dialog{border:1px solid #fff;border-radius:24px;box-shadow:0 5px 16px #4224690c,0 1px 3px #4224690a;background:white}
-.hero{background:linear-gradient(112deg,#e1d6ff 0%,#efe5ff 34%,#ffeedb 100%);padding:24px 4% 24px 2%;gap:2%;position:relative;overflow:hidden}
+.hero,.box,.tile,dialog{border:2px solid white;border-radius:22px;box-shadow:0 5px 18px #58407812;background:white}
+.hero{background:linear-gradient(120deg,#eee5ff,#fff0d9);padding:20px 32px;gap:22px;border-radius:28px;box-shadow:0 8px 25px #58407815}
 .hero .copy{flex:1}
-.hero h1{margin:4px 0 6px;font-size:clamp(27px,2.4vw,36px)}
-.hero .primary{margin-top:16px}
-.nova{width:18%;max-width:199px;flex:none}
+.hero h1{margin:2px 0 4px;font-size:26px}
+.hero .primary{margin-top:10px}
+.mascot{width:116px;height:116px;flex:none}
+aside .mascot{width:70px;height:70px}
 .summary{display:flex;align-items:center;gap:17px;border-left:1px solid #75559735;padding:15px 0 15px 3%;font-size:.92em}
 .ring{display:grid;place-items:center;width:87px;height:87px;background:conic-gradient(var(--purple) var(--pct),#fff9 0);border-radius:50%}
 .ring b{display:grid;place-items:center;width:71px;height:71px;background:#fff2e6;border-radius:50%;font-size:1.4em}
@@ -55,15 +59,14 @@ small,.small{font-size:.86em;color:var(--muted)}
 .section{margin:26px 0 16px}
 .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
 .two{grid-template-columns:repeat(2,1fr)}
-.tile{display:flex;align-items:stretch;justify-content:flex-start;flex-direction:column;text-align:left;padding:21px 23px;font-size:1em;position:relative;gap:9px;min-height:208px;font-weight:400;background:linear-gradient(125deg,#ffffff47,transparent),var(--tint)}
-.tile:hover{background:var(--tint);box-shadow:0 6px 16px #372b5921;border-color:#fff}
-.tile:hover .go{background:var(--purple);color:white}
-.art{position:absolute;width:84px;right:15px;top:11px;transform:rotate(7deg)}
-.tile h3{max-width:73%;font-size:1.24em;min-height:2.38em;display:flex;align-items:center}
-.tile .eyebrow{color:var(--accent);font-size:.69em}
-.tile .desc{font-size:.91em;line-height:1.4;color:#504661}
+.tile{display:flex;align-items:stretch;justify-content:flex-start;flex-direction:column;text-align:left;padding:18px;font-size:1em;position:relative;gap:7px;font-weight:400;background:var(--tint);color:var(--ink)}
+.tile:hover{filter:brightness(1.025);border-color:#c9b8ee}
+.art{position:absolute;font-size:38px;right:17px;top:15px}
+.tile h3{max-width:84%;font-size:1.13em;min-height:2.38em;display:flex;align-items:center}
+.tile .eyebrow{font-size:12px}
+.tile .desc{font-size:.89em;line-height:1.35;color:#504661}
 .foot{display:flex;align-items:center;gap:14px;margin-top:auto;padding-top:5px;font-size:.81em;font-weight:650}
-.go{margin-left:auto;background:white;color:var(--ink);border-radius:50%;height:34px;width:34px;display:grid;place-items:center;flex:none}
+.go{margin-left:auto;background:var(--purple);color:white;border-radius:12px;height:32px;width:40px;display:grid;place-items:center;flex:none;box-shadow:0 3px 0 var(--deep);font-size:20px}
 meter{appearance:none;display:block;width:100%;height:7px;border-radius:8px;background:#39265b17;border:0;margin-top:7px}
 meter::-webkit-meter-bar{background:transparent;border:0;height:7px}
 meter::-webkit-meter-optimum-value{background:var(--purple);border-radius:6px}
@@ -104,8 +107,13 @@ dialog{width:min(620px,90%);padding:26px;color:inherit}
 dialog::backdrop{background:#21133866}
 #warning:empty,[hidden]{display:none}
 #warning{margin-top:14px}
-@media(max-width:1130px){nav button{padding:9px 7px}.brand{font-size:1.1em}.summary{gap:9px}.art{width:70px}.tile{padding:18px}}
-@media(max-height:800px){nav{min-height:67px}main{padding-top:18px}.hero{padding-block:15px}.nova{max-width:155px}.section{margin:17px 0 12px}.tile{min-height:186px;padding-block:16px;gap:6px}.grid{gap:14px}}
+@media(max-width:1190px){nav button{padding:8px 6px}.brand{font-size:28px}.tools{gap:5px}}
+@media(max-height:820px){
+ nav{padding-top:14px}main{padding-top:16px}.hero{padding-block:12px}
+ .hero .primary{padding:8px 17px}.section{margin:15px 0 12px}.tile{padding-block:12px;gap:4px}
+ aside.stack{gap:8px}aside .mascot{width:50px;height:50px}aside .theory{padding:9px 12px}aside button{padding:8px 12px}form h2{font-size:1.35em}
+ .grid{gap:14px}.box{padding:18px}.stack{gap:12px}.problem{padding:15px}
+}
 </style>
 </head>
 <body>
@@ -120,12 +128,12 @@ const t=(es,en)=>state.lang==='es'?es:en;
 const tr=pair=>t(...pair.split('|'));
 const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;');
 const spaces=[
- ['Descubre los logaritmos|Discover logarithms','Potencias, definición, equivalencias y condiciones de existencia.|Powers, definition, equivalent forms and conditions for existence.','#e8dfff','#5b39a9'],
- ['Calcula con precisión|Calculate accurately','Cálculo exacto, raíces, estimación y cambio de base.|Exact values, roots, estimation and change of base.','#d6f5e8','#116452'],
- ['El poder de las propiedades|The power of the laws','Productos, cocientes y estrategias para simplificar expresiones.|Products, quotients and strategies to simplify expressions.','#ffe3d4','#953f24'],
- ['Encuentra lo desconocido|Find the unknown','Incógnitas, ecuaciones y parejas de soluciones.|Unknowns, equations and pairs of solutions.','#ffefbc','#81540b'],
- ['Cambia de perspectiva|Change perspective','Patrones, funciones inversas y escalas logarítmicas.|Patterns, inverse functions and logarithmic scales.','#dceeff','#215787'],
- ['Logaritmos en el mundo real|Real-world logarithms','Sonido, crecimiento, decrecimiento e investigación con datos.|Sound, growth, decay and data investigations.','#f8def0','#873065']
+ ['Descubre los logaritmos|Discover logarithms','Potencias, definición, equivalencias y condiciones de existencia.|Powers, definition, equivalent forms and conditions for existence.','#eee5ff','#5b39a9'],
+ ['Calcula con precisión|Calculate accurately','Cálculo exacto, raíces, estimación y cambio de base.|Exact values, roots, estimation and change of base.','#d9f7ec','#116452'],
+ ['El poder de las propiedades|The power of the laws','Productos, cocientes y estrategias para simplificar expresiones.|Products, quotients and strategies to simplify expressions.','#ffe1d2','#953f24'],
+ ['Encuentra lo desconocido|Find the unknown','Incógnitas, ecuaciones y parejas de soluciones.|Unknowns, equations and pairs of solutions.','#fff0b5','#81540b'],
+ ['Cambia de perspectiva|Change perspective','Patrones, funciones inversas y escalas logarítmicas.|Patterns, inverse functions and logarithmic scales.','#eee5ff','#215787'],
+ ['Logaritmos en el mundo real|Real-world logarithms','Sonido, crecimiento, decrecimiento e investigación con datos.|Sound, growth, decay and data investigations.','#d9f7ec','#873065']
 ];
 // Namespaced variant keys. X in a mixed skill describes only the additional track.
 const skills={};
@@ -265,7 +273,7 @@ function plot(points,x,y,fn){
  <path d="M0 0V160H400" stroke="currentColor" fill="none"/>
  ${x.ticks.map(v=>`<text text-anchor="middle" x="${X(v)}" y="181">${decimal(v)}</text>`).join('')}
  ${y.ticks.map(v=>`<path stroke="#ded5f5" d="M0 ${160-Y(v)}h400"/><text text-anchor="end" x="-7" y="${165-Y(v)}">${decimal(v)}</text>`).join('')}
- <polyline stroke="#6640c8" stroke-width="2" fill="none" points="${line}"/>
+ <polyline stroke="#6741b5" stroke-width="2" fill="none" points="${line}"/>
  ${points.map(([a,b],i)=>`<circle role="button" tabindex="0" data-point="${i}" aria-label="${decimal(a)} ; ${decimal(b)}" cx="${X(a)}" cy="${160-Y(b)}" r="6" fill="#5737ae" style="cursor:pointer"/>`).join('')}</svg>`;
 }
 // Activity definitions own prompts, fields and explanations. Only the two demo families are active.
@@ -418,45 +426,14 @@ function exportSave(){
 }
 
 // Inline illustrations and shared controls
-const icons={
- map:'M3 5l6-2 6 2 6-2v16l-6 2-6-2-6 2z M9 3v16m6-14v16',
- chart:'M4 20v-6h3v6z M11 20V9h3v11z M18 20V4h3v16z',
- tools:'M7 7V4h10v3 M2 8h20v12H2z M2 12q10 3 20 0 M10 13v2h4v-2',
- save:'M4 3h13l4 4v14H3V3z M8 3v6h8V3M7 21v-8h10v8',
- settings:'M9 4l1-2h4l1 2 3 2 2 .3 2 4-2 2v2l1 2-3 4-3-1-2 1-1 2H9l-1-3-2-1H4l-2-4 2-2v-2l-1-2 2-3 2 .1z M16 12a4 4 0 1 1-8 0 4 4 0 1 1 8 0',
- arrow:'M4 12h16m-7-7 7 7-7 7',back:'M20 12H4m7-7-7 7 7 7',
- exam:'M6 3h12v18H4V3z M8 8h6m-6 4h3m2 4 2 2 6-7',
- globe:'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0 M2 12h20 M12 2q-9 10 0 20 9-10 0-20'
-};
-const icon=k=>`<svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="${icons[k]}"/></svg>`;
-const logo=`<svg width="41" height="41" viewBox="0 0 44 44" aria-hidden="true">
- <rect width="44" height="44" rx="13" fill="#6842cd"/>
- <path d="M11 23 22 13 33 23M11 32 22 22 33 32" stroke="white" fill="none" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
- <path d="M33 3l1.7 5L40 10l-5.3 2-1.7 5-2-5-5-2 5-2Z" fill="#ffdd62"/></svg>`;
-const nova=`<svg class="nova" viewBox="0 0 210 178" role="img" aria-label="Nova">
- <ellipse cx="104" cy="158" rx="54" ry="7" fill="#6835af" opacity=".12"/>
- <ellipse cx="105" cy="92" rx="100" ry="40" transform="rotate(-24 105 92)" stroke="white" stroke-width="2.5" stroke-dasharray="6 5" fill="none"/>
- <g fill="#8554de"><path d="M37 18q2 15 14 16-12 2-14 16-3-14-15-16 12-1 15-16M166 107q2 15 15 16-13 2-15 17-3-15-15-17 12-1 15-16"/>
- <circle cx="18" cy="96" r="4"/><circle cx="151" cy="31" r="3"/></g>
- <path fill="#fff" d="M172 15l4 12 12 4-12 4-4 12-4-12-12-4 12-4zM43 120l3 9 9 3-9 3-3 9-3-9-9-3 9-3z"/>
- <g transform="rotate(-9 105 85)">
- <path d="M94 21Q103 3 113 21L132 56 172 62Q190 66 177 80L148 107 153 145Q155 164 138 155L103 136 67 154Q51 162 54 143L61 105 32 77Q20 63 38 60L77 55Z" fill="#ffb534" stroke="#542f60" stroke-width="4" stroke-linejoin="round"/>
- <path d="M96 21Q103 8 111 22L130 59 170 65Q180 67 172 75L141 101 146 141Q147 150 138 146L104 126 64 147Q55 152 58 140L65 103 34 74Q27 65 40 63L80 58Z" fill="#ffdf58"/>
- <path d="M85 58 102 26M46 69l24-3" stroke="#fff6b8" stroke-linecap="round" stroke-width="6"/>
- <g fill="#ff9776"><ellipse cx="71" cy="99" rx="10" ry="6"/><ellipse cx="136" cy="99" rx="10" ry="6"/></g>
- <g fill="#372247"><ellipse cx="81" cy="86" rx="6" ry="9"/><ellipse cx="127" cy="86" rx="6" ry="9"/>
- <path d="M93 96Q104 100 115 96Q104 119 93 96Z" stroke="#372247" stroke-width="3" stroke-linejoin="round"/></g>
- <circle cx="83" cy="83" r="2" fill="white"/><circle cx="129" cy="83" r="2" fill="white"/>
- </g></svg>`;
-const drawings=[
- '<path fill="#89dc80" d="M42 54Q10 59 8 24Q41 18 42 54"/><path fill="#49c58c" d="M42 45Q38 11 76 8Q79 43 42 45"/><path d="M42 70Q46 36 62 23M43 59 23 37" fill="none"/><path fill="#e69f72" d="M17 72Q42 47 67 72Z"/>',
- '<circle cx="39" cy="45" r="32" fill="#ff877b"/><circle cx="39" cy="45" r="22" fill="white"/><circle cx="39" cy="45" r="11" fill="#ff877b"/><path d="m39 45 30-30" /><path fill="#ffd257" d="M56 28v-9L70 5v10h10L66 29Z"/>',
- '<path fill="#aa8cf6" d="M16 20h19Q23 1 43 2Q58 3 51 20h17v18Q85 28 84 47Q83 60 68 54v18H50Q58 54 42 54Q25 54 33 72H16V53Q2 61 2 45Q2 31 16 38Z"/><path stroke="white" d="M23 32v-5h8"/>',
- '<path fill="#a082ee" d="M46 52 56 44 78 67Q82 78 69 79Z"/><circle cx="34" cy="33" r="29" fill="#ffac69"/><circle cx="34" cy="33" r="22" fill="#fff"/><path d="m26 25 16 16m0-16L26 41" stroke-width="5"/>',
- '<path d="M11 8v62h66" fill="none"/><path fill="#77cdb3" d="M20 69V52h11v17zm18 0V41h11v28zm18 0V29h11v40z"/><path d="M18 42Q55 28 65 7L52 9M65 7l4 12" fill="none" stroke="#6540bc" stroke-width="4"/>',
- '<circle cx="42" cy="40" r="33" fill="#83d3ff"/><path fill="#68d5a1" d="M14 23Q24 6 43 7L36 18 24 21 29 30 18 33 16 41 9 40Q9 30 14 23ZM24 39l17 3 6 12-11 16-5-15-9-6ZM61 15l-9 13 4 10 12 3 4 10Q81 32 61 15Z"/><path d="M4 75h76M42 75v6" stroke-width="4"/>'
-];
-const art=i=>`<svg aria-hidden="true" class="art" viewBox="-8 -6 106 98"><g fill="#fff"><path d="M82 0l3 9 9 3-9 3-3 9-3-9-9-3 9-3zM6 60l3 8 8 3-8 3-3 8-3-8-8-3 8-3z"/></g><g stroke="#402c57" stroke-width="3.1" stroke-linecap="round" stroke-linejoin="round">${drawings[i]}</g></svg>`;
+const icons={map:'⌂',chart:'📊',tools:'🧰',save:'💾',settings:'⚙️',exam:'📝',back:'←',arrow:'→'};
+const icon=k=>`<span aria-hidden="true">${icons[k]}</span>`;
+// Original mascot from Radicales, with its local translation key.
+function nova(){
+ const tr=key=>({mascotAlt:t('Nova, una estrella exploradora sonriente','Nova, a smiling star explorer')})[key];
+ return `<svg class="mascot" viewBox="0 0 120 120" role="img" aria-label="${tr('mascotAlt')}"><path d="M60 9 75 39 109 44 84 69 90 104 60 88 30 104 36 69 11 44 45 39Z" fill="#ffd76d" stroke="#bd831a" stroke-width="3" stroke-linejoin="round"/><ellipse cx="47" cy="57" rx="4" ry="6" fill="#30234c"/><ellipse cx="73" cy="57" rx="4" ry="6" fill="#30234c"/><path d="M51 69 Q60 79 69 69" fill="none" stroke="#30234c" stroke-width="3" stroke-linecap="round"/><circle cx="39" cy="67" r="5" fill="#f5a3a4"/><circle cx="81" cy="67" r="5" fill="#f5a3a4"/><path d="M91 14v16m-8-8h16M17 82v12m-6-6h12" stroke="#8759df" stroke-width="3" stroke-linecap="round"/></svg>`;
+}
+const art=i=>`<span aria-hidden="true" class="art">${['🌱','🎯','🧩','🔍','📈','🌍'][i]}</span>`;
 const btn=(action,body,cls='',attrs='')=>`<button type="button" class="${cls}" data-action="${action}" ${attrs}>${body}</button>`;
 const tags=codes=>`<div class="tags">${[...codes].map(k=>`<span class="tag ${k}">${tr(tracks[k])}</span>`).join('')}</div>`;
 const spaceName=n=>t('Espacio ','Space ')+n;
@@ -473,10 +450,13 @@ const pages={
 function header(){
  const logoText=t('Logaritmos','Logarithms');
  document.title='Level Up · '+logoText;
- return btn('home',logo+`<span><b>Level Up</b> · ${logoText}<small>${t('Matemáticas · 4.º ESO / MYP 5','Mathematics · MYP 5 / 4.º ESO')}</small></span>`,'brand plain',`aria-label="${menu()}"`)+
- `<div class="tools">${Object.entries(pages).slice(0,4).map(([k,[i,label]])=>btn(k,icon(i)+tr(label),'plain '+(state.route===k?'active':''))).join('')}</div>
- <div class="tools">${btn('language',icon('globe')+t('EN','ES'),'','aria-label="'+t('English','Español')+'"')}
- ${btn('settings',icon('settings'),'','aria-label="'+tr(pages.settings[1])+'"')}</div>`;
+ const languages=['🇪🇸 Español','🇬🇧 English'].map((label,i)=>
+   (i===0)===(state.lang==='es')?`<span class="selected">${label}</span>`:btn('language',label)
+ ).join('');
+ return btn('home',`<span><small>${t('Matemáticas · MYP5 / 4.º ESO','Mathematics · MYP5 / 4.º ESO')}</small>Level Up: ${logoText}</span>`,'brand plain',`aria-label="${menu()}"`)+
+ `<div class="tools">${Object.entries(pages).slice(0,4).map(([k,[i,label]])=>btn(k,icon(i)+tr(label),state.route===k?'active':'')).join('')}
+ ${btn('settings',icon('settings'),'','aria-label="'+tr(pages.settings[1])+'" title="'+tr(pages.settings[1])+'"')}</div>
+ <div class="languages">${languages}</div>`;
 }
 function summary(){
  const n=count(core),pct=Math.round(n*100/core.length);
@@ -491,7 +471,7 @@ function recommendation(){
 }
 function home(){
  const next=recommendation(),r=next&&record(next.key);
- return `<section class="hero">${nova}<div class="copy">
+ return `<section class="hero">${nova()}<div class="copy">
  <span class="eyebrow">${t('Tu guía · Nova','Your guide · Nova')}</span>
  <h1>${next?title(skills[next.skill]):t('Has terminado las demos','Demos complete')}</h1>
  <p>${next?spaceName(skills[next.skill].space)+'　/　'+tr(stages[r?.stage??0]):t('El resto del recorrido está en desarrollo.','The rest of the course is in development.')}</p>
@@ -595,7 +575,7 @@ function feedback(r,results){
 function helpPanel(a,r){
  const names=['Orientación general|General guidance','Pista específica|Specific hint','Solución completa|Full solution'];
  const hints=a.hints(a.params);
- return `<aside class="stack box"><div class="row">${nova}<h3>${t('Ayuda de Nova','Nova’s help')}</h3></div>
+ return `<aside class="stack box"><div class="row">${nova()}<h3>${t('Ayuda de Nova','Nova’s help')}</h3></div>
  <p class="small">${t('La orientación general conserva la autonomía. Una pista específica, ver la solución o un error matemático convierten este ejercicio en práctica con apoyo.','General guidance preserves independence. A specific hint, seeing the solution or a mathematical error turns this exercise into supported practice.')}</p>
  ${r.help?btn('toggle',r.open?t('Ocultar ayudas','Hide help'):t('Mostrar ayudas','Show help')):''}
  ${r.open?hints.slice(0,r.help).map((h,i)=>`<div class="theory"><b>${tr(names[i])}</b><br>${h}</div>`).join(''):''}
@@ -637,7 +617,7 @@ function other(page){
  tools:()=>`<div class="grid two"><div class="stack"><h3>${t('Ejemplo de eje logarítmico','Logarithmic axis example')}</h3>
  <p>${t('Datos de ejemplo. Cada segundo la masa se multiplica por diez.','Sample data. Mass increases tenfold every second.')}</p>${scaleExample()}</div>
  <div class="stack"><h3>${pending()}</h3>${['Calculadora|Calculator','Explorador de funciones|Function explorer','Comparador de escalas|Scale comparison','Tabla de propiedades|Laws table'].map(v=>`<p>${tr(v)}</p>`).join('')}</div></div>`,
- settings:()=>`<label><input id="large" type="checkbox" ${state.large?'checked':''}>${t('Texto grande','Large text')}</label><div>${btn('language',icon('globe')+t('English','Español'))}</div>`,
+ settings:()=>`<label><input id="large" type="checkbox" ${state.large?'checked':''}>${t('Texto grande','Large text')}</label><div>${btn('language',t('🇬🇧 English','🇪🇸 Español'))}</div>`,
  save:()=>`<p>${t('Guardado automático en este navegador y origen. En modo privado, al mover el HTML o al borrar datos puedes perder el progreso. Exporta una copia para cambiar de equipo.','Autosave uses this browser and origin. Private mode, moving the HTML or clearing data may lose progress. Export a copy to switch computers.')}</p>
  <div class="row">${btn('export',t('Exportar progreso','Export progress'),'primary')}${btn('import',t('Importar JSON','Import JSON'))}</div>
  <input type="file" id="file" accept=".json,application/json" hidden><div id="importStatus" role="status"></div>`
