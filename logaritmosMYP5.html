@@ -114,6 +114,38 @@ dialog::backdrop{background:#21133866}
  aside.stack{gap:8px}aside .mascot{width:50px;height:50px}aside .theory{padding:9px 12px}aside button{padding:8px 12px}form h2{font-size:1.35em}
  .grid{gap:14px}.box{padding:18px}.stack{gap:12px}.problem{padding:15px}
 }
+.bridge{font-size:1.45em;text-align:center;padding:10px}
+.role0,.bridge msub>:last-child,.bridge msup>:first-child{color:#5430ac;font-weight:750}
+.role1,.bridge msub+mrow,.bridge msub+mn,.bridge msup+mo+mn{color:#006349;font-weight:750}
+.role2,.bridge msup>:last-child,.bridge msub+mrow+mo+mn,.bridge msub+mn+mo+mn{color:#993808;font-weight:750}
+.slots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.slots input[type=text]{width:100%;min-width:0}
+.slots label{gap:7px}
+.parts label{display:grid}
+.operation legend{float:left;min-width:110px;font-size:1.28em;padding:3px}
+.operation small{clear:both}
+.compact .between:has(.eyebrow){gap:6px}
+.compact .between>.eyebrow{font-size:12px}
+.compact .between button{padding-block:5px}
+.compact #feedback:empty{display:none}
+@media(max-height:820px){
+ .compact .box{padding:15px 18px}
+ .compact .box>.theory{padding:10px 14px}
+ .compact>.between:first-child{margin-bottom:-6px}
+ .compact .bridge{padding-block:5px}
+ .compact .primary{padding-block:9px}
+}
+.compact .problem math{margin:2px}
+.compact .theory math{font-size:1.26em}
+fieldset{min-width:0}
+fieldset .theory{padding:7px 12px;font-weight:550;gap:6px}
+fieldset small:not(:empty){display:block;color:#823237;font-weight:600;margin-top:4px}
+fieldset small.ok{color:#13604d}
+fieldset .row{gap:8px}
+.template{font-size:1.65em;text-align:center}
+.theory math{margin:4px}
+.reviews{max-height:300px;overflow:auto;padding:5px}
+@media(max-height:820px){.compact h1{font-size:1.55em}.compact .stack{gap:10px}.compact .problem{font-size:1.8em;padding:12px}.compact .theory{line-height:1.38}}
 </style>
 </head>
 <body>
@@ -214,7 +246,15 @@ function rational(raw){
 function checkField(field,raw){
  if(field.type==='choice'){
    if(!field.options.some(([id])=>id===raw))return 'missing';
-   return raw===field.expected?'ok':'relation';
+   return raw===field.expected?'ok':field.mistake?.(raw)||'relation';
+ }
+ if(field.type==='slot'){
+   const x=raw.trim().toLowerCase()==='x';
+   if(x)return field.expected==='x'?'ok':roleCodes[field.role];
+   if(field.expected==='x'){
+     const v=rational(raw);
+     return v?field.diagnose(v):'invalid';
+   }
  }
  if(field.type==='quantity'){
    if(!raw.endsWith(field.unit))return 'unit';
@@ -229,6 +269,17 @@ function checkField(field,raw){
  return field.diagnose?.(v)||'retry';
 }
 const messages={
+ E02:'Revisa qué número elevas (base) y qué valor obtienes (argumento).|Check which number you raise (base) and which value you obtain (argument).',
+ E04:'Compara los exponentes 0 y 1. El primero da la unidad y el segundo conserva la base.|Compare exponents 0 and 1. The first gives one and the second keeps the base.',
+ E06:'Revisa las condiciones. La base debe ser positiva y distinta de 1. El argumento debe ser positivo.|Check the restrictions. The base must be positive and different from 1. The argument must be positive.',
+ E07:'Con una base entre 0 y 1, los exponentes positivos dan valores menores que 1 y los negativos dan valores mayores que 1.|For a base between zero and one, positive exponents give values below one and negative exponents give values above one.',
+ baseSlot:'Revisa la base, el número que se eleva.|Check the base, the number being raised.',
+ argSlot:'Revisa el argumento, el valor de la potencia.|Check the argument, the value of the power.',
+ expSlot:'Revisa el exponente, el resultado del logaritmo.|Check the exponent, the result of the logarithm.',
+ keepX:'Estás transformando la igualdad. Conserva la incógnita x.|You are rewriting the equation. Keep the unknown x.',
+ operation:'Revisa la posición de x. ¿Qué operación permite recuperar ese elemento?|Check the position of x. Which operation recovers that element?',
+ size:'Compara el argumento con la base y con 1 antes de elegir el intervalo.|Compare the argument with the base and with 1 before choosing the interval.',
+
  unit:'Incluye la unidad indicada.|Include the required unit.',
  invalid:'Escribe un número o fracción con denominador distinto de cero.|Enter a number or fraction with a non-zero denominator.',
  missing:'Elige una opción.|Select an option.',
@@ -247,8 +298,9 @@ function atom(value){
  if(!r)return `<mi>${esc(value)}</mi>`;
  return r.d===1n?`<mn>${r.n}</mn>`:`<mfrac><mn>${r.n}</mn><mn>${r.d}</mn></mfrac>`;
 }
-const pow=(b,e)=>`<msup>${atom(b)}${atom(e)}</msup>`;
-const log=(b,a)=>`<msub><mi>log</mi>${atom(b)}</msub>${atom(a)}`;
+const grouped=b=>`<mrow><mo>(</mo>${atom(b)}<mo>)</mo></mrow>`;
+const pow=(b,e)=>`<msup>${String(b).includes('/')?grouped(b):atom(b)}${atom(e)}</msup>`;
+const log=(b,a)=>`<msub><mi>log</mi>${atom(b)}</msub>${String(a).startsWith('-')||String(a).includes('/')?grouped(a):atom(a)}`;
 const eq=(left,right)=>math(left+'<mo>=</mo>'+right);
 const decimal=v=>v.toLocaleString(state.lang,{maximumSignificantDigits:10,useGrouping:false});
 // Real-coordinate SVG axes shared by future plots. No implicit filtering or index spacing.
@@ -279,13 +331,13 @@ function plot(points,x,y,fn){
 // Activity definitions own prompts, fields and explanations. Only the two demo families are active.
 const families=[
  {id:'power.positive',skill:'1.1',tags:'ET',variants:['1.1.positive'],difficulty:1,tools:[],
-  params:[[3,27,3],[2,32,5],[4,64,3],[5,625,4]],
+  params:[[3,27,3],[2,32,5],[4,64,3],[5,625,4],[2,16,4],[3,81,4],[5,125,3],[6,216,3],[7,49,2],[8,64,2]],
   question:()=>t('¿Qué exponente falta?','Which exponent is missing?'),
-  theory:()=>t('El exponente indica cuántas veces aparece la base como factor. ¿Cuántos factores hay aquí?','The exponent tells you how many times the base appears as a factor. How many factors are there here?')+
+  theory:()=>t('Un exponente entero positivo indica cuántas veces aparece la base como factor. ¿Cuántos factores hay aquí?','A positive whole exponent tells you how many times the base appears as a factor. How many factors are there here?')+
    '<br>'+eq(pow(6,2),'<mn>6</mn><mo>·</mo><mn>6</mn><mo>=</mo><mn>36</mn>'),
   guide:([b])=>t(`Empieza por ${b} y multiplica por ${b} hasta llegar al valor de la derecha. Cuenta los factores.`,`Start at ${b} and multiply by ${b} until you reach the right side. Count the factors.`),
   prompt:([b,a])=>eq(pow(b,'x'),atom(a)),
-  fields:([b,a,e])=>[{label:'Exponente x|Exponent x',type:'number',expected:e,diagnose:v=>v.n<0?'E03':'retry'}],
+  fields:([b,a,e])=>[{label:'Exponente x|Exponent x',type:'number',expected:e,diagnose:v=>exponentError(b,a,e,v)}],
   hints:([b,a,e])=>[t('Piensa en la potencia como un producto.','Think of the power as a product.'),
    t(`Dos factores dan ${b*b}. ¿Cuántos necesitas para llegar a ${a}?`,`Two factors give ${b*b}. How many do you need to reach ${a}?`),
    eq(Array(e).fill(atom(b)).join('<mo>·</mo>'),atom(a))+' → '+eq(pow(b,e),atom(a))+' → '+eq(atom('x'),atom(e))]},
@@ -304,12 +356,254 @@ const families=[
    t('Usa esta relación entre los dos números. ','Use this relationship between the numbers. ')+eq(pow(a,e.split('/')[1]),atom(b)),
    eq(pow(b,'x'),atom(a))+' → '+eq(atom(e.split('/')[1])+atom('x'),atom(1))+' → '+eq(atom('x'),atom(e))+' · '+eq(pow(b,e),atom(a))]}
 ];
+// Space 1. Triples use the same order everywhere: base, argument, exponent.
+const sequence=(n,fn)=>Array.from({length:n},(_,i)=>fn(i));
+const num=(label,expected,diagnose)=>({type:'number',label,expected,diagnose});
+const choice=(label,expected,options,mistake)=>({
+ type:'choice',label,expected,mistake,
+ options:Object.entries(options).map(([k,v])=>[k,typeof v==='function'?v:()=>tr(v)])
+});
+function family(skill,variant,params,config){
+ families.push({skill,id:'discover.'+variant,tags:skills[skill].tags,variants:[skill+'.'+variant],
+   difficulty:1,tools:[],params,...config});
+}
+const powerForm=([b,a,e])=>eq(pow(b,e),atom(a));
+const logForm=([b,a,e])=>eq(log(b,a),atom(e));
+const pair=p=>powerForm(p)+' ↔ '+logForm(p);
+const frac=(b,n)=>'1/'+b**n;
+const val=v=>rational(v).value;
+const same=(v,n)=>v.key===rational(n).key;
+const domains=()=>t('En los reales, la base debe ser positiva y distinta de 1. El argumento debe ser positivo.','For real logarithms, the base must be positive and different from 1. The argument must be positive.');
+const exponentQuestion=()=>t('¿Qué exponente falta?','Which exponent is missing?');
+const unknownPower=([b,a])=>powerForm([b,a,'x']);
+const example=(text,formula)=>`${tr(text)}<br><strong>${t('Ejemplo','Example')}</strong>　${formula}`;
+const basicHint=()=>t('Vuelve a escribir el número de la derecha como potencia de la base.','Rewrite the right side as a power of the base.');
+function exponentError(b,a,e,v){
+ if(val(b)<1&&same(v,-val(e)))return 'E07';
+ if((e===0&&same(v,1))||(e===1&&same(v,0)))return 'E04';
+ if(rational(e).d>1n&&same(v,1/val(e)))return 'E05';
+ if(same(v,-val(e)))return 'E03';
+ return 'retry';
+}
+const powers={
+ zero:{
+   data:sequence(10,i=>[i+2,1,0]),
+   lesson:'¿Qué ocurre al bajar un exponente? Divide entre la base una vez por paso. Desde el exponente 1, un paso te lleva a 0.|What happens when you lower an exponent? Divide by the base once per step. One step down from exponent 1 takes you to 0.',
+   sample:()=>powerForm([12,12,1])+' → '+eq(pow(12,0),'<mfrac><mn>12</mn><mn>12</mn></mfrac><mo>=</mo><mn>1</mn>'),
+   guide:'Compara el valor de la base con el resultado. ¿Qué pasa al dividir la base entre sí misma?|Compare the base and result. What happens when you divide the base by itself?',
+   step:b=>eq(pow(b,1),atom(b))+' → '+t('Divide entre ','Divide by ')+b,
+   explain:b=>eq(pow(b,0),'<mfrac>'+atom(b)+atom(b)+'</mfrac><mo>=</mo><mn>1</mn>')
+ },
+ negative:{
+   data:[10,2,3,5,4].flatMap(b=>[2,3].map(n=>[b,frac(b,n),-n])),
+   lesson:'¿Cómo se llega a un número entre 0 y 1? Un exponente negativo invierte la potencia. El resultado sigue siendo positivo.|How can you reach a number between 0 and 1? A negative exponent takes the reciprocal. The result stays positive.',
+   sample:()=>powerForm([6,36,2])+' → '+powerForm([6,'1/36',-2]),
+   guide:'Si ves un decimal, escríbelo como fracción. Busca la potencia que da el denominador y piensa qué signo permite invertirla.|Write any decimal as a fraction. Find the power giving the denominator and decide which sign takes its reciprocal.',
+   step:(b,a)=>(b===10?eq('<mn>'+decimal(val(a))+'</mn>',atom(a))+' · ':'')+t('Forma el denominador como potencia de ','Write the denominator as a power of ')+b,
+   explain:(b,a,e)=>powerForm([b,b**-e,-e])+' → '+powerForm([b,a,e])
+ },
+ fraction:{
+   data:[2,3,4,5,6,7].flatMap(a=>[2,3].map(n=>[a**n,a,'1/'+n])).filter(([b,a])=>![9,8,25].includes(b)),
+   lesson:'¿Qué deshace elevar al cuadrado? La raíz cuadrada. Un exponente de un medio indica raíz cuadrada y uno de un tercio, raíz cúbica.|What undoes squaring? Taking a square root. A power of one half means a square root and one third means a cube root.',
+   sample:()=>eq(pow(64,'1/2'),'<msqrt><mn>64</mn></msqrt><mo>=</mo><mn>8</mn>'),
+   guide:'Eleva el número pequeño hasta obtener el grande. Usa ese exponente como índice de raíz.|Raise the smaller number to a power to get the larger one. Use that exponent as the root index.',
+   step:(b,a)=>unknownPower([a,b])+t(' primero. Después invierte el exponente.',' first. Then take the reciprocal of the exponent.'),
+   explain:(b,a,e)=>powerForm([a,b,Number(rational(e).d)])+' → '+powerForm([b,a,e])
+ },
+ fractionBase:{
+   data:[2,3,4,5,6].flatMap(b=>[2,3].map(n=>['1/'+b,b**n,-n])),
+   lesson:'¿Puede crecer una potencia de base menor que 1? Sí. Al invertir la base, cambia el signo del exponente.|Can a power with a base below 1 grow? Yes. Taking the reciprocal of the base reverses the sign of the exponent.',
+   sample:()=>powerForm(['1/7',49,-2])+' ↔ '+powerForm([7,49,2]),
+   guide:'Invierte la base para trabajar con un entero. Recuerda el cambio de signo al volver.|Invert the base to work with an integer. Remember the sign change when you switch back.',
+   step:b=>powerForm([b,Number(rational(b).d),-1]),
+   explain:(b,a,e)=>powerForm([Number(rational(b).d),a,-e])+' → '+powerForm([b,a,e])
+ }
+};
+for(const [id,p] of Object.entries(powers)){
+ family('1.1',id,p.data,{
+   question:exponentQuestion,identity:'exponent',prompt:([b,a])=>b===10?
+    eq(pow(b,'x'),'<mn>'+decimal(val(a))+'</mn>'):unknownPower([b,a]),
+   fields:([b,a,e])=>[num('Exponente x|Exponent x',e,v=>exponentError(b,a,e,v))],
+   theory:()=>example(p.lesson,p.sample()),guide:()=>tr(p.guide),
+   hints:params=>[basicHint(),p.step(...params),p.explain(...params)+' → '+eq(atom('x'),atom(params[2]))]
+ });
+}
+const roleNames=['Base|Base','Argumento|Argument','Exponente|Exponent'];
+const roleCodes=['baseSlot','argSlot','expSlot'];
+function concept(){
+ const part=i=>`<span class="role${i}">${tr(roleNames[i])}</span>`;
+ return t('¿Cuántos factores 2 dan 8? Con tres, 2 · 2 · 2 = 8. El logaritmo es ese exponente.','How many factors of 2 give 8? Three, since 2 · 2 · 2 = 8. The logarithm is that exponent.')+
+ `<div class="bridge">${pair([2,8,3])}</div>${part(0)} 2 · ${part(1)} 8 · ${part(2)} 3. `+
+ t('Se lee «logaritmo en base 2 de 8 es 3». La base es el número que elevas y el argumento es el valor que quieres obtener.','Read it as “log base 2 of 8 is 3”. The base is the number you raise to a power and the argument is the target value.');
+}
+const triples=[3,4,5,6,7].flatMap(b=>[2,3].map(e=>[b,b**e,e])).filter(([b,a,e])=>b!==e);
+const meaningHint=()=>t('Lee el logaritmo como una pregunta sobre una potencia.','Read the logarithm as a question about a power.');
+family('1.2','parts',triples,{
+ question:()=>t('Localiza los tres números en el logaritmo.','Identify the three numbers in the logarithm.'),
+ prompt:logForm,theory:concept,
+ guide:()=>t('Lee el subíndice, después el número al que se aplica el logaritmo y finalmente su valor.','Read the subscript, then the input to the logarithm and finally its value.'),
+ fields:p=>p.map((v,i)=>num(roleNames[i],v,x=>i!==2&&same(x,p[1-i])?'E02':roleCodes[i])),
+ hints:p=>[meaningHint(),t('El número pequeño junto a log es la base. ','The small number next to log is the base. ')+p[0],
+   pair(p)+'<br>'+p.map((v,i)=>tr(roleNames[i])+' '+v).join(' · ')]
+});
+family('1.2','meaning',[triples[0],[8,1,0],...triples.slice(1)],{
+ question:()=>t('Halla el logaritmo. ¿Qué igualdad permite comprobar tu respuesta?','Find the logarithm. Which equation checks your answer?'),
+ prompt:([b,a])=>logForm([b,a,'x']),theory:()=>concept()+' '+t('Para comprobarlo, eleva la base al resultado.','To check, raise the base to the result.'),
+ guide:()=>t('Prueba exponentes pequeños. Incluye el cero si buscas obtener uno.','Test small exponents. Include zero if your target is one.'),
+ fields:([b,a,e])=>[
+   num('Resultado x|Result x',e,v=>a===b||a===1?exponentError(b,a,e,v):same(v,a/b)?'E01':same(v,'1/'+e)?'E02':'retry'),
+   choice('Comprobación|Check','power',b%2?
+     {power:()=>unknownPower([b,a]),divide:()=>eq(atom(a)+'<mo>÷</mo>'+atom(b),atom('x')),swap:()=>unknownPower([a,b])}:
+     {swap:()=>unknownPower([a,b]),power:()=>unknownPower([b,a]),divide:()=>eq(atom(a)+'<mo>÷</mo>'+atom(b),atom('x'))},
+     v=>v==='divide'?'E01':'E02')],
+ hints:p=>[meaningHint(),unknownPower(p),pair(p)]
+});
+const operations={power:'Potencia|Power',root:'Raíz|Root',log:'Logaritmo|Logarithm'};
+const operationKeys=['root','power','log'];
+function masked(p,i){return p.map((v,j)=>i===j?'x':v)}
+function operationOrder([b,a,e]){return [0,1,2].map(n=>(n+b+e)%3)}
+family('1.2','operation',triples,{
+ question:()=>t('¿Qué operación usarías para hallar cada x positiva?','Which operation would you use to find each positive x?'),
+ prompt:powerForm,
+ theory:()=>t('Con base y exponente, calcula la potencia. Para recuperar la base positiva, toma la raíz. Para hallar el exponente, usa un logaritmo.','Given base and exponent, calculate the power. Recover the positive base using a root. Find the exponent using a logarithm.')+
+   '<br>'+powerForm([2,8,3])+'　'+eq('<mroot><mn>8</mn><mn>3</mn></mroot>',atom(2))+'　'+logForm([2,8,3]),
+ guide:()=>t('Identifica en cada fila si falta la base, el exponente o el resultado de la potencia.','In each row, identify whether the base, exponent or power value is missing.'),
+ fields:p=>operationOrder(p).map(i=>({...choice('',operationKeys[i],operations,()=> 'operation'),caption:()=>powerForm(masked(p,i))})),
+ hints:p=>[t('Fíjate en la posición de la incógnita.','Look at the position of the unknown.'),
+  t('En la primera fila falta el elemento que llamamos ','The first row is missing the ')+tr(roleNames[operationOrder(p)[0]]),
+  operationOrder(p).map(i=>powerForm(masked(p,i))+' → '+tr(operations[operationKeys[i]])+' → '+eq(atom('x'),atom(p[i]))).join('<br>')]
+});
+// Conversions: keep x in its original role. Slots follow visual reading order.
+const convertData=[triples[0],[2,'1/8',-3],['1/2',4,-2],[9,3,'1/2'],[5,1,0],...triples.slice(1)];
+const restriction=()=>t('Para la base desconocida se exige x > 0 y x ≠ 1.','The unknown base must satisfy x > 0 and x ≠ 1.');
+const letter=i=>'ABC'[i];
+for(const direction of ['log','pow'])for(const [index,suffix] of ['Base','Arg','Exp'].entries()){
+ const toLog=direction==='log',target=toLog?logForm:powerForm,source=toLog?powerForm:logForm;
+ const order=toLog?[0,1,2]:[0,2,1];
+ const demo=masked([11,121,2],index);
+ const data=convertData.filter(p=>index!==0||p[2]!==0).map(p=>masked(p,index));
+ family('1.3',direction+suffix,data,{
+   identity:'convert.'+direction,template:()=>target(toLog?['A','B','C']:['A','C','B']),
+   prompt:source,
+   question:()=>t('Reescribe la igualdad como '+(toLog?'logaritmo':'potencia')+'. Conserva la x sin resolver.','Rewrite as a '+(toLog?'logarithm':'power')+'. Keep x unsolved.')+(index===0?' '+restriction():''),
+   theory:()=>t('¿Cambia el valor al cambiar de escritura? No. La base sigue siendo la base. El exponente pasa a ser el resultado del logaritmo y la potencia da su argumento.','Does the value change? No. The base stays the base. The exponent is the logarithm’s result and the power gives its argument.')+
+    '<br>'+source(demo)+' ↔ '+target(demo)+'<br>'+domains(),
+   guide:()=>t('Empieza por la base. Después localiza el exponente, aunque sea una letra.','Start with the base. Then locate the exponent, even if it is a letter.'),
+   fields:p=>order.map((i,j)=>({type:'slot',label:letter(j)+'|'+letter(j),expected:p[i],role:i,
+     diagnose:v=>i===0&&(v.n<=0n||v.n===v.d)||i===1&&v.n<=0n?'E06':
+       p[i]==='x'?'keepX':i===2&&rational(p[i]).d>1n&&same(v,1/val(p[i]))?'E05':
+       i!==2&&p[1-i]!=='x'&&same(v,p[1-i])?'E02':roleCodes[i]})),
+   hints:p=>[t('Expresa la misma relación, sin calcular el valor de la letra.','Express the same relationship without calculating the letter.'),
+     t('En A va la base. ','Slot A holds the base. ')+math(atom(p[0])),
+     source(p)+' ↔ '+target(p)+'<br>'+order.map((i,j)=>letter(j)+' · '+tr(roleNames[i])+' '+math(atom(p[i]))).join('　')]
+ });
+}
+
+// Existence and qualitative size. Do not evaluate invalid logarithms.
+const existence={base:'Base inválida|Invalid base',arg:'Argumento inválido|Invalid argument'};
+const signOptions={negative:'x < 0|x < 0',zero:'x = 0|x = 0',small:'0 < x < 1|0 < x < 1',one:'x = 1|x = 1',large:'x > 1|x > 1'};
+const band=e=>e<0?'negative':e===0?'zero':e<1?'small':e===1?'one':'large';
+const logOnly=([b,a])=>math(log(b,a));
+const rules=()=>domains()+' '+t('Una base positiva siempre produce potencias positivas. La base 1 solo produce 1 y no determina un exponente único. Un resultado negativo sí puede existir.','A positive base always gives positive powers. Base 1 produces only 1 and cannot determine a unique exponent. Negative results are possible.');
+const signRule=()=>t('Si la base supera 1, sus potencias crecen al aumentar el exponente. Si está entre 0 y 1, decrecen. Compara el argumento con 1 y con la base.','For a base above 1, powers grow as the exponent increases. For a base between 0 and 1, they decrease. Compare the argument with 1 and the base.');
+function comparePowers(b){
+ return powerForm([b,1,0])+'　'+powerForm([b,b,1]);
+}
+function sizeExample(below){
+ const b=below?'1/36':36,a=below?'1/6':6;
+ return signRule()+'<br>'+comparePowers(b)+'<br>'+
+   math(atom(a))+' '+t('está entre los dos resultados, así que su exponente está entre 0 y 1.','lies between those results, so its exponent lies between 0 and 1.')+
+   ' '+logForm([b,a,'1/2']);
+}
+const signData=[2,3,4,5].flatMap(b=>[[b,frac(b,2),-2],[b,b*b,2],[b*b,b,'1/2']]);
+const classifications={
+ base:[3,7,10].flatMap(a=>[0,1,-1,-2].map(b=>[b,a])),
+ arg:[2,3,5,'1/2'].flatMap(b=>[0,-1,-4].map(a=>[b,a])),
+ special:[2,3,5,7,'1/2','1/4'].flatMap(b=>[[b,1,0],[b,b,1]]),
+ above:signData,
+ below:signData.map(([b,a,e])=>[frac(b,1),val(a)<1?Number(rational(a).d):frac(a,1),e])
+};
+for(const [id,data] of Object.entries(classifications)){
+ const invalid=['base','arg'].includes(id),special=id==='special';
+ family('1.4',id,data,{
+   identity:'classify',prompt:logOnly,
+   question:()=>t('¿Existe en los reales? Si existe, sitúa su valor x.','Is it defined over the reals? If so, locate its value x.'),
+   fields:([b,a,e])=>[choice('Decisión|Decision',invalid?id:band(val(e)),
+     {base:existence.base,arg:existence.arg,...signOptions},raw=>{
+      if(invalid||['arg','base'].includes(raw))return 'E06';
+      if(special)return 'E04';
+      if(val(b)<1&&(raw==='negative')!==(val(e)<0))return 'E07';
+      return (raw==='negative')!==(val(e)<0)?'E03':'size';
+     })],
+   theory:()=> (invalid?rules():domains())+'<br>'+(invalid?
+    t('Por ejemplo, una potencia de 6 nunca vale −2. En cambio, sí puede dar un sexto.','For example, a power of 6 can never be −2. It can give one sixth.')+' '+pair([6,'1/6',-1]):
+    special?comparePowers(6)+'<br>'+t('Para obtener 1 necesitas exponente cero. Para obtener la propia base necesitas uno.','To obtain 1 use exponent zero. To obtain the base itself use one.'):
+    sizeExample(id==='below')),
+   guide:()=>t('Primero revisa la base y el argumento. Después usa los exponentes 0 y 1 como referencias.','Check base and argument first. Then use exponents 0 and 1 as reference points.'),
+   hints:([b,a,e])=>[domains()+' '+signRule(),
+    invalid?(id==='base'?t('Examina la base ','Examine the base ')+math(atom(b)):t('Examina el argumento ','Examine the argument ')+math(atom(a))):
+     comparePowers(b),
+    invalid?tr(existence[id])+' · '+math(atom(id==='base'?b:a))+'<br>'+rules():
+     pair([b,a,e])+' → '+tr(signOptions[band(val(e))])+'<br>'+signRule()]
+ });
+}
+const labTitles={'1.2':'Máquina de exponentes|Exponent machine','1.4':'¿Cuándo cambia el signo?|When does the sign change?'};
+const labBases={'1.2':[2,3,5,10],'1.4':[2,'1/2']};
+const labValues={'1.2':[-2,-1,0,1,2,3],'1.4':['1/8','1/4','1/2',1,2,4,8]};
+const labDefault=()=>({base:0,value:1,prediction:'',revealed:false,conclusion:''});
+const newLabs=()=>({'1.2':{...labDefault(),value:5},'1.4':labDefault()});
+function validLab(id,l){
+ shape(l,'base value prediction revealed conclusion');
+ const index=(n,list)=>Number.isInteger(n)&&n>=0&&n<list.length;
+ requireValid(index(l.base,labBases[id])&&index(l.value,labValues[id])&&
+   typeof l.prediction==='string'&&l.prediction.length<=64&&!/[\r\n\0]/.test(l.prediction)&&
+   typeof l.revealed==='boolean'&&['','right','wrong'].includes(l.conclusion));
+ if(id==='1.4')requireValid(['','negative','zero','positive'].includes(l.prediction));
+ if(l.revealed)requireValid(id==='1.4'?l.prediction:rational(l.prediction));
+ else requireValid(!l.conclusion);
+}
+function numberLine(e){
+ return `<svg viewBox="0 0 420 63" role="img" aria-label="x = ${e}"><path d="M20 24h380" stroke="currentColor"/>
+ ${sequence(7,i=>`<path stroke="currentColor" d="M${30+i*60} 18v12"/><text x="${30+i*60}" y="52" text-anchor="middle" fill="currentColor">${i-3}</text>`).join('')}
+ <circle cx="${210+60*e}" cy="24" r="8" fill="#6741b5"/></svg>`;
+}
+function laboratory(id){
+ const l=state.labs[id],machine=id==='1.2';
+ const b=labBases[id][l.base],v=labValues[id][l.value];
+ const e=machine?v:(l.base?-1:1)*(l.value-3);
+ const a=machine?(e<0?frac(b,-e):b**e):v;
+ const right=machine?rational(l.prediction)?.key===rational(a).key:l.prediction===(e<0?'negative':e>0?'positive':'zero');
+ const select=(key,label,list)=>`<label>${label}<select data-lab="${key}">${list.map((x,i)=>`<option value="${i}" ${l[key]===i?'selected':''}>${x}</option>`).join('')}</select></label>`;
+ const radios=(key,opts)=>Object.entries(opts).map(([k,label])=>`<label class="theory"><input name="${key}" data-lab="${key}" type="radio" value="${k}" ${l[key]===k?'checked':''}>${tr(label)}</label>`).join('');
+ return `<div class="stack">${skillHeading(skills[id])}
+ <div class="between"><h2>${tr(labTitles[id])}</h2>${btn('skill/'+id,t('Volver a la destreza','Back to skill'))}</div>
+ <div class="view"><div class="box stack">
+ <h3>1 · ${t('Predice antes de comprobar','Predict before checking')}</h3>
+ <div class="row">${select('base','Base',labBases[id])}${select('value',machine?tr(roleNames[2]):tr(roleNames[1]),labValues[id])}</div>
+ <div class="problem">${machine?powerForm([b,'?',e]):logForm([b,a,'x'])}</div>
+ <fieldset class="row" style="border:0" ${l.revealed?'disabled':''}><legend>${machine?t('¿Qué valor saldrá?','What value will come out?'):t('¿Qué signo tendrá x?','What sign will x have?')}</legend>
+ ${machine?`<input type="text" data-lab="prediction" maxlength="64" aria-label="${t('Predicción','Prediction')}" value="${esc(l.prediction)}">`:
+ radios('prediction',{negative:'Negativo|Negative',zero:'Cero|Zero',positive:'Positivo|Positive'})}</fieldset>
+ ${!l.revealed?btn('reveal',t('Comprobar predicción','Check prediction'),'primary')+ '<small role="alert" id="labError"></small>':
+ `<div class="${right?'good':'notice'}" role="status">${right?t('¡Coincide!','It matches!'):t('Compara tu predicción con la igualdad.','Compare your prediction with the equality.')}<div class="bridge">${pair([b,a,e])}</div>${machine?'':numberLine(e)}</div>`}
+ </div><aside class="box stack"><div class="row">${nova()}<h3>2 · ${t('Experimenta','Experiment')}</h3></div>
+ <p>${machine?t('Cambia el exponente un paso. ¿Qué operación relaciona las dos salidas? Prueba también el cero.','Change the exponent by one step. What operation connects the outputs? Try zero too.'):
+ t('Mantén el argumento y cambia de 2 a un medio. Mira el punto en la recta. Prueba también con 1.','Keep the argument and change the base from 2 to one half. Watch the point on the line. Try 1 too.')}</p>
+ ${l.revealed?`<h3>3 · ${t('¿Qué deduces?','What can you conclude?')}</h3>${radios('conclusion',machine?
+ {wrong:'El logaritmo recupera la base.|The logarithm recovers the base.',right:'El logaritmo recupera el exponente.|The logarithm recovers the exponent.'}:
+ {right:'Al invertir la base se invierte el signo. El cero se mantiene.|Taking the reciprocal base reverses the sign. Zero stays zero.',wrong:'Solo importa el argumento.|Only the argument matters.'})}
+ ${l.conclusion?`<p role="status" class="${l.conclusion==='right'?'good':'notice'}">${l.conclusion==='right'?t('Correcto. ','Correct. '):t('Revisa tu conclusión. ','Reconsider your conclusion. ')}${machine?meaningHint():signRule()}</p>`:''}`:''}
+ <small>${t('Exploración libre. No cuenta para el dominio.','Free exploration. Does not count towards mastery.')}</small></aside></div></div>`;
+}
+
+
 function identity(task,numbers,context=''){
  return [task,...numbers.map(v=>rational(v).key),encodeURIComponent(context)].join(':');
 }
 const bank=new Map();
 for(const f of families)for(const params of f.params){
- const key=identity('exponent',params.slice(0,2));
+  const key=f.template?identity(f.identity,params.filter(v=>v!=='x'),String(params.indexOf('x'))):
+    identity(f.identity||(['power.positive','log.simpleRoot'].includes(f.id)?'exponent':f.id),params.slice(0,2));
  if(bank.has(key))throw Error(key);
  bank.set(key,{...f,key,params,inputs:f.fields(params)});
 }
@@ -358,18 +652,24 @@ function progress(s,extra=s.tags==='X'){
  return result;
 }
 const count=(list,threshold=2)=>list.filter(s=>progress(s,false).level>=threshold).length;
-// Save schema v1: bank keys encode exact parameters. Derive credit, coverage and awards, never trust imported totals.
+// Save schema v2: bank keys encode exact parameters. Derive credit, coverage and awards, never trust imported totals.
 const STORAGE='levelup.logarithms';
-const fresh=()=>({version:1,lang:'es',large:false,route:'home',records:[]});
-const routes=['home','progress','exam','tools','settings','save',...spaces.map((_,i)=>'space/'+(i+1)),...all.map(s=>'skill/'+s.id)];
+const fresh=()=>({version:2,labs:newLabs(),lang:'es',large:false,route:'home',records:[]});
+const routes=['lab/1.2','lab/1.4','home','progress','exam','tools','settings','save',...spaces.map((_,i)=>'space/'+(i+1)),...all.map(s=>'skill/'+s.id)];
 function requireValid(value){if(!value)throw Error('schema')}
 function shape(obj,keys){
  requireValid(obj&&typeof obj==='object'&&!Array.isArray(obj)&&Object.keys(obj).length===keys.split(' ').length&&
    keys.split(' ').every(k=>Object.hasOwn(obj,k)));
 }
 function validate(data){
- shape(data,'version lang large route records');
- requireValid(data.version===1&&['es','en'].includes(data.lang)&&typeof data.large==='boolean');
+ if(data?.version===1){
+   shape(data,'version lang large route records');
+   data={...data,version:2,labs:newLabs()};
+ }
+ shape(data,'version lang large route records labs');
+ shape(data.labs,'1.2 1.4');
+ for(const id of Object.keys(labTitles))validLab(id,data.labs[id]);
+ requireValid(data.version===2&&['es','en'].includes(data.lang)&&typeof data.large==='boolean');
  requireValid(Array.isArray(data.records)&&data.records.length<=bank.size);
  const keys=new Set(),orders=[];
  for(const r of data.records){
@@ -466,14 +766,18 @@ function summary(){
 function recommendation(){
  const last=state.records.findLast(r=>!r.order&&r.help!==3);
  if(last)return bank.get(last.key);
- return [...bank.values()].find(a=>!record(a.key)&&a.variants.some(v=>!progress(skills[a.skill]).covered.has(v)))||
-   [...bank.values()].find(a=>!record(a.key))||bank.get(state.records.findLast(r=>!r.order)?.key);
+ for(const s of core){
+   const p=progress(s);
+   const recommended=available(s.id).find(a=>!record(a.key)&&!p.covered.has(a.variants[0]));
+   if(recommended)return recommended;
+ }
+ return [...bank.values()].find(a=>!record(a.key))||bank.get(state.records.findLast(r=>!r.order)?.key);
 }
 function home(){
  const next=recommendation(),r=next&&record(next.key);
  return `<section class="hero">${nova()}<div class="copy">
  <span class="eyebrow">${t('Tu guía · Nova','Your guide · Nova')}</span>
- <h1>${next?title(skills[next.skill]):t('Has terminado las demos','Demos complete')}</h1>
+ <h1>${next?title(skills[next.skill]):t('Has terminado las actividades disponibles','Available activities complete')}</h1>
  <p>${next?spaceName(skills[next.skill].space)+'　/　'+tr(stages[r?.stage??0]):t('El resto del recorrido está en desarrollo.','The rest of the course is in development.')}</p>
  ${btn(next?'continue':'progress',(next?t('Continuar','Continue'):tr(pages.progress[1]))+icon('arrow'),'primary')}</div>${summary()}</section>
  <div class="between section"><h2>${t('Espacios de aprendizaje','Learning spaces')}</h2>${btn('exam',icon('exam')+tr(pages.exam[1]))}</div>
@@ -484,7 +788,7 @@ function home(){
    <span class="foot"><span>${n} / ${list.length} ${t('autónomas','independent')}<meter aria-label="${tr(name)}" max="${list.length}" value="${n}"></meter></span>
    <span class="go">${icon('arrow')}</span></span>`,'tile',`style="--tint:${tint};--accent:${accent}"`);
  }).join('')}</div>
- <p class="small" style="margin-top:16px">${t('I1 · Demostraciones en 1.1 y 2.1. El resto de actividades está pendiente de implementación.','I1 · Demos in 1.1 and 2.1. All other activities are pending implementation.')}</p>`;
+ <p class="small" style="margin-top:16px">${t('Espacio 1 disponible · Demostración en 2.1. El resto de actividades está pendiente de implementación.','Space 1 available · Demo in 2.1. All other activities are pending implementation.')}</p>`;
 }
 function back(n){
  return btn(n?'space/'+n:'home',icon('back')+(n?t('Volver al espacio ','Back to space ')+n:menu()),'plain crumb');
@@ -504,7 +808,7 @@ function card(s,detail=false){
  const has=available(s.id).length>0;
  return `<article class="box skill"><div class="between"><span class="eyebrow">${t('Destreza','Skill')} ${s.id}</span><span class="pill">${tr(levels[progress(s).level])}</span></div>
  <h3>${tr(s.name)}</h3>${detail?variantList(s):`<p>${tr(s.description)}</p>`}
- ${tags(s.tags)}<div class="between"><small>${has?t('Demostración I1','I1 demo'):pending()}</small>${btn('skill/'+s.id,t('Ver destreza','View skill')+icon('arrow'),has?'primary':'')}</div></article>`;
+ ${tags(s.tags)}<div class="between"><small>${s.space===1?t('Disponible','Available'):has?t('Demostración I1','I1 demo'):pending()}</small>${btn('skill/'+s.id,t('Ver destreza','View skill')+icon('arrow'),has?'primary':'')}</div></article>`;
 }
 function space(n){
  return `<div class="stack"> <div>${back()}</div><span class="eyebrow">${spaceName(n)}</span><h1>${tr(spaces[n-1][0])}</h1>
@@ -524,10 +828,28 @@ function panel(){
 
 // Common learning journey
 const record=key=>state.records.find(r=>r.key===key);
-function choose(id,stage,skip){
- const pool=available(id).filter(a=>a.key!==skip);
- return pool.find(a=>record(a.key)?.stage===stage&&!record(a.key).order)||
-   pool.find(a=>!record(a.key))||pool.find(a=>!record(a.key).order);
+function choose(id,stage,prior,variant){
+ const skip=prior?.key;
+ const pool=available(id).filter(a=>a.key!==skip&&(!variant||a.variants.includes(variant)));
+ const previous=skip&&bank.get(skip);
+ const fresh=pool.filter(a=>!record(a.key));
+ const pending=pool.filter(a=>record(a.key)&&!record(a.key).order);
+ const similar=previous&&fresh.find(a=>a.id===previous.id);
+ if(!skip){
+   const resume=state.records.findLast(r=>!r.order&&r.stage===stage&&r.help<3&&pool.includes(bank.get(r.key)));
+   if(resume)return bank.get(resume.key);
+ }
+ if(similar&&(prior.stage<2||prior.help>=2||prior.error))return similar;
+ const p=progress(skills[id]);
+ return fresh.find(a=>!p.covered.has(a.variants[0]))||fresh[0]||pending[0];
+}
+function pathOptions(s){
+ const choices=s.required.filter(k=>available(s.id).some(a=>a.variants.includes(k)&&!record(a.key)?.order));
+ return `<label>${t('Variante','Variant')}<select id="variant">
+ <option value="">${t('Recomendada','Recommended')}</option>
+ ${choices.map(k=>`<option value="${k}">${tr(s.labels[k])}</option>`).join('')}</select></label>
+ <small>${t('Elige una variante o sigue la recomendación. Para avanzar, demuestra cada variante sin errores ni pistas específicas.','Choose a variant or follow the recommendation. To progress, demonstrate each variant without errors or specific hints.')}</small>
+ ${labTitles[s.id]?btn('lab/'+s.id,'🔬 '+tr(labTitles[s.id])+' · '+t('Libre','Optional')):''}`;
 }
 function start(a,stage){
  const prev=record(a.key);
@@ -545,12 +867,12 @@ function skillPage(s){
  const records=state.records.filter(r=>bank.get(r.key).skill===s.id);
  return `<div class="stack">${skillHeading(s)}<p>${tr(s.description)}</p><div class="view">
  <section class="stack box"><h2>${t('Tu recorrido','Your path')}</h2>
- ${demos.length?`<div class="notice">${t('Demostración I1 · Solo está disponible una variante. Las demás están pendientes de implementación.','I1 demo · Only one variant is available. The others are pending implementation.')}</div>
+ ${demos.length?`${s.space===1?pathOptions(s):`<div class="notice">${t('Demostración I1 · Solo está disponible una variante. Las demás están pendientes de implementación.','I1 demo · Only one variant is available. The others are pending implementation.')}</div>`}
  ${records.length===demos.length&&records.every(r=>r.order)?
-      '<p>'+t('Has completado las demostraciones. Puedes revisar tus respuestas.','All demos complete. Review your answers below.')+'</p>':
+      '<p>'+t('Has completado las actividades disponibles. Puedes revisar tus respuestas.','All available activities complete. Review your answers below.')+'</p>':
       stages.map((label,i)=>btn('begin/'+s.id+'/'+i,tr(label)+icon('arrow'),i===0?'primary':'')).join('')}
- ${records.length?`<h3>${t('Tus actividades','Your activities')}</h3>${records.map(r=>btn('work/'+r.key,
- tr(stages[r.stage])+' · '+bank.get(r.key).prompt(bank.get(r.key).params)+' · '+(r.order?t('Revisar','Review'):t('Reanudar','Resume')))).join('')}`:''}`:
+ ${records.length?`<h3>${t('Tus actividades','Your activities')}</h3><div class="stack reviews">${records.slice().reverse().map(r=>btn('work/'+r.key,
+ tr(stages[r.stage])+' · '+(s.space===1?tr(s.labels[bank.get(r.key).variants[0]])+' · ':'')+bank.get(r.key).prompt(bank.get(r.key).params)+' · '+(r.order?t('Revisar','Review'):t('Reanudar','Resume')))).join('')}</div>`:''}`:
  stages.map(label=>`<div class="theory">${tr(label)} · ${pending()}</div>`).join('')}
  ${s.tags.length>1&&s.tags.includes('X')?`<p>${t('Solo algunas actividades son de ampliación. Se registran por separado.','Only some activities are extensions. They are tracked separately.')}</p>`:''}
  </section><aside class="box stack"><h3>${tr(levels[progress(s).level])}</h3>
@@ -558,8 +880,8 @@ function skillPage(s){
 }
 function fieldInput(f,i,r,result){
  const attrs=`data-field="${i}" aria-describedby="msg${i}" aria-invalid="${!!result&&result!=='ok'}"`;
- const message=`<small id="msg${i}">${result?tr(messages[result]):''}</small>`;
- if(f.type==='choice')return `<fieldset style="border:0;padding:0;margin:0"><legend>${tr(f.label)}</legend>
+ const message=`<small class="${result==='ok'?'ok':''}" id="msg${i}">${result?tr(messages[result]):''}</small>`;
+ if(f.type==='choice')return `<fieldset style="border:0;padding:0;margin:0"><legend>${f.caption?f.caption():tr(f.label)}</legend>
  <div class="row">${f.options.map(([k,label])=>`<label class="theory" style="font-size:1.12em"><input type="radio" name="f${i}" ${attrs} value="${k}" ${k===r.answers[i]?'checked':''}>${label()}</label>`).join('')}</div>${message}</fieldset>`;
  return `<div><label>${tr(f.label)} <input type="text" maxlength="64" autocomplete="off" ${attrs} value="${esc(r.answers[i])}"></label>${message}</div>`;
 }
@@ -583,25 +905,36 @@ function helpPanel(a,r){
  <small>${r.error||r.help>=2?t('Práctica con apoyo','Supported practice'):t('Sin errores ni ayuda específica','No errors or specific help')}</small>
  </aside>`;
 }
+function forward(r){
+ const a=bank.get(r.key),s=skills[a.skill],stage=Math.min(2,r.stage+1);
+ const next=choose(s.id,stage,r);
+ const newTopic=next&&next.id!==a.id&&!record(next.key)&&!progress(s).covered.has(next.variants[0]);
+ return {next,stage:(next&&record(next.key)?.stage)??(newTopic?0:stage),
+   nextLabel:newTopic?tr(stages[0])+' · '+tr(s.labels[next.variants[0]]):t('Siguiente actividad','Next activity')};
+}
 function work(r){
  const a=bank.get(r.key),s=skills[a.skill],results=assess(a,r.answers);
- const nextStage=Math.min(2,r.stage+1),next=choose(s.id,nextStage,r.key);
+ const {next,nextLabel}=forward(r);
  const invalid=r.checked&&!validAttempt(results);
- return `<div class="stack">${skillHeading(s,a.tags)}
+ return `<div class="stack compact">${skillHeading(s,a.tags)}
  <div class="between">${btn('skill/'+s.id,t('Ver recorrido','View path'))}
- <span class="eyebrow">${t('Demo I1','I1 demo')} · ${tr(stages[r.stage])}</span>
+ <span class="eyebrow">${s.space===1?'':t('Demo I1 · ','I1 demo · ')}${tr(stages[r.stage])}</span>
  <small>${a.tools.includes('calculator')?t('Calculadora permitida','Calculator allowed'):t('Sin calculadora','No calculator')}</small></div>
  <div class="view"><form class="box stack">
- ${r.stage===0?`<div class="theory">${a.theory()}</div>`:''}
- <h2>${a.question()}</h2><div class="problem">${a.prompt(a.params)}</div>
+ ${r.stage===0?`<div class="theory">${a.theory(a.params)}</div>`:''}
+ <h2>${a.question()}</h2>${a.id==='discover.operation'?'':`<div class="problem">${a.prompt(a.params)}</div>`}
  ${r.stage===1?`<p>${a.guide(a.params)}</p>`:''}
- <small>${t('Usa un entero, un decimal exacto o una fracción (a/b).','Use an integer, an exact decimal or a fraction (a/b).')}</small>
- <fieldset class="stack" style="border:0;margin:0;padding:0" ${r.order?'disabled':''}>
+ ${a.template?`<div class="template">${a.template()}</div><small>${t('Sustituye A, B y C por números o por x. Usa a/b para las fracciones.','Replace A, B and C with numbers or x. Use a/b for fractions.')}</small>`:
+ a.inputs.some(f=>f.type==='number')?`<small>${t('Usa un entero, un decimal exacto o una fracción (a/b).','Use an integer, an exact decimal or a fraction (a/b).')}</small>`:''}
+ <fieldset class="${a.template?'slots':a.id==='discover.parts'?'slots parts':a.id==='discover.operation'?'stack operation':'stack'}" style="border:0;margin:0;padding:0"  ${r.order?'disabled':''}>
  ${a.inputs.map((f,i)=>fieldInput(f,i,r,r.checked&&(!invalid||['invalid','missing','form','unit'].includes(results[i]))?results[i]:null)).join('')}</fieldset>
  <div id="feedback">${feedback(r,results)}</div>
  ${!r.order?`<button class="primary" type="submit">${t('Comprobar','Check')}</button>`:`<p>${a.hints(a.params)[2]}</p>`}
- ${r.order||r.help===3?next?btn('next',t('Siguiente actividad','Next activity')+icon('arrow'),r.order?'primary':''):
- `<p>${t('No quedan más ejemplos nuevos de esta demo.','There are no new examples left in this demo.')}</p>${btn('skill/'+s.id,t('Ver recorrido','View path'))}`:''}
+ ${r.order||r.help===3?next?btn('next',nextLabel+icon('arrow'),r.order?'primary':''):
+ `<p>${t('No quedan actividades nuevas en esta destreza.','There are no new activities left in this skill.')}</p>${btn('skill/'+s.id,t('Ver recorrido','View path'))}`:''}
+ ${s.space===1&&r.stage!==0?`<details><summary>${t('Consultar teoría y ejemplo','View theory and example')}</summary><div class="theory">${a.theory(a.params)}</div></details>`:''}
+ ${s.space===1&&r.order&&progress(s).level>=2?btn(s.id==='1.4'?'space/1':'skill/1.'+(+s.id[2]+1),
+   tr(levels[progress(s).level])+' · '+(s.id==='1.4'?spaceName(1):t('Siguiente destreza','Next skill'))+icon('arrow')):''}
  </form>${helpPanel(a,r)}</div></div>`;
 }
 // Secondary pages
@@ -631,7 +964,7 @@ function render(){
  const [page,id]=state.route.split('/');
  const r=record(state.route.slice(5));
  main.innerHTML=page==='home'?home():page==='space'?space(+id):page==='skill'?skillPage(skills[id]):
-  page==='work'?work(r):page==='progress'?panel():other(page);
+  page==='lab'?laboratory(id):page==='work'?work(r):page==='progress'?panel():other(page);
  warn();
 }
 function go(route){
@@ -665,10 +998,21 @@ async function importFile(file){
 }
 dialog.oncancel=()=>{candidate=null};
 document.addEventListener('change',e=>{
+ const key=e.target.dataset.lab;
+ if(key&&key!=='prediction'){
+   const id=state.route.split('/')[1],l=state.labs[id];
+   if(key==='conclusion')l.conclusion=e.target.value;
+   else state.labs[id]={...labDefault(),base:l.base,value:l.value,[key]:Number(e.target.value)};
+   refresh(`[data-lab="${key}"]${key==='conclusion'?':checked':''}`);
+ }
  if(e.target.id==='file'){importFile(e.target.files[0]);e.target.value=''}
  if(e.target.id==='large'){state.large=e.target.checked;refresh('#large')}
 });
 main.addEventListener('input',e=>{
+ if(e.target.dataset.lab==='prediction'){
+   state.labs[state.route.split('/')[1]].prediction=e.target.value;
+   document.querySelector('#labError').textContent='';save();return;
+ }
  const r=current(),i=e.target.dataset.field;
  if(!r||r.order||i===undefined)return;
  r.answers[i]=e.target.value;
@@ -698,19 +1042,32 @@ document.addEventListener('click',e=>{
  if(!action)return;
  const [cmd,id,index]=action.split('/'),r=current();
  switch(cmd){
+   case 'reveal':{
+     const id=state.route.split('/')[1],l=state.labs[id];
+     if(id==='1.2'?!rational(l.prediction):!l.prediction){
+       document.querySelector('#labError').textContent=t('Indica primero una predicción válida.','Make a valid prediction first.');
+       break;
+     }
+     l.revealed=true;refresh('[data-lab=conclusion]');break;
+   }
    case 'language':
-     state.lang=t('en','es');save();render();document.querySelector('[data-action=language]').focus({preventScroll:true});break;
+     {
+       const variant=document.querySelector('#variant')?.value;
+       state.lang=t('en','es');save();render();
+       if(variant)document.querySelector('#variant').value=variant;
+       document.querySelector('[data-action=language]').focus({preventScroll:true});break;
+     }
    case 'continue':{
      const a=recommendation();start(a,record(a.key)?.stage??0);break;
    }
    case 'begin':{
-     const a=choose(id,+index);
+     const a=choose(id,+index,null,document.querySelector('#variant')?.value);
      if(a)start(a,+index);
      break;
    }
    case 'next':{
-     const stage=Math.min(2,r.stage+1),a=choose(bank.get(r.key).skill,stage,r.key);
-     if(a)start(a,stage);
+     const {next,stage}=forward(r);
+     if(next)start(next,stage);
      break;
    }
    case 'help':r.help++;r.open=true;refresh('[data-action=toggle]');break;
