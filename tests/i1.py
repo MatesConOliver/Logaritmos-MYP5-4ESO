@@ -61,7 +61,7 @@ def run(browser):
         for k in range(1, 5):
             click(f'skill/{n}.{k}')
             assert loc('h1').inner_text().startswith(f'{n}.{k}')
-            if k != 1 or n > 2:
+            if n > 1 and (k != 1 or n > 2):
                 assert 'Pendiente de implementación' in loc('main').inner_text()
             click(f'space/{n}')
         click('home')
@@ -205,7 +205,7 @@ def run(browser):
         && checkField({...f,type:'quantity',unit:'g'},'0.5')==='unit'
         && identity('x',['0.5',2])===identity('x',['2/4','4/2']);
     })()""")
-    verify('demo oracle', """[...bank.values()].every((a,i)=>{
+    verify('demo oracle', """[...available('1.1').slice(0,4),...available('2.1')].every((a,i)=>{
        const expected=['3','5','3','4','1/2','1/4','1/3','1/2'][i];
        const [b,x]=a.params;
        return Math.abs(Math.pow(b,rational(expected).value)-x)<1e-12
