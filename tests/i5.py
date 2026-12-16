@@ -3,6 +3,7 @@ from collections import Counter, defaultdict
 from pathlib import Path
 from math import ceil, log, log10, exp, isclose
 from fractions import Fraction as F
+from decimal import Decimal
 import re
 import argparse
 import json
@@ -17,6 +18,7 @@ published = '5f86589afe6dc407f59c0f1f104368d87b24f61f'
 parser = argparse.ArgumentParser()
 parser.add_argument('--screens', type=Path)
 parser.add_argument('--revision-screens', type=Path)
+parser.add_argument('--final-screens', type=Path, help='Only capture R5 and R6')
 args = parser.parse_args()
 
 
@@ -439,7 +441,8 @@ def published_save(context, page):
       for(const f of families.filter(f=>f.skill==='6.4'))for(let n=0;n<12;n++){
         const a=n<6?instance(f,n):reserveInstance(f,n-3);
         const done=n===0||n===7;
-        add(a,done?4:n===8?2:n%5,done);
+        // The archived reserve at n=8 covers analysis. Keep a video draft at placement.
+        add(a,done?4:n===8&&a.kind!=='cases'?2:n%5,done);
       }
       for(const [k,n,i,low] of ties){
         const f=families.find(f=>f.id==='world.'+k);
@@ -483,6 +486,7 @@ def published_save(context, page):
     page.reload()
     assert page.locator('#draft6').input_value() == 'Mi conclusión · world.video'
     revision_shot(page,'R2-recuperacion-v7')
+    archive_controls(page, profile)
     print('PASS v7 history 60 cases + 12 credited ties, drafts, selections, archive, recovery and mastery')
 
 
@@ -490,6 +494,96 @@ def revision_shot(page, name):
     if args.revision_screens:
         args.revision_screens.mkdir(parents=True,exist_ok=True)
         page.screenshot(path=args.revision_screens/(name+'.png'),full_page=True)
+
+
+def final_shot(page, name):
+    if args.final_screens:
+        args.final_screens.mkdir(parents=True, exist_ok=True)
+        page.screenshot(path=args.final_screens/(name+'.png'), full_page=True)
+
+
+def intensity_transfers(page):
+    js = page.evaluate
+    for lang in ('es', 'en'):
+        for n in range(2, 24, 3):
+            ref, level, detail, shown = js("""([lang,n])=>{
+              state=fresh();state.lang=lang;
+              const f=families.find(f=>f.id==='world.intensity');
+              const a=n<6?instance(f,n):reserveInstance(f,n-3);
+              bank.set(a.key,a);start(a,2);
+              if(!a.transfer||main.innerText.includes(answer6(a.inputs[1])))throw Error('transfer');
+              return [...a.content,a.detail(),answer6(a.inputs[1])];
+            }""", [lang,n])
+            measured = Decimal(10)**(Decimal(ref)+Decimal(level)/10)
+            initial = measured/Decimal('0.25')
+            rounded = format(initial, '.3e')
+            premature = Decimal(format(measured, '.3e'))/Decimal('0.25')
+            unit = Decimal(10)**(initial.adjusted()-3)
+            separator = ',' if lang == 'es' else '.'
+            mantissa, exponent = rounded.split('e')
+            superscript = str.maketrans('-0123456789','⁻⁰¹²³⁴⁵⁶⁷⁸⁹')
+            expected = mantissa.replace('.',separator)+' × 10'+str(int(exponent)).translate(superscript)
+            power = str(Decimal(level)/10).replace('.',separator)
+            exact = '10'+str(ref).translate(superscript)+' · 10<sup>'+power+'</sup>'
+            assert detail.count('≈')==1 and shown==expected
+            assert f'({exact}) / 0{separator}25 ≈ {expected} W/m²' in detail
+            assert ('redondea solo al final' if lang=='es' else 'round only at the end') in detail
+            samples = [rounded, rounded.replace('.',','), format(initial,'.12e'), str(premature),
+                       str(initial-unit), str(initial+unit), str(initial*10)]
+            codes = js("""values=>{
+              const f=bank.get(current().key).inputs[1];
+              return values.map(v=>checkField(f,v,[]));
+            }""", samples)
+            assert codes[:3]==['ok']*3 and 'ok' not in codes[4:] and codes[-1]=='order6', (n,codes)
+            assert codes[3]==('E10' if n in (8,11) else 'ok'), (n,codes)
+            if n in (8,11):
+                js("""v=>{
+                  const r=current();
+                  r.answers=[String(10**(bank.get(r.key).content[1]/10)),v,'i'];
+                  main.querySelector('form').requestSubmit();
+                }""", str(premature).replace('.',separator))
+                assert ('Revisa el redondeo' if lang=='es' else 'Check your rounding') in page.locator('main').inner_text()
+            for _ in range(3):
+                page.locator('[data-action=help]').first.click()
+            assert js("current().help===3&&current().open")
+            assert expected+' W/m²' in page.locator('main').inner_text()
+            if lang=='es' and n==8:
+                final_shot(page,'R5-intensidad')
+    print('PASS R5 8 intensity transfers × ES/EN, exact substitution, four significant digits, precision and E10')
+
+
+def archive_controls(page, profile):
+    js = page.evaluate
+    archived = js("state.records.filter(r=>bank.get(r.key).archived)")
+    assert len(archived)==6 and {r['step'] for r in archived}==set(range(5))
+    for record in archived:
+        js("key=>go('work/'+key)",record['key'])
+        assert js('current()')==record
+        assert not page.locator('main form, main input, main select, main textarea, #calcA, [data-action=showCalc]').count()
+        assert page.locator('main .world button').evaluate_all('bs=>bs.map(b=>b.dataset.action)')==[
+            'space/6','skill/6.4','replaceCase']
+        page.locator('main details summary').click()
+        assert page.locator('main details[open] .notes span').count()==sum(bool(v) for v in record['answers'])
+        if record['reflection']['draft']:
+            assert record['reflection']['draft'] in page.locator('main').inner_text()
+        if record['step']==2:
+            final_shot(page,'R6-archivo-intermedio')
+        page.locator('[data-action=replaceCase]').click()
+        assert js("""()=>{
+          const r=current(),a=bank.get(r.key);
+          return a.kind==='cases'&&!a.legacy&&!a.archived&&r.step===0&&!r.order&&
+            r.answers.every(v=>!v)&&!r.reflection.draft&&!r.help&&!r.error&&
+            progress(skills['6.4']).level===3;
+        }""")
+    page.reload()
+    # Navigation moves each viewed draft to the end of the list.
+    assert js("keys=>keys.map(key=>record(key))", [r['key'] for r in profile['records']])==profile['records']
+    assert js("state.version===7&&!issue&&progress(skills['6.4']).level===3")
+    for step in (1,2,3):
+        js("""s=>go('work/'+state.records.find(r=>bank.get(r.key).kind==='video'&&r.step===s).key)""",step)
+        page.locator('[data-action=showCalc]').click()
+        assert js("document.activeElement.id==='calcA'")
+    print('PASS R6 6 read-only archives across stages 0–4, fresh replacements, v7 recovery and active calculator')
 
 
 def precision_and_steps(page):
@@ -853,6 +947,10 @@ def interactions(page, answers):
                     shot('18-eje-sonido')
                 if idx == 2:
                     shot('16-desintegracion')
+            # Focusing the calculator scrolls the plots out of the viewport.
+            if step in (1,2,3):
+                click('showCalc')
+                assert js("document.activeElement.id==='calcA'")
             fill()
             if step == 3 and idx == 1:
                 shot('14-analisis-video')
@@ -959,6 +1057,7 @@ with sync_playwright() as pw:
     migration(context, page)
     published_save(context,page)
     precision_and_steps(page)
+    intensity_transfers(page)
     page.evaluate("state=fresh();go('home')")
     answers = catalogue(page.evaluate)
     diagnostics(page.evaluate)

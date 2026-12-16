@@ -3100,7 +3100,11 @@ function rounded6({n,d},places){
  return Number((n*scale+(n<0n?-1n:1n)*(d/2n))/d)/Number(scale);
 }
 const fmt6=(x,d=2)=>x.toLocaleString(state.lang,{maximumFractionDigits:d,useGrouping:false});
-const sci6=x=>{const [m,e]=x.toExponential(3).split('e');return fmt6(+m,3)+' × 10'+superscript6(+e)};
+const sci6=(x,pad=false)=>{
+ const [m,e]=x.toExponential(3).split('e');
+ const mantissa=pad?Number(m).toLocaleString(state.lang,{minimumFractionDigits:3,maximumFractionDigits:3}):fmt6(+m,3);
+ return mantissa+' × 10'+superscript6(+e);
+};
 function measure6(label,x,code='E20',precision=2,positive=false,signal,exact){
  const target=exact||fraction6(String(x)),places=precision==='exact'?0:precision;
  const exponent=precision==='sci'?Math.floor(Math.log10(x)+1e-12):0;
@@ -3152,7 +3156,7 @@ function sound6(kind,n,transfer){
  const ratio=[200000,1,.1,3,40,.002,600,80,5000,.4,250,12000,60,.03,3200,900,20,1.2,.008,550,70000,2500,.08,9000][n];
  const inv=[65,-10,0,23,45,-25,35,11,-7,42,38,53,16,75,-13,28,34,-18,33,8,26,-32,41,57][n];
  const F=10**(delta/10),L=10*Math.log10(ratio),I=base*10**(inv/10);
- const inDb=(l,x,s)=>measure6(l,x,'E28',2,false,s),factor=(l,x)=>measure6(l,x,'order6','sci');
+ const inDb=(l,x,s)=>measure6(l,x,'E28',2,false,s),factor=(l,x,signal)=>measure6(l,x,'order6','sci',false,signal);
  const direction=x=>select6('I respecto a I₀|I compared with I₀',x<1?'lt':x>1?'gt':'eq',{lt:'I < I₀|I < I₀',gt:'I > I₀|I > I₀',eq:'I = I₀|I = I₀'},n,'E28');
  const lab=()=>reference6(ref)+'<br>';
  let inputs,prompt,content,clue,detail;
@@ -3167,9 +3171,19 @@ function sound6(kind,n,transfer){
    content=[ref,inv];
    prompt=()=>lab()+'L = '+inv+' dB. '+(transfer?t('Una pantalla deja pasar el 25 % de la intensidad. Esta lectura se ha tomado detrás. Halla la intensidad antes de la pantalla.','A screen transmits 25% of the intensity. This reading was taken behind it. Find the intensity before the screen.'):
     t('¿Qué intensidad recibe el medidor?','What intensity reaches the meter?'));
-   inputs=[factor('I del medidor / I₀|Meter I / I₀',I/base),factor(transfer?'I antes de la pantalla|I before screen':'Intensidad I|Intensity I',I*(transfer?4:1)),unit6('i',n,'bif')];
+   // Only diagnose a rounded intermediate after the full-precision check fails.
+   const premature=transfer?[Number(I.toPrecision(4))/.25,'E10']:null;
+   inputs=[factor('I del medidor / I₀|Meter I / I₀',I/base),
+    factor(transfer?'I antes de la pantalla|I before screen':'Intensidad I|Intensity I',transfer?I/.25:I,premature),unit6('i',n,'bif')];
+   if(transfer)inputs[0].padSci=inputs[1].padSci=true;
    clue=()=>'log₁₀(I/I₀) = '+decimal(inv/10);
-   detail=()=>'I/I₀ = 10<sup>'+inv+'/10</sup> → I = 10'+superscript6(ref)+' · 10<sup>'+decimal(inv/10)+'</sup> ≈ '+sci6(I)+' W/m²'+(transfer?' → '+sci6(I)+' / '+decimal(.25)+' ≈ '+sci6(4*I)+' W/m²':'');
+   detail=()=>{
+     const measured='10'+superscript6(ref)+' · 10<sup>'+decimal(inv/10)+'</sup>';
+     if(!transfer)return 'I/I₀ = 10<sup>'+inv+'/10</sup> → I = '+measured+' ≈ '+sci6(I)+' W/m²';
+     return t('I medida','Measured I')+' = I₀ · 10<sup>L/10</sup> = '+measured+' W/m².<br>'+
+       t('I inicial','Initial I')+' = ('+measured+') / '+decimal(.25)+' ≈ '+answer6(inputs[1])+' W/m².<br>'+
+       t('Conserva todas las cifras y redondea solo al final.','Keep full precision and round only at the end.');
+   };
  }else if(kind==='factor'){
    const fromIntensity=n%3===1;
    content=[ref,level,delta];
@@ -3549,7 +3563,7 @@ function case6(kind,n,transfer=n%3===2,previous=false){
    detail};
 }
 function answer6(f){
- return f.options?f.options.find(([k])=>k===f.expected)[1]():f.precision==='sci'?sci6(f.expected):fmt6(f.rounded??f.expected,f.precision===3?3:2);
+ return f.options?f.options.find(([k])=>k===f.expected)[1]():f.precision==='sci'?sci6(f.expected,f.padSci):fmt6(f.rounded??f.expected,f.precision===3?3:2);
 }
 function register6(skill,names,make){
  for(const kind of names.split(' ')){
@@ -3646,7 +3660,7 @@ function table6(a,r,results){
 function worldWork(a,r,results,next,nextLabel){
  const s=skills[a.skill],step=r.step,phase=a.case,final=phase&&step===4;
  const title6=tr(s.labels[a.variants[0]]),start=a.steps[step-1]||0;
- const calc=a.tools.includes('calculator')&&(!phase||step>0&&step<4);
+ const calc=!a.archived&&a.tools.includes('calculator')&&(!phase||step>0&&step<4);
  const controls=()=>structuredFields({...a,layout:phase?Array(results.length-start).fill(1):sequence(Math.ceil(results.length/2),i=>Math.min(2,results.length-2*i))},r,results,start);
  const heading='<div class="between">'+back(6)+'<h1>'+title(s)+'</h1>'+tags(a.tags)+'</div><div class="between">'+btn('skill/'+s.id,t('Ver recorrido','View path'))+
  '<span class="eyebrow">'+tr(stages[r.stage])+' · '+(a.transfer?t('Transferencia','Transfer'):r.stage===0?t('Guiada','Guided'):t('Autónoma','Independent'))+'</span>'+

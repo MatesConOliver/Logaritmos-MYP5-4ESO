@@ -4,6 +4,14 @@
 
 Rama `chatgpt/i5-logaritmos-mundo-real`, desde `main` en `074f9d1839dd4871dba347bf0c6a65c992e645db`. Se activan las cuatro destrezas del espacio 6. Están disponibles las 23 fundamentales. Se mantienen aparte 4.3 y las ampliaciones de destrezas mixtas. I6 sigue pendiente.
 
+## Correcciones finales R5–R6
+
+**R5 · Intensidad.** En las ocho transferencias se conserva la expresión exacta hasta dividir por 0,25. En `n = 8`, (10⁻¹² · 10<sup>−0,7</sup>) / 0,25 ≈ 7,981 × 10⁻¹³ W/m². En `n = 11` se obtiene 7,981 × 10⁻⁷ W/m². Los dos resultados 7,980 con esos exponentes reciben E10. Se comprobaron en ES y EN las cuatro cifras significativas, la admisión de mayor precisión y el rechazo de valores fuera de tolerancia. [Solución y aviso de redondeo](capturas/R5-intensidad.png)
+
+**R6 · Archivo.** Los seis expedientes históricos cubren las cinco etapas. En las tres intermedias se eliminó el acceso a la calculadora ausente. Se comprobó el foco de la calculadora en actividades activas, la lectura de respuestas y borradores y la apertura de series corregidas vacías. Tras recargar, los 72 registros originales y el dominio se conservaron con `levelup.logarithms` v7. [Archivo en Representa](capturas/R6-archivo-intermedio.png)
+
+La suite completa `python -u tests/i5.py --final-screens validacion/I5/capturas` obtuvo **19 bloques PASS** en Chromium 156.0.8078.79 sin conexión, sin errores de página ni solicitudes externas. Esta opción genera únicamente las dos capturas de R5 y R6.
+
 ## Revisión docente R1–R4
 
 Se reprodujeron los cuatro problemas con el [HTML de partida](https://github.com/MatesConOliver/Logaritmos-MYP5-4ESO/blob/5f86589afe6dc407f59c0f1f104368d87b24f61f/logaritmosMYP5.html). La prueba carga esa versión desde Git antes de comprobar la nueva. Se consultaron las decisiones de ESPECIFICACION y DESTREZAS. Se mantiene la rama de I5, pendiente de revisión docente.
