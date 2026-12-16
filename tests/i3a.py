@@ -243,7 +243,7 @@ def run(browser):
 
     rows = js("""()=>{
       const rows=[];
-      for(const f of families.filter(f=>f.build)){
+      for(const f of families.filter(f=>f.build&&f.skill[0]==='3')){
         const count=f.params.length;
         const reserves=['expand','reduce','roots','fractions','simplify','repair'].includes(f.id.split('.')[1])?40:7;
         for(let n=0;n<count+reserves;n++){
@@ -503,8 +503,8 @@ def run(browser):
     old.close()
     page.reload()
     new = js('state')
-    assert previous['version'] == 3 and new['version'] == 4
-    assert {**previous, 'version': 4, 'workshop': js('newWorkshop()')} == new
+    assert previous['version'] == 3 and new['version'] == 5
+    assert {**previous, 'version': 5, 'paths': js('newPaths()'), 'workshop': js('newWorkshop()')} == new
     assert js("reviewResults(bank.get(state.records[0].key),state.records[0]).includes('previousPrecision')")
     print('PASS export, validated import, corrupt data protection, actual main v3 migration including old precision')
 
@@ -751,6 +751,7 @@ def run(browser):
         go('workshop/errors');
     }""")
     before = old.evaluate(snapshot)
+    before[0].update(version=5, paths=js('newPaths()'))
     old.close()
     page.reload()
     assert js(snapshot) == before
@@ -783,7 +784,7 @@ def run(browser):
           state=fresh();
           for(const lang of ['es','en']){
             state.lang=lang;
-            for(const a of bank.values())if(a.build&&!a.source){
+            for(const a of bank.values())if(a.build&&a.skill[0]==='3'&&!a.source){
               for(const stage of [0,1,2]){
                 const view=work({key:a.key,stage,help:3,open:true,answers:a.inputs.map(()=>'')});
                 if(/undefined|NaN|Infinity/.test(view))throw Error(a.key);
