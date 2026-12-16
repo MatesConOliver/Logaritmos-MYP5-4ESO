@@ -136,7 +136,7 @@ def run(browser):
                             help=2, error=True, open=False, checked=False, order=0)]}
     js('v=>localStorage.setItem(STORAGE,JSON.stringify(v))', old)
     page.reload()
-    assert js("state.version===6&&current().help===2&&current().error&&current().answers[0]==='6/'")
+    assert js("state.version===9&&current().help===2&&current().error&&current().answers[0]==='6/'")
     js('localStorage.clear()')
     page.reload()
     print('PASS v1 migration')
@@ -315,7 +315,7 @@ def run(browser):
         seen=set()
         required=js('id=>skills[id].required',skill)
         for i, variant in enumerate(required+[required[0]]):
-            loc('#variant').select_option(variant)
+            loc('#variant').select_option('1.4.base' if variant=='1.4.arg' else variant)
             click('begin/'+skill+'/2')
             key=js('current().key')
             assert js('Boolean(current().source)') and key not in seen

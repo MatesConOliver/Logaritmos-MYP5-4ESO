@@ -94,7 +94,7 @@ meter::-moz-meter-bar{background:var(--purple)}
 .theory{background:#f4f0ff;color:var(--ink)}
 .problem{display:grid;place-items:center;padding:24px;border-radius:16px;background:#f7f5fc;font-size:2.2em}
 math{font-size:1.16em;font-family:math,"DejaVu Serif",serif}
-input,select{max-width:100%;background:#fff;border:1.5px solid #a798c8;border-radius:10px;padding:10px}
+input,select{max-width:100%;background:#fff;border:1.5px solid #817099;border-radius:10px;padding:10px}
 input[type=text]{width:160px;font-size:1.18em}
 label{display:flex;align-items:center;gap:12px;font-weight:650}
 label:has(select){flex-wrap:wrap}
@@ -230,6 +230,98 @@ fieldset .row{gap:8px}
 .lens .notes span{background:var(--mint);border-radius:8px;padding:4px 10px}
 .lens .theory{padding:10px 14px}
 .lens .lawWork .lawFields select{font-size:1em}
+
+.world .lawFields label{display:grid;gap:4px;line-height:1.35}
+.world .lawFields :is(input,select){width:100%;padding:7px 10px;font-size:1em}
+.world .lawFields select{white-space:normal}
+.world .phases{display:flex;gap:5px;background:#f5f2fb;padding:5px;border-radius:15px}
+.world .phases span{flex:1;text-align:center;border-radius:10px;padding:7px;font-size:.93em;font-weight:650}
+.world textarea{border:2px solid #817099;border-radius:12px;padding:12px;font:inherit;color:inherit;resize:vertical;width:100%}
+.world .pairs th:first-child{width:9%}
+.world table.edit6 th:last-child{width:42%}
+.world .edit6 label{display:grid;gap:3px}
+.world .edit6 input{width:100%;font-size:1em;padding:6px}
+.world .chart svg{font-size:15px}
+.world .lawWork fieldset.stack{display:grid;gap:10px}
+.world .lawWork fieldset>small:empty{display:none}
+.world .lawWork fieldset>small:not(:empty){color:var(--muted);font-weight:500;margin:0}
+.world .lawWork fieldset>small[role=alert]:not(:empty){color:#902f33}
+.world .between small{color:var(--muted);font-weight:500}
+.world .chart .marker{stroke:#aa4313}
+.world .lawWork fieldset .theory{font-weight:500;line-height:1.45}
+.world .lawWork fieldset .theory summary{font-weight:700}
+.world .lawWork .theory math{font-size:1.08em}
+.world .lawWork :disabled{opacity:1;color:var(--ink)}
+.world .grid.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+.world aside .theory{overflow-wrap:anywhere}
+/* Exam preparation, feedback and earned badges */
+.prep6{grid-template-rows:auto auto 1fr auto;align-content:stretch;border-top:6px solid #b69be9}
+.prep6:nth-child(2){border-color:#85d9bd}
+.prep6:nth-child(3){border-color:#ffc89e}
+.prep6 label{justify-content:space-between}
+.prep6 label:has(input){justify-content:start}
+.prep6 button{align-self:end}
+#prepStatus:empty{display:none}
+.run6{margin-bottom:14px}
+.paper6 fieldset{margin:0;padding:0;border:0;min-width:0;width:100%}
+.paper6 legend{margin-bottom:10px;font-weight:650}
+.paper6 label{flex-wrap:wrap;gap:8px;max-width:100%}
+.paper6 label:has(textarea),.paper6 label:has(select){width:100%}
+.paper6 textarea{width:100%;font:inherit;padding:12px;border:1px solid #817099;border-radius:12px;min-height:110px}
+.paper6 select{white-space:normal;width:100%;text-overflow:ellipsis}
+.paper6 input[type=text]{width:118px}
+.paper6 input[type=radio]{accent-color:var(--purple)}
+.formula6{font-size:1.2em;text-align:center;padding:20px}
+.formula6 math{font-size:1.5em}
+.index6{gap:10px}
+.index6 .row{gap:6px;margin-top:5px}
+.index6 button{padding:7px 10px}
+.badges6{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;font-size:.9em}
+.badges6 h3{margin:4px 0 8px;font-size:1.1em}
+.answer6{overflow-wrap:anywhere}
+.answer6 .good,.answer6 .notice{padding:5px 10px;font-size:.9em}
+.paper6 .reason6{display:grid;grid-template-columns:auto 1fr;font-weight:500;cursor:pointer}
+.rewards{background:linear-gradient(112deg,#f3ecff,#e6fbf3);flex-wrap:wrap;gap:14px}
+.rewards>div:first-child{flex:1 1 420px}
+.rewards h2{color:var(--deep);font-size:1.13em}
+.rewards p{margin:5px 0 0}
+.rewardDialog{gap:12px;min-width:0}
+.rewardDialog input{width:100%;min-width:0}
+#rewardValue{font:700 clamp(13px,1.56vw,19px)/1.5 ui-monospace,monospace;text-align:center;background:#f4f0ff;color:var(--deep)}
+#rewardError{color:#8f233e}
+#rewardError:empty,#rewardStatus:empty{display:none}
+.badgeReward{display:flex;flex-direction:column;align-items:start;gap:6px;overflow-wrap:anywhere;min-width:0}
+.badgeReward h3{margin:0}
+.badgeReward button{margin-top:auto;padding:8px 12px}
+@media(max-width:1090px){.badges6{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.badges6.goals{grid-template-columns:repeat(3,minmax(0,1fr));font-size:.96em;gap:15px}
+.goals .badgeReward{display:grid;grid-template-rows:auto auto auto auto 1fr auto;align-content:stretch;gap:9px;padding:17px}
+.goals .badgeReward .between{gap:4px;flex-wrap:wrap}
+.goals .badgeReward button{grid-row:6;justify-self:start;max-width:100%;text-align:left}
+.goals meter{height:9px;margin:0}
+.goals .good meter::-webkit-meter-optimum-value{background:#167257}
+.goals .good meter::-moz-meter-bar{background:#167257}
+.goals .badgeReward small{font-size:.9em}
+.goals .badgeReward[data-badge=master_all]{grid-column:1/-1;background:linear-gradient(112deg,#fff1d2,#f4eaff);color:var(--ink)}
+.goals .badgeReward[data-badge=master_all].good{background:linear-gradient(112deg,#d9f7ec,#fff1d2)}
+.caseInvite{margin:18px 0;background:linear-gradient(114deg,#352553,#593693);color:white;gap:18px}
+.caseInvite .eyebrow{color:#a6f4df}
+.caseInvite .primary{background:#c2f6e5;color:#2c2049;box-shadow:0 3px 0 #65c6aa;flex-shrink:0}
+.caseInvite p{margin:4px 0}
+.caseNumbers{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:7px}
+.caseNumbers button{padding:7px 3px}
+.detective .grid{align-items:start}
+.detective .problem{font-size:1.55em;display:flex;justify-content:center;align-items:center;gap:12px;flex-wrap:wrap}
+.detective .selected{background:var(--purple);color:white}
+.detective fieldset{margin:0;padding:0;border:0;min-width:0}
+.detective legend{font-weight:750;font-size:1.16em;margin-bottom:12px}
+.caseLine{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:10px 12px;border:1px solid #d5caea;border-radius:12px;font-size:1.04em}
+label.caseLine{display:grid;grid-template-columns:auto 1fr;font-weight:500;cursor:pointer}
+label.caseLine:has(b){grid-template-columns:auto auto 1fr}
+label.caseLine:has(:checked){background:var(--lav);border-color:var(--purple)}
+.caseLine input{accent-color:var(--purple);width:18px;height:18px}
+.caseLine b{color:var(--deep)}
+.caseLine math,.detective .theory math{font-size:1.22em}
 </style>
 </head>
 <body>
@@ -333,6 +425,7 @@ function checkField(field,raw,answers){
    if(field.evaluate)return field.evaluate(raw,answers);
    return raw===field.expected?'ok':field.mistake?.(raw)||'relation';
  }
+ if(field.world)return field.evaluate(raw,answers);
  if(field.type==='slot'){
    const x=raw.trim().toLowerCase()==='x';
    if(x)return field.expected==='x'?'ok':roleCodes[field.role];
@@ -399,7 +492,7 @@ function axisScale(a,size){
  };
  const low=transform(a.min),span=transform(a.max)-low;
  if(!(span>0))throw RangeError('axis');
- return v=>size*(transform(v)-low)/span;
+ return v=>v===a.max?size:size*(transform(v)-low)/span;
 }
 function plot(points,x,y,fn,from=x.min,o={}){
  const {w=400,h=160,id='',series=[{points,fn,from}],rail=false,place}=o;
@@ -411,9 +504,9 @@ function plot(points,x,y,fn,from=x.min,o={}){
      const p=horizontal?X(v):Y(v);
      const mark=horizontal?line(minor?`M${p} ${h}v-7`:`M${p} 0V${h}`,minor?'#776694':undefined):
        line(minor?`M0 ${p}h7`:`M0 ${p}H${w}`,minor?'#776694':undefined);
-     const label=a.blank===v?'?':decimal(v);
+     const label=a.blank===v?'?':a.format?a.format(v):decimal(v);
      return mark+(minor?'':horizontal?`<text x="${p}" y="${h+20}" text-anchor="middle">${label}</text>`:
-       `<text text-anchor="end" x="-14" y="${p+5}">${label}</text>`);
+       `<text text-anchor="end" x="${x.format?-23:-14}" y="${p+5}">${label}</text>`);
    };
    let result=a.ticks.map(v=>tick(v,false)).join('');
    if(a.log)for(let k=Math.floor(Math.log10(a.min));k<Math.log10(a.max);k++)for(let m=2;m<10;m++){
@@ -440,7 +533,7 @@ function plot(points,x,y,fn,from=x.min,o={}){
      const cx=X(a),cy=Y(b);
      if(cx<0||cx>w||cy<0||cy>h){outside=true;continue}
      const key=j+'-'+row,selected=!o.mask&&o.selected===key;
-     const label=(name?name+' · ':'')+(rail?decimal(a):decimal(a)+' ; '+decimal(b));
+     const label=(name?name+' · ':'')+(rail?decimal(a):(x.format?x.format(a):decimal(a))+' ; '+decimal(b));
      const attrs=o.mask?'':`role="button" tabindex="0" data-point="${i}" data-key="${key}" aria-label="${esc(label)}" aria-pressed="${selected}"`;
      if(selected){
        reading=esc(label);
@@ -449,6 +542,16 @@ function plot(points,x,y,fn,from=x.min,o={}){
      dots+=j===2?`<path ${attrs} fill="${ink}" d="M${cx} ${cy-8}l8 8 -8 8 -8 -8Z"/>`:`<circle ${attrs} cx="${cx}" cy="${cy}" r="6" stroke="${ink}" stroke-width="2.5" fill="${j%2?'white':ink}"/>`;
    }
  });
+ // A reading on the frame, separate from observations and the movable cross.
+ if(o.diamond){
+   const {horizontal,value}=o.diamond;
+   const cx=horizontal?X(value):w+24,cy=horizontal?h+36:Y(value);
+   if(!horizontal)dots+=line(`M${w} ${cy}h18`,"#933712");
+   const ticks=(horizontal?x:y).ticks;
+   const description=t('Rombo en la marca principal ','Diamond at major tick ')+(ticks.indexOf(value)+1)+
+     t(' de ',' of ')+ticks.length+(horizontal?t(' desde la izquierda',' from the left'):t(' desde abajo',' from the bottom'));
+   dots+=`<path class="reading6" role="img" aria-label="${description}" pointer-events="none" transform="translate(${cx} ${cy})" fill="#933712" d="M0 -7L7 0 0 7 -7 0Z"/>`;
+ }
  if(o.reference!==undefined){
    const cy=Y(o.reference),cx=X((x.ticks[0]+x.ticks[1])/2);
    dots+=line(`M0 ${cy}H${cx}`,'#933712','stroke-width="2" stroke-dasharray="4 3"')+
@@ -459,10 +562,12 @@ function plot(points,x,y,fn,from=x.min,o={}){
  const axes=line(`M0 ${baseline}H${w}M${vertical} 0V${h}`,'#524666');
  const top=rail?12:35,left=rail?35:88;
  const name=(o.name?o.name+' · ':'')+(rail?'':title(y)+' / ')+title(x);
- const target=place?`data-place="${place.field}" data-direction="${rail?'x':'y'}" data-size="${rail?w:h}" data-fixed="${rail?h/2:X(place.x)}"`:'';
- return `<div class="chart" data-chart="${id}"><svg role="group" aria-label="${name}" viewBox="-${left} -${top} ${w+left+35} ${h+top+59}" ${target}>
+ const horizontal=rail||place?.horizontal;
+ const extraHeight=o.diamond?.horizontal?14:0;
+ const target=place?`data-place="${place.field}" data-direction="${horizontal?'x':'y'}" data-size="${horizontal?w:h}" data-fixed="${rail?h/2:horizontal?Y(place.y):X(place.x)}"`:'';
+ return `<div class="chart" data-chart="${id}"><svg role="group" aria-label="${name}" viewBox="-${left} -${top} ${w+left+35} ${h+top+59+extraHeight}" ${target}>
  <rect width="${w}" height="${h}" fill="#fcfbff"/>
- ${rail?'':`<text y="-14">${title(y)}</text>`}<text x="${w/2}" y="${h+49}" text-anchor="middle">${title(x)}</text>
+ ${rail?'':`<text y="-14">${title(y)}</text>`}<text x="${w/2}" y="${h+49+extraHeight}" text-anchor="middle">${title(x)}</text>
  ${grid(x,true)}${rail?'':grid(y,false)}${axes}
  <svg width="${w}" height="${h}" overflow="hidden">${curves}</svg>${dots}
  ${place?`<path class="marker" stroke="#aa4313" stroke-width="4" fill="none" pointer-events="none" d="M-8 -8L8 8M-8 8L8 -8"/>`:''}</svg>
@@ -474,8 +579,9 @@ const families=[
  {id:'power.positive',skill:'1.1',tags:'ET',variants:['1.1.positive'],difficulty:1,tools:[],
   params:[[3,27,3],[2,32,5],[4,64,3],[5,625,4],[2,16,4],[3,81,4],[5,125,3],[6,216,3],[7,49,2],[8,64,2]],
   question:()=>t('¿Qué exponente falta?','Which exponent is missing?'),
-  theory:()=>t('Un exponente entero positivo indica cuántas veces aparece la base como factor. ¿Cuántos factores hay aquí?','A positive whole exponent tells you how many times the base appears as a factor. How many factors are there here?')+
-   '<br>'+eq(pow(6,2),'<mn>6</mn><mo>·</mo><mn>6</mn><mo>=</mo><mn>36</mn>'),
+  theory:([b])=>t('Un exponente entero positivo indica cuántas veces aparece la base como factor. ¿Cuántos factores hay aquí?','A positive whole exponent tells you how many times the base appears as a factor. How many factors are there here?')+
+   '<br>'+(b===6?eq(pow(5,2),'<mn>5</mn><mo>·</mo><mn>5</mn><mo>=</mo><mn>25</mn>'):
+   eq(pow(6,2),'<mn>6</mn><mo>·</mo><mn>6</mn><mo>=</mo><mn>36</mn>')),
   guide:([b])=>t(`Empieza por ${b} y multiplica por ${b} hasta llegar al valor de la derecha. Cuenta los factores.`,`Start at ${b} and multiply by ${b} until you reach the right side. Count the factors.`),
   prompt:([b,a])=>eq(pow(b,'x'),atom(a)),
   fields:([b,a,e])=>[{label:'Exponente x|Exponent x',type:'number',expected:e,diagnose:v=>exponentError(b,a,e,v)}],
@@ -531,7 +637,10 @@ const powers={
  zero:{
    data:sequence(10,i=>[i+2,1,0]),
    lesson:'¿Qué ocurre al bajar un exponente? Divide entre la base una vez por paso. Desde el exponente 1, un paso te lleva a 0.|What happens when you lower an exponent? Divide by the base once per step. One step down from exponent 1 takes you to 0.',
-   sample:()=>powerForm([12,12,1])+' → '+eq(pow(12,0),'<mfrac><mn>12</mn><mn>12</mn></mfrac><mo>=</mo><mn>1</mn>'),
+   sample:b=>{
+     const x=b===12?11:12;
+     return powerForm([x,x,1])+' → '+eq(pow(x,0),ratio(atom(x),atom(x))+'<mo>=</mo><mn>1</mn>');
+   },
    guide:'Compara el valor de la base con el resultado. ¿Qué pasa al dividir la base entre sí misma?|Compare the base and result. What happens when you divide the base by itself?',
    step:b=>eq(pow(b,1),atom(b))+' → '+t('Divide entre ','Divide by ')+b,
    explain:b=>eq(pow(b,0),'<mfrac>'+atom(b)+atom(b)+'</mfrac><mo>=</mo><mn>1</mn>')
@@ -547,7 +656,10 @@ const powers={
  fraction:{
    data:[2,3,4,5,6,7].flatMap(a=>[2,3].map(n=>[a**n,a,'1/'+n])).filter(([b,a])=>![9,8,25].includes(b)),
    lesson:'¿Qué deshace elevar al cuadrado? La raíz cuadrada. Un exponente de un medio indica raíz cuadrada y uno de un tercio, raíz cúbica.|What undoes squaring? Taking a square root. A power of one half means a square root and one third means a cube root.',
-   sample:()=>powerForm([8,64,2])+' → '+eq(pow(64,'1/2'),'<msqrt><mn>64</mn></msqrt><mo>=</mo><mn>8</mn>'),
+   sample:b=>{
+     const x=b===64?7:8;
+     return powerForm([x,x*x,2])+' → '+eq(pow(x*x,'1/2'),'<msqrt>'+atom(x*x)+'</msqrt><mo>=</mo>'+atom(x));
+   },
    guide:'Eleva el número pequeño hasta obtener el grande. Usa ese exponente como índice de raíz.|Raise the smaller number to a power to get the larger one. Use that exponent as the root index.',
    step:(b,a)=>unknownPower([a,b])+t(' primero. Después invierte el exponente.',' first. Then take the reciprocal of the exponent.'),
    explain:(b,a,e)=>powerForm([a,b,Number(rational(e).d)])+' → '+powerForm([b,a,e])
@@ -566,7 +678,7 @@ for(const [id,p] of Object.entries(powers)){
    question:exponentQuestion,identity:'exponent',prompt:([b,a])=>b===10?
     eq(pow(b,'x'),'<mn>'+decimal(val(a))+'</mn>'):unknownPower([b,a]),
    fields:([b,a,e])=>[num('Exponente x|Exponent x',e,v=>exponentError(b,a,e,v))],
-   theory:()=>example(p.lesson,p.sample()),guide:()=>tr(p.guide),
+   theory:([b])=>example(p.lesson,p.sample(b)),guide:()=>tr(p.guide),
    hints:params=>[basicHint(),p.step(...params),p.explain(...params)+' → '+eq(atom('x'),atom(params[2]))]
  });
 }
@@ -953,7 +1065,7 @@ for(const variant of ['ten','tenRoot','e','eRoot','advancedNatural']){
  const b=variant.startsWith('ten')?10:'e',name=b===10?'log':'ln';
  const extra=variant==='advancedNatural';
  precision('2.3',variant,{
-   ...(extra?{tags:'X',difficulty:3}:{}),
+   ...(extra?{tags:'X',difficulty:3}:variant==='ten'?{tags:'ETP'}:{}),
    generate:i=>{
      if(extra)return [b,'-'+(2*i+3)+'/2'];
      if(variant.endsWith('Root'))return [b,['1/2','1/3','-1/2','2/3','-1/3'][i]||'1/'+(i+1)];
@@ -1074,10 +1186,13 @@ precision('2.4','chainedBase',{
    math(quotient('ln',b,c)+'<mo>·</mo>'+quotient('ln',c,b**n)+'<mo>=</mo>'+log(b,b**n)+'<mo>=</mo>'+atom(n))]
 });
 
+// The scratchpad is transient and never feeds an activity answer.
+const scratchpad={calc:['','']},freeMath={world:true};
 function calculator(r){
- const a=bank.get(r.key),[first,second]=a.sub?['U','V']:['A','B'];
+ const a=r===scratchpad?freeMath:bank.get(r.key),[first,second]=a.sub?['U','V']:['A','B'];
  const scratch=a.sub?['log(U)','ln(U)','Uⱽ','log(U) / log(V)','ln(U) / ln(V)']:['log(A)','ln(A)','Aᴮ','log(A) / log(B)','ln(A) / ln(B)'];
  return `<section class="theory stack"><h3>${t('Calculadora','Calculator')}</h3>
+ ${a.world?'<small>'+t('Admite e y notación científica.','Accepts e and scientific notation.')+'</small>':''}
  ${a.sub?`<small>${t('Tu planteamiento validado','Your verified setup')}</small>
  <div class="draft">${a.formula(r.answers)}</div>
  ${btn('calc/5',t('Calcular con mis datos','Calculate from my setup'))}
@@ -1093,8 +1208,10 @@ function calculator(r){
  <output id="${a.sub?'scratchResult':'calculation'}" aria-live="polite"></output></section>`;
 }
 function calculate(i){
- const r=current(),activity=bank.get(r.key);
- if(!activity.tools.includes('calculator')||r.step!==activity.steps.length)return;
+ const global=state.route==='tools',r=global?scratchpad:current();
+ if(!r||global&&(state.prep.draft||i>4))return;
+ const activity=global?freeMath:bank.get(r.key);
+ if(!global&&(activity.archived||!activity.tools.includes('calculator')||(activity.case?r.step===0||r.step===4:r.step!==activity.steps.length)))return;
  const display=value=>value.toLocaleString(state.lang,{maximumSignificantDigits:15,useGrouping:false});
  if(i===5){
    document.querySelector('#calculation').textContent=display(activity.solveCalc(r.answers));
@@ -1106,7 +1223,7 @@ function calculate(i){
      t('Miembro izquierdo ≈ ','Left side ≈ ')+display(value):t('Escribe primero tu respuesta redondeada.','Enter your rounded answer first.');
    return;
  }
- const read=id=>{const s=document.querySelector(id).value;return activity.sub&&s.trim()==='e'?Math.E:rational(s)?.value};
+ const read=id=>{const s=document.querySelector(id).value;return (activity.sub||activity.world)&&s.trim()==='e'?Math.E:activity.world?read6(s):rational(s)?.value};
  const a=read('#calcA'),b=read('#calcB');
  const value=[Math.log10(a),Math.log(a),a**b,Math.log10(a)/Math.log10(b),Math.log(a)/Math.log(b)][i];
  const validBase=i<2||(i===2?Number.isFinite(b):b>0&&b!==1);
@@ -1657,9 +1774,8 @@ registerLaws('3.4','separate simplify',calculation);
 registerLaws('3.4','known advanced',knownLaw);
 registerLaws('3.4','repair',(_,n,previous)=>repairCase(n,false,previous));
 
-function structuredFields(a,r,results){
+function structuredFields(a,r,results,at=0){
  const invalid=!validAttempt(results);
- let at=0;
  const one=r.answers[0]==='one';
  const rows=a.layout.map(size=>{
    if(at>=results.length)return '';
@@ -3026,6 +3142,645 @@ function validateSelection5(sel,id,lab=false){
  requireValid(sel&&typeof sel==='object'&&!Array.isArray(sel)&&Object.entries(sel).every(([key,v])=>options[id].includes(key)&&typeof v==='string'&&/^[0-2]-[0-5]$/.test(v)));
 }
 
+// Space 6 · shared measurement and precision policies.
+Object.assign(messages,{
+ E28:'Compara diferencias de nivel con factores de intensidad. ¿Qué magnitud se ha multiplicado?|Compare level differences with intensity ratios. Which quantity was multiplied?',
+ E29:'Lo perdido y lo que queda suman el 100 % inicial. Revisa cuál se pide y sobre qué cantidad.|Loss and remainder add up to 100% of the initial amount. Which one is requested and relative to what?',
+ E30:'Cuenta las reducciones a la mitad con t/H. Cada mitad se toma de lo que quedaba.|Count halvings using t/H. Each halving applies to the remaining amount.',
+ E31:'Distingue el instante exacto de la primera observación válida. Comprueba el umbral en ese periodo y en el anterior.|Distinguish the exact time from the first qualifying observation. Check the threshold then and one period earlier.',
+ unit6:'Comprueba qué magnitud has calculado y la unidad en que se ha medido.|Check which quantity you found and the unit used to measure it.',
+ reading6:'Revisa los encabezados, las unidades y el significado de una fila.|Check the headings, units and the meaning of one row.',
+ gap6:'Para hallar los casos nuevos, compara dos totales consecutivos.|Compare consecutive totals to find new cases.',
+ thermal6:'El factor afecta a la diferencia con el ambiente. Comprueba el orden temporal de las temperaturas.|The factor acts on the difference from ambient temperature. Check the time order of the temperatures.',
+ ratio6:'Compara valores consecutivos. Si cambia la duración, calcula el factor por unidad de tiempo.|Compare consecutive values. If durations vary, calculate the factor per time unit.',
+ axis6:'Comprueba qué eje cambia de escala y qué magnitud sigue en escala lineal.|Check which axis changes scale and which quantity stays linear.',
+ order6:'El cociente de intensidades debe ser positivo. Revisa el exponente y la referencia en W/m².|The intensity ratio must be positive. Check the exponent and the reference in W/m².',
+ time6:'El tiempo debe ser positivo. Sustituye el valor sin redondear en el modelo.|Time must be positive. Substitute the unrounded value in the model.',
+ model6:'Prueba tu modelo en el instante inicial y tras un periodo. ¿Se conserva el factor indicado?|Test your model at the start and after one period. Does it preserve the stated factor?'
+});
+const superscript6=x=>String(x).split('').map(c=>c==='-'?'⁻':'⁰¹²³⁴⁵⁶⁷⁸⁹'[c]).join('');
+function fraction6(raw){
+ const s=raw.trim().replaceAll('−','-').replace(/([⁺⁻⁰¹²³⁴⁵⁶⁷⁸⁹]+)$/g,m=>'^'+[...m].map(c=>'+-0123456789'['⁺⁻⁰¹²³⁴⁵⁶⁷⁸⁹'.indexOf(c)]).join(''));
+ const sci=s.match(/^(?:([+-]?(?:\d+(?:[.,]\d+)?|[.,]\d+))\s*(?:[eE]|[xX×·*]\s*10\s*\^)|10\s*\^)\s*([+-]?\d+)$/);
+ if(!sci)return rational(s);
+ const m=rational(sci[1]||'1'),e=Number(sci[2]);
+ const value=Number((sci[1]||'1').replace(',','.')+'e'+sci[2]);
+ if(!m||Math.abs(e)>400||!Number.isFinite(value)||(!value&&m.n))return;
+ return {value,n:m.n*10n**BigInt(Math.max(0,e)),d:m.d*10n**BigInt(Math.max(0,-e))};
+}
+const read6=raw=>fraction6(raw)?.value;
+// Preserve rational growth all the way to the rounding decision, including ties.
+function amount6(q,percent,t){
+ const n=BigInt(q)*BigInt(percent)**BigInt(t),d=100n**BigInt(t);
+ return {n,d,value:Number(n)/Number(d)};
+}
+function rounded6({n,d},places){
+ const scale=10n**BigInt(places);
+ return Number((n*scale+(n<0n?-1n:1n)*(d/2n))/d)/Number(scale);
+}
+const fmt6=(x,d=2)=>x.toLocaleString(state.lang,{maximumFractionDigits:d,useGrouping:false});
+const sci6=(x,pad=false)=>{
+ const [m,e]=x.toExponential(3).split('e');
+ const mantissa=pad?Number(m).toLocaleString(state.lang,{minimumFractionDigits:3,maximumFractionDigits:3}):fmt6(+m,3);
+ return mantissa+' × 10'+superscript6(+e);
+};
+function measure6(label,x,code='E20',precision=2,positive=false,signal,exact){
+ const target=exact||fraction6(String(x)),places=precision==='exact'?0:precision;
+ const exponent=precision==='sci'?Math.floor(Math.log10(x)+1e-12):0;
+ const tol=precision==='sci'?0.0005*10**exponent:0.5*10**(-places);
+ const unit=fraction6('5e'+(precision==='sci'?exponent-4:-places-1));
+ return {...num(label,target.value),precision,world:true,rounded:precision==='sci'?null:rounded6(target,places),
+  previouslyAccepted:raw=>precision!=='exact'&&(!(positive||precision==='sci')||read6(raw)>0)&&Math.abs(x-read6(raw))<=tol+Math.abs(x)*2e-15,
+  evaluate:raw=>{
+   const input=fraction6(raw);
+   if(!input)return 'invalid';
+   const v=input.value;
+   if((positive||precision==='sci')&&v<=0)return code;
+   const delta=input.n*target.d-target.n*input.d;
+   if(precision==='exact')return delta===0n?'ok':code;
+   const distance=(delta<0n?-delta:delta)*unit.d,bound=unit.n*input.d*target.d;
+   if(distance<bound||distance===bound&&input.n*unit.d%(2n*unit.n*input.d)===0n&&(target.n<0n?delta<0n:delta>0n))return 'ok';
+   if(signal&&Math.abs(v-signal[0])<tol)return signal[1];
+   if(precision!=='sci'&&Math.abs(v-x)<10*tol)return 'E10';
+   return code;
+ }};
+}
+// Deterministic permutation independent of language and saved answers.
+function select6(label,key,options,n,code){
+ const f=selectField(label,key,options,code);
+ shuffle6(f.options,label+'#'+n);
+ return f;
+}
+function shuffle6(items,key){
+ let seed=2166136261;
+ for(const c of key)seed=Math.imul(seed^c.charCodeAt(0),16777619);
+ for(let i=items.length-1;i>0;i--){
+   seed=(Math.imul(seed,1664525)+1013904223)>>>0;
+   const j=seed%(i+1);
+   [items[i],items[j]]=[items[j],items[i]];
+ }
+ return items;
+}
+const units6={h:'horas|hours',y:'años|years',d:'días|days',m:'minutos|minutes',g:'g|g',b:'dB|dB',i:'W/m²|W/m²',f:'Sin unidad|Dimensionless',p:'%|%',c:'°C|°C'};
+const unit6=(key,n,keys='hydm')=>select6('Unidad del resultado|Result unit',key,Object.fromEntries([...keys].map(k=>[k,units6[k]])),n,'unit6');
+const exact6=(label,x,code)=>measure6(label,x,code,'exact');
+const soundFormula='L = 10 log₁₀(I/I₀)';
+const reference6=e=>soundFormula+'　·　I₀ = 10'+superscript6(e)+' W/m²'+(e===-12?'':t(' (referencia de este instrumento)',' (this instrument’s reference)'));
+const soundTheory=()=>t('¿Qué cambia si multiplicas I por diez? El nivel sube 10 dB. Con I = 7I₀ resulta L ≈ 8,45 dB. El nivel no mide la sensación de volumen.','What changes if you multiply I by ten? Level rises by 10 dB. For I = 7I₀, L ≈ 8.45 dB. Level does not measure perceived loudness.')+
+ '<br>I = I₀ · 10<sup>L/10</sup>　 ΔL = 10 log₁₀(I₂/I₁)　 I₂/I₁ = 10<sup>ΔL/10</sup>';
+function sound6(kind,n,transfer){
+ const ref=n%6===4?-10:-12,base=10**ref;
+ const level=[40,-5,2,0,15,1,25,48,3,6,9,22,17,14,30,51,7,12,4,36,55,18,33,65][n];
+ const delta=[20,-30,30,-10,5,-20,8,-12,14,15,-5,9,-8,24,-15,6,12,-24,25,-25,40,-40,35,-35][n];
+ const ratio=[200000,1,.1,3,40,.002,600,80,5000,.4,250,12000,60,.03,3200,900,20,1.2,.008,550,70000,2500,.08,9000][n];
+ const inv=[65,-10,0,23,45,-25,35,11,-7,42,38,53,16,75,-13,28,34,-18,33,8,26,-32,41,57][n];
+ const F=10**(delta/10),L=10*Math.log10(ratio),I=base*10**(inv/10);
+ const inDb=(l,x,s)=>measure6(l,x,'E28',2,false,s),factor=(l,x,signal)=>measure6(l,x,'order6','sci',false,signal);
+ const direction=x=>select6('I respecto a I₀|I compared with I₀',x<1?'lt':x>1?'gt':'eq',{lt:'I < I₀|I < I₀',gt:'I > I₀|I > I₀',eq:'I = I₀|I = I₀'},n,'E28');
+ const lab=()=>reference6(ref)+'<br>';
+ let inputs,prompt,content,clue,detail;
+ if(kind==='level'){
+   content=[ref,ratio];
+   prompt=()=>lab()+(transfer?t('Dos fuentes independientes aportan intensidades que se suman. ¿Qué nivel registra el sensor?','Two independent sources contribute intensities that add up. What level does the sensor record?')+'<br>I₁ = '+sci6(base*ratio*.4)+' W/m²　 I₂ = '+sci6(base*ratio*.6)+' W/m²':
+    t('Un sensor registra ','A sensor records ')+'I = '+sci6(base*ratio)+' W/m². '+t('¿Qué nivel le corresponde?','What is the corresponding level?'));
+   inputs=[direction(ratio),inDb('Nivel|Level',L,[10*Math.log(ratio),'E08']),unit6('b',n,'bif')];
+   clue=()=>t('Compara la intensidad total con la referencia.','Compare total intensity with the reference.')+' I₀ = 10'+superscript6(ref)+' W/m²';
+   detail=()=>(transfer?'I = '+sci6(base*ratio*.4)+' + '+sci6(base*ratio*.6)+' = '+sci6(base*ratio)+' W/m². ':'')+'I/I₀ = '+decimal(ratio)+' → L = 10 log₁₀('+decimal(ratio)+') ≈ '+fmt6(L)+' dB';
+ }else if(kind==='intensity'){
+   content=[ref,inv];
+   prompt=()=>lab()+'L = '+inv+' dB. '+(transfer?t('Una pantalla deja pasar el 25 % de la intensidad. Esta lectura se ha tomado detrás. Halla la intensidad antes de la pantalla.','A screen transmits 25% of the intensity. This reading was taken behind it. Find the intensity before the screen.'):
+    t('¿Qué intensidad recibe el medidor?','What intensity reaches the meter?'));
+   // Only diagnose a rounded intermediate after the full-precision check fails.
+   const premature=transfer?[Number(I.toPrecision(4))/.25,'E10']:null;
+   inputs=[factor('I del medidor / I₀|Meter I / I₀',I/base),
+    factor(transfer?'I antes de la pantalla|I before screen':'Intensidad I|Intensity I',transfer?I/.25:I,premature),unit6('i',n,'bif')];
+   if(transfer)inputs[0].padSci=inputs[1].padSci=true;
+   clue=()=>'log₁₀(I/I₀) = '+decimal(inv/10);
+   detail=()=>{
+     const measured='10'+superscript6(ref)+' · 10<sup>'+decimal(inv/10)+'</sup>';
+     if(!transfer)return 'I/I₀ = 10<sup>'+inv+'/10</sup> → I = '+measured+' ≈ '+sci6(I)+' W/m²';
+     return t('I medida','Measured I')+' = I₀ · 10<sup>L/10</sup> = '+measured+' W/m².<br>'+
+       t('I inicial','Initial I')+' = ('+measured+') / '+decimal(.25)+' ≈ '+answer6(inputs[1])+' W/m².<br>'+
+       t('Conserva todas las cifras y redondea solo al final.','Keep full precision and round only at the end.');
+   };
+ }else if(kind==='factor'){
+   const fromIntensity=n%3===1;
+   content=[ref,level,delta];
+   const intensity=exponent=>'10<sup>'+decimal(ref+exponent/10)+'</sup> W/m²';
+   prompt=()=>lab()+(transfer?t('Un ajuste cambia el nivel en ','A setting changes the level by ')+angle5(delta)+' dB. '+t('El sensor termina en ','The sensor ends at ')+(level+delta)+' dB. '+t('Reconstruye el nivel inicial y el factor de cambio de I.','Recover the initial level and the factor of change in I.'):
+    t('Dos mediciones sucesivas','Two successive readings')+'　'+(fromIntensity?intensity(level)+' → '+intensity(level+delta):level+' → '+(level+delta)+' dB')+'. '+t('Compara los cambios.','Compare the changes.'));
+   inputs=[inDb(transfer?'Nivel inicial (dB)|Initial level (dB)':'ΔL (dB)|ΔL (dB)',transfer?level:delta),factor('I₂ / I₁|I₂ / I₁',F),
+    select6('¿Qué intensidad es mayor?|Which intensity is greater?',delta>0?'end':'start',{end:'I₂|I₂',start:'I₁|I₁',same:'I₁ = I₂|I₁ = I₂'},n,'E28')];
+   clue=()=>fromIntensity?'ΔL = 10 log₁₀(I₂/I₁)　 I₁ = '+intensity(level):'L₂ − L₁ = 10 log₁₀(I₂/I₁)　 L₂ = '+(level+delta)+' dB';
+   detail=()=>transfer?'L₁ = L₂ − ΔL = '+(level+delta)+' − ('+delta+') = '+level+' dB. I₂/I₁ = 10<sup>'+decimal(delta/10)+'</sup>':fromIntensity?'I₂/I₁ = 10<sup>'+decimal((level+delta)/10+ref)+' − ('+decimal(level/10+ref)+')</sup> → ΔL = 10 log₁₀(I₂/I₁)':'ΔL = '+(level+delta)+' − '+level+' = '+delta+' dB → I₂/I₁ = 10<sup>'+decimal(delta/10)+'</sup>';
+ }else{
+   content=[ref,level];
+   const gain=10*Math.log10(2);
+   prompt=()=>lab()+'L = '+level+' dB. '+t('Dos ajustes parten de esa lectura. A duplica I y B duplica el número de dB.','Two settings start from this reading. A doubles I and B doubles the number of dB.')+
+    (transfer?' '+t('¿Qué factor de intensidad llevaría de A a B?','What intensity factor would take you from A to B?'):'');
+   inputs=[inDb('A · L (dB)|A · L (dB)',level+gain),inDb('B · L (dB)|B · L (dB)',2*level),
+    factor(transfer?'Iᴮ / Iᴬ|Iᴮ / Iᴬ':'Iᴮ / I inicial|Iᴮ / initial I',10**(level/10)/(transfer?2:1)),
+    select6('Mayor intensidad|Greater intensity',level>gain?'B':'A',{A:'A|A',B:'B|B',equal:'Iguales|Equal'},n,'E28')];
+   clue=()=>'A → '+level+' + 10 log₁₀(2)　 B → 2 · '+level;
+   detail=()=>'Lᴬ = '+level+' + 10 log₁₀(2) ≈ '+fmt6(level+gain)+' dB. Lᴮ = 2 · '+level+' = '+2*level+' dB.<br>ΔLᴮ = '+level+' dB → Iᴮ/I₁ = 10<sup>'+decimal(level/10)+'</sup>.'+(transfer?' Iᴮ/Iᴬ = 10<sup>'+decimal(level/10)+'</sup> / 2 ≈ '+sci6(10**(level/10)/2)+'.':'');
+ }
+ return {content,prompt,inputs,clue,detail,theory:soundTheory,guide:()=>t('Localiza I en W/m² y L en dB. ¿Buscas una cantidad, un factor o una diferencia?','Locate I in W/m² and L in dB. Are you looking for a quantity, a factor or a difference?')};
+}
+const periods6=x=>Math.abs(x-Math.round(x))<=32*Number.EPSILON*Math.max(1,x)?Math.round(x):Math.ceil(x);
+const models6='Q(t) = Q₀ · a<sup>t</sup>　 Q(t) = Q₀ · e<sup>kt</sup>';
+const growthTheory=()=>models6+'<br>'+t('Q₀ es el valor en t = 0. Un 12 % más por periodo da a = 1,12. Si 30 · 1,12ᵗ = 50, entonces t = ln(50/30)/ln(1,12) ≈ 4,51. En controles enteros se llega en el quinto. Con e, usa ln(Q/Q₀) = kt.','Q₀ is the value at t = 0. A 12% gain per period gives a = 1.12. If 30 · 1.12ᵗ = 50, then t = ln(50/30)/ln(1.12) ≈ 4.51. At whole periods the first success is the fifth. With e, use ln(Q/Q₀) = kt.');
+const timeField6=x=>measure6('Tiempo continuo|Continuous time',x,'time6',2,true,[1/x,'E09']);
+function growth6(kind,n,transfer){
+ const natural=kind==='algae',money=kind==='interest',views=kind==='views';
+ const unit=money?'y':natural?'d':'h';
+ const initial=(money?2000:views?500:natural?1200:250)+n*(money?100:50);
+ const rate=natural?35+(n*7)%29:money?4+n%10:views?40+3*n:25+5*n;
+ const a=natural?Math.exp(rate/100):1+rate/100;
+ const q=natural&&transfer?initial/a:initial;
+ const target=n===0?(money?3000:views?10000:natural?15000:2000):
+   !natural&&n===3?Math.round(q*a*a*1e6)/1e6:
+   !natural&&(n===6||n===9)?Math.round(q*a**3)+(n===6?1:-1):initial*(2+(n*7)%9)+25*n;
+ const time=Math.log(target/q)/(natural?rate/100:Math.log(a)),end=periods6(time);
+ const source=()=>transfer?tr({
+   bacteria:'Simulación matemática de recuentos en dos zonas. Q es el total estimado|Mathematical counts in two regions. Q is the estimated total',
+   views:'Archivo de una retransmisión. El contador acumula reproducciones|Stream archive. The counter tracks cumulative plays',
+   interest:'Deuda (€) con interés compuesto, sin pagos ni comisiones|Debt (€) with compound interest, no payments or fees',
+   algae:'Imagen aérea de una laguna. Q es el área estimada de algas (m²)|Aerial image of a lagoon. Q is the estimated area covered by algae (m²)'
+ }[kind]):tr({
+   bacteria:'Población bacteriana simulada (recuento teórico)|Simulated bacterial population (theoretical count)',
+   views:'Visualizaciones acumuladas estimadas de un vídeo|Estimated cumulative video views',
+   interest:'Ahorro con interés compuesto (€), sin aportaciones|Compound savings (€), no deposits',
+   algae:'Superficie cubierta por algas (cm²)|Area covered by algae (cm²)'
+ }[kind]);
+ const model=()=>natural?'Q(t) = Q₀ · e<sup>'+decimal(rate/100)+'t</sup>':t('Aumento por periodo','Increase per period')+' = '+rate+' %';
+ const prompt=()=>source()+' · '+t('t en ','t in ')+tr(units6[unit])+'. '+model()+'.<br>'+
+ (transfer?t('La primera lectura disponible llega en t = 1. Reconstruye el inicio.','The first available reading is at t = 1. Recover the starting value.')+
+   ' Q(1) = '+decimal(q*a):
+   'Q(0) = '+q)+'. '+t('Objetivo mínimo','Minimum target')+' = '+decimal(target)+'. '+
+ t('Supón ritmo relativo constante. Compara el modelo continuo con ','Assume constant relative growth. Compare the continuous model with ')+
+ (money?t('intereses aplicados solo al cierre de cada año.','interest applied only at each year end.'):t('lecturas solo al cerrar cada periodo.','readings only at the end of each period.'));
+ const at=period=>natural?undefined:amount6(q,100+rate,period);
+ const inputs=[select6('Ecuación para la meta M|Equation for target M',natural?'e':'a',{
+   a:'M = Q₀ · (1 + r)ᵗ|M = Q₀ · (1 + r)ᵗ',e:'M = Q₀ · eᵏᵗ|M = Q₀ · eᵏᵗ',linear:'M = Q₀ · (1 + rt)|M = Q₀ · (1 + rt)',rate:'M = Q₀ · rᵗ|M = Q₀ · rᵗ'
+ },n,v=>v==='rate'?'E22':v==='linear'?'E21':'model6'),
+ transfer?measure6('Q₀|Q₀',q,'E17',2,true):natural?measure6('Factor en un día|One-day factor',a,'model6',2,true):measure6('Factor por periodo|Factor per period',a,'E22',2,true),
+ timeField6(time),unit6(unit,n),exact6('Primer periodo completo N|First whole period N',end,'E31'),
+ measure6('Q(N − 1)|Q(N − 1)',q*a**(end-1),'model6',2,true,null,at(end-1)),measure6('Q(N)|Q(N)',q*a**end,'model6',2,true,null,at(end))];
+ const claim=n%2===0;
+ inputs.push(select6(claim?'¿Queda garantizado ese ritmo fuera del periodo estudiado?|Is this rate guaranteed beyond the study period?':'¿Basta el modelo para calcular dentro de sus supuestos?|Can we calculate within the assumptions of the model?',claim?'no':'yes',{yes:'Sí|Yes',no:'No|No'},n,'E32'));
+ return {content:[q,rate,target,transfer],inputs,prompt,theory:growthTheory,
+  guide:()=>t('Identifica la cantidad inicial y la unidad de t. Aísla la potencia. ¿Qué observación confirma tu respuesta?','Identify the initial value and time unit. Isolate the power. Which observation confirms your answer?'),
+  note:()=>t('r es la tasa por periodo en forma decimal y k el coeficiente de t en el exponente natural. Usa valores sin redondear para comprobar el umbral.','r is the rate per period as a decimal and k the coefficient of t in the natural exponent. Check the threshold with unrounded values.'),
+  clue:()=>model()+' → '+(transfer?'Q₀ = Q(1) / '+(natural?'e<sup>'+decimal(rate/100)+'</sup>':decimal(a)):'M / Q₀ = '+decimal(target)+' / '+q),
+  detail:()=>{
+    const factor=natural?'e<sup>'+decimal(rate/100)+'</sup>':decimal(a);
+    const origin=natural&&transfer?'('+decimal(initial)+' / '+factor+')':decimal(q);
+    const setup=transfer?'Q(1) = Q₀ · '+factor+' → Q₀ = '+decimal(q*a)+' / '+factor+' ≈ '+fmt6(q)+'<br>':'';
+    const check=(i,j)=>{
+      const v=at(i),tie=v&&2n*(v.n*100n%v.d)===v.d;
+      return 'Q('+i+') = '+origin+' · '+(natural?'e<sup>'+decimal(rate/100)+' · '+i+'</sup>':factor+'<sup>'+i+'</sup>')+
+        (tie?' = '+fmt6(v.value,3)+' → '+answer6(inputs[j])+t(' (el 5 sube la centésima)',' (5 rounds the hundredths up)'):' ≈ '+answer6(inputs[j]));
+    };
+    return setup+'t = ln('+decimal(target)+' / '+origin+') / '+(natural?decimal(rate/100):'ln('+factor+')')+' ≈ '+fmt6(time,6)+'<br>'+
+      check(end-1,5)+'<br>'+check(end,6)+'<br>Q('+(end-1)+') < '+decimal(target)+' ≤ Q('+end+'). '+
+      t('Hay que alcanzar la meta. El ritmo futuro tendría que justificarse.','The target must be reached. Future growth would need justification.');
+  }};
+}
+const halfFormula='Q(t) = Q₀ · (1/2)<sup>t/H</sup>';
+const decayTheory=()=>models6+'　'+halfFormula+'<br>'+t('¿Qué queda tras perder un 18 %? El factor es 0,82. Con e, k es negativo. Para buscar t, divide ln(Q/Q₀) entre ln(a) o entre k. Cada intervalo H reduce a la mitad lo que queda. Con H = 9 h, 44 g pasan a 22 g en 9 h y a 11 g en 18 h.','What remains after an 18% loss? The factor is 0.82. With e, k is negative. To find t, divide ln(Q/Q₀) by ln(a) or by k. Each interval H halves the remainder. For H = 9 h, 44 g becomes 22 g after 9 h and 11 g after 18 h.');
+function decay6(kind,n,transfer){
+ const q=(kind==='loss'?225:160)+n*20,loss=n===0?75:12+(7*n)%61,a=(100-loss)/100,k=-(12+n*2)/100;
+ const h=3+n,span=2+n%6,goal=q*(20+n)/100;
+ let inputs,prompt,content,clue,detail,theory=decayTheory;
+ const mass=(label,x,code='model6')=>measure6(label,x,code,2,true);
+ const remaining=()=>measure6('Factor por periodo|Factor per period',a,'E22',2,true,[loss/100,'E29']);
+ const duration=()=>t('t en horas','t in hours');
+ if(kind==='amount'||kind==='loss'){
+   const findLoss=kind==='loss',final=q*a**span,threshold=15+n;
+   content=[q,loss,span,transfer];
+   prompt=()=>(transfer?t('Una cabina renueva el aire cada minuto y retira una fracción fija de partículas (g) en cada ciclo.','A booth replaces air every minute, removing a fixed fraction of particles (g) each cycle.'):t('Un filtro retiene una fracción fija del polvo (g) en cada ciclo.','A filter traps a fixed fraction of dust (g) each cycle.'))+' '+
+    (transfer?'Q(1) = '+decimal(q*a)+' g. '+t('Reconstruye la masa inicial.','Recover the initial mass.'):'Q(0) = '+q+' g.')+' '+
+    (findLoss?t('Tras un ciclo queda el ','After one cycle, ')+(100-loss)+t(' % en el aire.','% remains airborne.'):t('Se retira el ','The filter removes ')+loss+t(' % por ciclo.','% per cycle.'))+
+    ' '+t('Estudia el aire tras ','Study the air after ')+span+t(' ciclos en total.',' cycles in total.')+(findLoss?'':' '+t('¿Tras cuántos ciclos completos queda por primera vez como máximo el ','After how many complete cycles will at most ')+threshold+t(' % inicial?','% of the original remain for the first time?'));
+   inputs=[remaining(),...(transfer?[mass('Q₀ (g)|Q₀ (g)',q,'E17')]:[]),
+    ...(findLoss?[measure6('Pérdida total (%)|Total loss (%)',100*(1-a**span),'E29'),measure6('Restante (%)|Remaining (%)',100*a**span,'E29')]:
+    [mass('Masa en el aire|Airborne mass',final),unit6('g',n,'gph'),exact6('Primer ciclo válido|First qualifying cycle',periods6(Math.log(threshold/100)/Math.log(a)),'E31')])];
+   clue=()=>t('Por cada 100 g quedan ','For each 100 g, the amount left is ')+(100-loss)+' g.';
+   detail=()=>'a = '+(findLoss?100-loss+' / 100':'1 − '+loss+' / 100')+' = '+decimal(a)+'. '+
+    (transfer?'Q₀ = Q(1) / a = '+decimal(q*a)+' / '+decimal(a)+' = '+q+' g.<br>':'')+'Q('+span+') = '+q+' · '+decimal(a)+'<sup>'+span+'</sup> ≈ '+fmt6(final)+' g.<br>'+
+    (findLoss?t('Resto','Remaining')+' = 100 · '+decimal(a)+'<sup>'+span+'</sup> ≈ '+fmt6(100*a**span)+' %. '+t('Pérdida','Loss')+' = 100(1 − '+decimal(a)+'<sup>'+span+'</sup>) ≈ '+fmt6(100*(1-a**span))+' %.':
+    'N ≥ ln('+decimal(threshold/100)+') / ln('+decimal(a)+') ≈ '+fmt6(Math.log(threshold/100)/Math.log(a),4)+'. '+t('Toma el primer entero que cumple la desigualdad.','Take the first integer that satisfies the inequality.'));
+ }else if(kind==='time'){
+   content=[q,k,goal,transfer];
+   const time=Math.log(goal/q)/k;
+   prompt=()=>(transfer?t('Un sensor estima la masa de tinta (g) en agua según','A sensor estimates ink mass (g) in water using'):t('La masa de un pigmento (g) sigue','Pigment mass (g) follows'))+' Q(t) = '+q+' · e<sup>'+decimal(k)+'t</sup>, '+duration()+'. '+
+    t('¿Cuándo quedan ','When will ')+decimal(goal)+t(' g?',' g remain?')+(transfer?' '+t('Un sensor mide cada dos horas desde t = 0. ¿En qué hora detecta por primera vez esa masa o menos?','A sensor samples every two hours from t = 0. At what hour will it first detect this mass or less?'):'');
+   inputs=[timeField6(time),unit6('h',n),...(transfer?[exact6('Hora de detección|Detection hour',2*periods6(time/2),'E31')]:[mass('Masa tras 1 h (g)|Mass after 1 h (g)',q*Math.exp(k))])];
+   clue=()=>'e<sup>'+decimal(k)+'t</sup> = '+decimal(goal)+' / '+q;
+   detail=()=>'t = ln('+decimal(goal)+' / '+q+') / ('+decimal(k)+') ≈ '+fmt6(time,4)+' h. '+t('Numerador y denominador son negativos.','Numerator and denominator are negative.')+
+    (transfer?' '+t('Primera hora par que alcanza el umbral','First even hour reaching the threshold')+' → '+(2*periods6(time/2)-2)+' < t ≤ '+2*periods6(time/2)+'.':
+    ' Q(1) = '+q+' · e<sup>'+decimal(k)+'</sup> ≈ '+fmt6(q*Math.exp(k))+' g.');
+ }else if(kind==='half'){
+   const time=h*(1+n%5)/2,target=q*(15+2*n)/100,answer=h*Math.log2(q/target);
+   content=[q,h,time,target,transfer];
+   prompt=()=>(transfer?t('Un archivo registra una masa inicial de ','An archive records an initial mass of '):t('Una muestra tiene masa inicial ','A sample has initial mass '))+q+' g. '+duration()+'. '+halfFormula+'. '+
+    (transfer?'Q('+(2*h)+') = '+q/4+' g. '+t('Deduce H.','Infer H.'):'H = '+h+' h.')+' '+t('Estudia la masa en ','Find the mass at ')+'t = '+decimal(time)+' '+t('y el instante en que quedan ','and the time when ')+decimal(target)+t(' g.',' g remains.');
+   inputs=[...(transfer?[mass('H (h)|H (h)',h,'E30')]:[]),mass('Vidas medias transcurridas|Half-lives elapsed',time/h,'E30'),mass('Masa (g)|Mass (g)',q*2**(-time/h),'E30'),mass('Instante (h)|Time (h)',answer,'E30')];
+   clue=()=>(transfer?t('Una reducción a la cuarta parte son dos vidas medias.','A reduction to one quarter takes two half-lives.'):'t/H = '+decimal(time)+' / '+h);
+   detail=()=>(transfer?'Q('+2*h+') / Q₀ = '+q/4+' / '+q+' = 1/4 = (1/2)² → H = '+2*h+' / 2 = '+h+' h.<br>':'')+'t/H = '+decimal(time)+' / '+h+' = '+decimal(time/h)+'. Q = '+q+' · (1/2)<sup>'+decimal(time/h)+'</sup>. t = '+h+' · ln('+decimal(target/q)+') / ln(1/2).';
+ }else{
+   const room=20+n%7,diff=60+n,b=(80+n%13)/100,lo=room+12+n%4,hi=room+36+n%9;
+   const when=temp=>Math.log((temp-room)/diff)/Math.log(b);
+   content=[room,diff,b,lo,hi,transfer];
+   prompt=()=>(transfer?t('Una sonda registra el enfriamiento de un horno.','A probe records an oven cooling down.'):t('Una taza se enfría.','A cup is cooling.'))+' T(t) = '+room+' + '+diff+' · '+decimal(b)+'<sup>t</sup> (°C), '+t('t ≥ 0 en minutos.','t ≥ 0 in minutes.')+' '+
+    (transfer?t('Halla el intervalo y su duración para ','Find the interval and duration for ')+lo+' ≤ T ≤ '+hi+' °C.':t('Halla el instante en que llega a ','When does it reach ')+hi+' °C?');
+   inputs=[exact6('Inicial (°C)|Initial (°C)',room+diff,'thermal6'),exact6('Ambiente (°C)|Ambient (°C)',room,'thermal6'),
+    mass(transfer?'Inicio (min)|Start (min)':'Instante (min)|Time (min)',when(hi),'thermal6'),
+    ...(transfer?[mass('Fin (min)|End (min)',when(lo),'thermal6'),mass('Duración (min)|Duration (min)',when(lo)-when(hi),'thermal6')]:[])];
+   theory=()=>t('El factor actúa sobre el exceso de temperatura respecto al ambiente. Si T = 15 + 50 · 0,7ᵗ, la taza empieza a 65 °C. Para llegar a 40 °C, 0,7ᵗ = (40 − 15)/50.','The factor acts on excess temperature above ambient. For T = 15 + 50 · 0.7ᵗ, the cup starts at 65 °C. To reach 40 °C, solve 0.7ᵗ = (40 − 15)/50.');
+   clue=()=>'T − '+room+' = '+diff+' · '+decimal(b)+'<sup>t</sup>';
+   detail=()=>'T(0) = '+room+' + '+diff+' = '+(room+diff)+' °C. t = ln((T − '+room+') / '+diff+') / ln('+decimal(b)+'). '+t('Se alcanza antes la temperatura más alta.','The higher temperature is reached first.')+
+    (transfer?' Δt ≈ '+fmt6(when(lo),5)+' − '+fmt6(when(hi),5)+' ≈ '+fmt6(when(lo)-when(hi))+' min.':'');
+ }
+ return {content,inputs,prompt,theory,clue,detail,guide:()=>t('Separa el valor inicial, lo que cambia y la unidad del tiempo. ¿Qué queda después de un periodo?','Separate the starting value, the changing quantity and the time unit. What remains after one period?')};
+}
+
+// Five investigations. All coordinates and assessments use the same unrounded observations.
+const caseNames={
+ cases:'Evolución de una epidemia|An epidemic over time',video:'Un vídeo se hace viral|A video goes viral',
+ decay:'Paso del tiempo|The passage of time',micro:'Crecimiento microscópico|Microscopic growth',sound:'Matemáticas del sonido|The mathematics of sound'
+};
+const phases6=['Comprende|Understand','Calcula|Calculate','Representa|Plot','Analiza|Analyse','Concluye|Conclude'];
+const topics6=Object.keys(caseNames).map(k=>'6.4.'+k);
+topics6.forEach(k=>skills['6.4'].labels[k]=caseNames[k.slice(4)]);
+function series6(kind,n,previous=false){
+ const b=2+n%3;
+ switch(kind){
+ case 'cases':{
+   const q=10+2*n,day4=q*b**(!previous&&[1,3,5,8,10].includes(n)?3:4);
+   const day5=day4+q*(5+n);
+   // New counts are increments. The former totals only reconstruct v7 history.
+   const day6=previous?day4+q*(n%2?40+n:3+n):day5+q*[2,35,3,33,16,6,26,5,35,9,10,30][n];
+   return [[0,1,2,4,5,6],[q,q*b,q*b*b,day4,day5,day6]];
+ }
+ case 'video':{
+   const speed=5-n%3,q=100+20*n,cut=previous?2+(n+1)%3:[3,4,2,4,2,3,2,3,4,3,2,4][n],peak=q*speed**cut;
+   return [sequence(cut+4,i=>i),[...sequence(cut+1,i=>q*speed**i),2*peak,peak*(16-n%4)/5,peak*(16-n%4)/4]];
+ }
+ case 'decay':{
+   const h=4+n,periods=[0,1,2,3,5+n%2,7+n%3];
+   return [periods.map(i=>h*i),periods.map(i=>100/2**i)];
+ }
+ case 'micro':{
+   const ts=[0,1,2,3,4,5],q=30+10*n;
+   return [ts,ts.map(i=>q*b**i+(i===5&&(previous?n%3!==0:![0,4,8,11].includes(n))?(n%2?-1:1)*q*(1+n):0))];
+ }
+ case 'sound':{
+   const levels=[-10,0,3+n,20,25+n,40];
+   return [levels.map(l=>1e-12*10**(l/10)),levels];
+ }
+ }
+}
+// Each group of four series per modality covers the four combinations of
+// target scale and panel order. Do not bind the reference to either choice.
+function panelPlan6(kind,n){
+ const slot=Math.floor(n/3),mode=n%3;
+ const seed=Object.keys(caseNames).indexOf(kind)*3+mode;
+ const plans=shuffle6([0,1,2,3],'panel#'+seed);
+ // Early sound series have no resolvable interior value on the linear axis.
+ if((kind==='sound'||kind==='video'&&mode===0)&&plans[0]<2){
+   const i=plans.findIndex(v=>v>=2);
+   [plans[0],plans[i]]=[plans[i],plans[0]];
+ }
+ return {logTarget:plans[slot]>=2,logFirst:!!(plans[slot]%2)};
+}
+function case6(kind,n,transfer=n%3===2,previous=false){
+ const [x,y]=series6(kind,n,previous),last=x.length-1,sonic=kind==='sound',half=kind==='decay',cases=kind==='cases',video=kind==='video';
+ const unit=cases?'d':half?'y':'h',plan=panelPlan6(kind,n);
+ const [lo,hi]=sonic?[-13,-8]:bounds5(y),linearMax=sonic?1e-8:massAxis5(y).max;
+ const values=sonic?x:y,originalGap=sonic?2+2*(n%2):1+n%(last-1);
+ const logTarget=previous?n%3!==1||values[originalGap]/linearMax<.06:plan.logTarget;
+ const logFirst=previous?(n+Object.keys(caseNames).indexOf(kind))%2===0:plan.logFirst;
+ const position=v=>100*(logTarget?(Math.log10(v)-lo)/(hi-lo):v/linearMax);
+ const usable=values.map((_,i)=>i).filter(i=>i>0&&i<last&&position(values[i])>=6&&position(values[i])<=94);
+ const gap=previous?originalGap:usable.includes(originalGap)?originalGap:usable[n%usable.length];
+ const archived=previous&&cases&&y[last]<y[last-1];
+ const xLabel=()=>sonic?'I (W/m²)':'t ('+tr(units6[unit])+')';
+ const yLabel=()=>tr({cases:'Q · Casos acumulados|Q · Cumulative cases',video:'Q · Vistas acumuladas|Q · Cumulative views',micro:'Q · Bacterias (recuento)|Q · Bacteria (count)',decay:'Q · Restante (%)|Q · Remaining (%)',sound:'L (dB)|L (dB)'}[kind]);
+ const question=()=>tr({
+  cases:'¿Cómo cambia el ritmo de registro de casos? Son totales acumulados al cierre de cada día indicado.|How does the rate of recorded cases change? Totals accumulate up to the end of each listed day.',
+  video:'¿Qué modelo encaja en cada tramo desde la publicación? El contador suma todas las visualizaciones.|What model fits each interval since publication? The counter adds up all views.',
+  decay:'¿Qué vida media describe esta desintegración radiactiva? Se conserva una fracción fija por año.|What half-life describes this radioactive decay? A fixed fraction remains each year.',
+  micro:'¿Encaja un único factor horario en todos los recuentos de población bacteriana?|Does one hourly factor fit every bacterial population count?',
+  sound:'¿Cómo cambia el nivel al variar la intensidad? Compara lecturas con la misma referencia e I > 0.|How does level change with intensity? Compare readings with the same reference and I > 0.'
+ }[kind]);
+ const prompt=()=>(previous?t('Histórica · ','Historical · '):'')+t('Serie ','Series ')+(n+1)+' · '+t('datos matemáticos simulados','simulated mathematical data');
+ const probe=1+n%(last-1);
+ const meaning={
+  cases:['¿Qué mide la diferencia entre dos totales?|What does the difference between two totals measure?','new',{new:'Casos nuevos del intervalo|New cases during the interval',total:'Total final|Final total',factor:'Factor diario|Daily factor'}],
+  video:['¿Qué representa Q('+probe+') − Q(0)?|What does Q('+probe+') − Q(0) represent?','new',{total:'Vistas hasta esa hora|Views up to that hour',new:'Vistas desde la lectura inicial|Views since the initial reading',rate:'Factor de cambio|Factor of change'}],
+  decay:['¿Qué significa 100 − Q('+x[probe]+')?|What does 100 − Q('+x[probe]+') mean?','lost',{left:'Porcentaje inicial que queda|Percentage of the original left',lost:'Porcentaje perdido|Percentage lost',time:'Tiempo transcurrido|Elapsed time'}],
+  micro:['¿Qué representa Q en t = 3?|What does Q represent at t = 3?','count',{count:'Población en ese momento|Population at that time',gain:'Aumento en tres horas|Increase in three hours',rate:'Factor por hora|Hourly factor'}],
+  sound:['¿Qué representa L = 0 dB?|What does L = 0 dB mean?','ref',{ref:'I = I₀|I = I₀',none:'I = 0|I = 0',one:'I = 1 W/m²|I = 1 W/m²'}]
+ }[kind];
+ // A new interpretation task for transfer, even with the same theme.
+ const strategy={
+   cases:['¿Qué representa (Q(4) − Q(2))/2?|What does (Q(4) − Q(2))/2 represent?','mean',{mean:'Casos nuevos por día en promedio|Average new cases per day',total:'Casos acumulados|Cumulative cases',factor:'Factor diario|Daily factor'}],
+   video:['¿Qué mide Q(2)/Q(0)?|What does Q(2)/Q(0) measure?','ratio',{ratio:'Factor de dos horas|Two-hour factor',rate:'Factor de una hora|One-hour factor',new:'Vistas nuevas|New views'}],
+   decay:['¿Qué mide t/H?|What does t/H measure?','cycles',{cycles:'Número de vidas medias|Number of half-lives',mass:'Masa|Mass',time:'Años|Years'}],
+   micro:['¿Cómo se interpreta Q(3)/Q(1)?|How do you interpret Q(3)/Q(1)?','ratio',{ratio:'Factor de dos horas|Two-hour factor',rate:'Factor de una hora|One-hour factor',count:'Recuento a las 3 h|Count at 3 h'}],
+   sound:['Si I pasa a su décima parte, ¿qué ocurre con L?|If I drops to one tenth, what happens to L?','lower',{lower:'−10 dB de cambio|−10 dB change',same:'Sigue igual|No change',higher:'+10 dB de cambio|+10 dB change'}]
+ }[kind];
+ const first=select6(...(n%3===2?strategy:meaning),n,sonic?'E28':half?'E29':n%3===2?'ratio6':'reading6');
+ const inputs=[first,select6('Unidad del eje horizontal|Horizontal axis unit',sonic?'i':unit,sonic?{i:units6.i,b:units6.b,f:units6.f}:{h:units6.h,y:units6.y,d:units6.d,p:units6.p},n,'unit6')];
+ const rates=sonic?[]:x.slice(1).map((_,i)=>daily(x,y,i));
+ const firstRate=rates[0],endRate=rates.at(-1),cut=rates.findIndex(v=>Math.abs(v-firstRate)>1e-9);
+ const calc=sonic?[
+  ['L[2] − L[1] (dB)',2,y[2]-y[1],'E28'],['I[4] / I[3]',4,x[4]/x[3],'E28'],['log₁₀(I[2]/I₀)',2,y[2]/10,'E08']
+ ]:half?[
+  ['Q/Q₀',gap,y[gap]/100,'E29'],['Δt',4,x[4]-x[3],'E30'],['log₁₀(Q)',last,Math.log10(y[last]),'E08']
+ ]:[
+  [cases?'ΔQ':'×',cases?4:1,cases?y[4]-y[3]:rates[0],cases?'gap6':'ratio6'],
+  ['×',cases?3:last,rates[cases?2:last-1],'ratio6'],['log₁₀(Q)',gap,Math.log10(y[gap]),'E08']
+ ];
+ for(const [label,row,value,code] of calc)inputs.push(measure6(label+' · '+row+'|'+label+' · '+row,value,code,3));
+ const value=values[gap],pos=position(value);
+ const mark=position5(sonic?'Posición horizontal (%)|Horizontal position (%)':'Altura (%)|Height (%)',pos);
+ mark.lens=true;
+ const logPanel=logFirst?'A':'B',ticks=decades5(lo,hi);
+ const seed=y.reduce((h,v)=>Math.imul(h^Math.round(v*100),16777619)>>>0,2166136261);
+ const index=(seed>>>16)%ticks.length,reference=ticks[index];
+ const tickLabel=v=>sonic?'10'+superscript6(Math.round(Math.log10(v)))+' W/m²':decimal(v);
+ const choices={};
+ for(const panel of ['A','B'])ticks.forEach((v,i)=>{choices[panel+i]=()=>panel+' · '+tickLabel(v)});
+ const reading=select6(sonic?'¿Qué panel separa por igual factores iguales de I y qué intensidad indica allí el rombo ◆?|Which panel spaces equal intensity factors equally and what intensity does its ◆ mark?':
+   '¿Qué panel separa por igual factores iguales de Q y qué valor indica allí el rombo ◆?|Which panel spaces equal factors of Q equally and what value does its ◆ mark?',
+   logPanel+index,choices,seed,v=>v[0]===logPanel?'axis6':'E25');
+ // Old drafts can display their previous letter, but still need a real reading.
+ if(previous){
+   reading.options.push(...['A','B'].map(k=>[k,()=>k+t(' · respuesta anterior',' · previous answer')]));
+   reading.evaluate=v=>v.length===1?'missing':v===reading.expected?'ok':reading.mistake(v);
+ }
+ inputs.push(mark,reading);
+ let evidence,pattern,graph,limit,model,reason;
+ const more={up:'Mayor|Larger',down:'Menor|Smaller',equal:'Igual|Equal'};
+ if(sonic){
+   const f=x[gap]/x[gap-1],d=y[gap]-y[gap-1];
+   const threshold=previous?10:[8,12,10,6,14][(seed>>>10)%5];
+   reason=()=> 'ΔL = '+y[gap]+' − '+y[0]+' = '+(y[gap]-y[0])+' dB. '+y[gap]+' − '+y[gap-1]+' = '+d+' dB. '+
+     t('En ','In ')+logPanel+t(' cada década suma 10 dB y los puntos se alinean.',' each decade adds 10 dB, so the points align.');
+   evidence=measure6('Cambio de nivel de la fila 0 a la '+gap+' (dB)|Level change from row 0 to '+gap+' (dB)',y[gap]-y[0],'E28',3);
+   pattern=select6('Salto desde la fila anterior a la '+gap+' frente a '+threshold+' dB|Step into row '+gap+' from the previous row compared to '+threshold+' dB',d>threshold?'up':d<threshold?'down':'equal',more,n,'E28');
+   graph=!previous&&seed%3===0?select6('¿Dónde cambia la separación horizontal al repetir un factor?|Where does horizontal spacing change when repeating a factor?',logFirst?'B':'A',{A:'A|A',B:'B|B',both:'Ambas|Both'},n,'axis6'):
+    select6('¿En qué gráfica se alinean los puntos?|Which plot has aligned points?',logFirst?'A':'B',{A:'A|A',B:'B|B',both:'Ambas|Both'},n,'axis6');
+   model=()=>t('Al multiplicar I por ','Multiplying I by ')+fixed5(f)+t(' en la fila ',' at row ')+gap+t(' se suman ',' adds ')+d+' dB. '+t('Con x logarítmico los puntos se alinean. El eje lineal comprime las intensidades pequeñas. Esto no predice la sensación de volumen.','With log x the points align. Linear x compresses small intensities. This does not predict perceived loudness.');
+ }else if(half){
+   evidence=exact6('Vida media (años)|Half-life (years)',x[1],'E30');
+   pattern=measure6('Vidas medias hasta la fila '+gap+'|Half-lives up to row '+gap,x[gap]/x[1],'E30',3);
+   const i=previous?1+n%4:1+(seed>>>11)%4,j=(i+2)%5;
+   reason=()=>'100 % → 50 %'+t(' en ',' in ')+x[1]+' '+tr(units6.y)+'. t/H = '+x[gap]+' / '+x[1]+' = '+x[gap]/x[1]+'. '+
+     t('La caída logarítmica es proporcional al tiempo. ','The log drop is proportional to time. ')+
+     (x[i+1]-x[i])+' '+tr(units6.y)+' '+t('frente a ','versus ')+(x[j+1]-x[j])+' '+tr(units6.y)+'.';
+   graph=select6('Caída vertical en escala logarítmica de '+i+'→'+(i+1)+' frente a '+j+'→'+(j+1)+'|Vertical drop on log y from '+i+'→'+(i+1)+' compared with '+j+'→'+(j+1),
+     x[i+1]-x[i]>x[j+1]-x[j]?'up':x[i+1]-x[i]<x[j+1]-x[j]?'down':'equal',more,n,'E30');
+   model=()=>t('Cada ','Every ')+x[1]+t(' años queda la mitad. Del 100 % se pasa al 25 % en ',' years the amount halves. It falls from 100% to 25% in ')+x[2]+t(' años. La recta descendente con eje vertical logarítmico refleja ese factor. La conclusión presupone que no se incorpora material.',' years. The descending line on log y reflects that factor. This assumes no material is added.');
+ }else{
+   const ref=cases?rates.at(-2):firstRate;
+   const reverse=!previous&&!!((seed>>>6)%2);
+   const comparison=endRate>ref?'up':endRate<ref?'down':'equal';
+   reason=()=>(video?y[last]+' − '+y[last-1]+' = '+(y[last]-y[last-1])+'. ':'')+
+     rateStep(last)+'<br>'+rateStep(cases?last-1:1)+'<br>'+
+     t('La pendiente logarítmica se mantiene mientras se repite el factor por unidad de tiempo.','The log slope holds while the factor per time unit repeats.')+
+     ' '+rates.map(fixed5).join(' → ')+'.';
+   evidence=video?exact6('Vistas nuevas durante la última hora|New views during the last hour',y[last]-y[last-1],'reading6'):
+    measure6(cases?'Factor diario del último tramo|Daily factor over the last interval':'Último factor horario|Last hourly factor',endRate,'ratio6',3,true);
+   pattern=select6(reverse?(cases?'Penúltimo factor diario frente al último|Previous daily factor compared with the last':'Factor inicial frente al último|First factor compared with the last'):
+     (cases?'Último factor diario frente al penúltimo|Last daily factor compared with the previous one':'Último factor frente al inicial|Final factor compared with the first'),
+     reverse?{up:'down',down:'up',equal:'equal'}[comparison]:comparison,more,n,'E23');
+   graph=select6('En la gráfica con eje vertical logarítmico, ¿hasta qué instante se mantiene la pendiente inicial?|On the log y plot, how long does the initial slope last?',String(x[cut<0?last:cut]),Object.fromEntries(x.slice(1).map(v=>[v,v+'|'+v])),n,'E23');
+   model=()=>t('El factor por unidad de tiempo es ','The factor per time unit is ')+fixed5(firstRate)+t(' hasta t = ',' through t = ')+x[cut<0?last:cut]+t(' y termina en ',' and ends at ')+fixed5(endRate)+'. '+
+    (cases?t('Los nuevos casos del último día son ','New cases on the last day total ')+(y[last]-y[last-1])+'. ':video?t('Las vistas siguen subiendo con menor ritmo relativo. ','Views continue rising at a lower relative rate. '):t('Los recuentos permiten contrastar las pequeñas desviaciones. ','Counts allow us to test for small deviations. '))+
+    (cut<0?t('La pendiente semilogarítmica se mantiene en estos datos. ','The semilog slope holds in these data. '):t('Cambia la pendiente semilogarítmica. ','The semilog slope changes. '))+
+    (cases?t('Esta simulación no permite realizar pronósticos sanitarios.','This simulation cannot support health forecasts.'):t('Prolongar el patrón exigiría comprobar las condiciones.','Extending the pattern requires checking conditions.'));
+ }
+ const inside=previous?n%2===1:!!((seed>>>23)%2);
+ limit=select6(inside?(sonic?'¿Sirve la fórmula para I positiva con la misma referencia?|Can the formula be used for positive I with the same reference?':'¿Podemos comparar ritmos dentro de la tabla usando periodos iguales?|Can rates within the table be compared over equal periods?'):
+ (sonic?'¿Permite L deducir exactamente cómo se percibe el sonido?|Does L determine exactly how sound is perceived?':'¿Basta el aspecto de una recta para garantizar el mismo modelo en el futuro?|Is a straight-looking plot enough to guarantee the same model in the future?'),inside?'yes':'no',{yes:'Sí|Yes',no:'No|No'},n,'E32');
+ if(!previous&&!sonic){
+   const when=inside?x[1+(seed%last)]:x[last]+1+seed%3;
+   limit=select6('¿Hay una observación en t = '+when+' que permita comprobar el modelo sin extrapolar?|Is there an observation at t = '+when+' to check the model without extrapolation?',inside?'yes':'no',{yes:'Sí|Yes',no:'No|No'},seed,'E32');
+ }
+ inputs.push(evidence,pattern,graph,limit);
+ const formula=()=>sonic?reference6(-12):half?halfFormula:t('× indica el factor por unidad de tiempo.','× means the factor per time unit.')+' (Q₂/Q₁)<sup>1/Δt</sup>';
+ function rateStep(i){
+   const dt=x[i]-x[i-1],ratio=y[i]/y[i-1];
+   const division=decimal(y[i])+' / '+decimal(y[i-1]);
+   const rate=rates[i-1],result=(Number(rate.toFixed(3))**dt===ratio?' = ':' ≈ ')+fmt6(rate,3);
+   if(dt===1)return division+result;
+   return t('Factor total','Total factor')+' · '+division+' = '+decimal(ratio)+'. '+
+    t('Por unidad de tiempo','Per time unit')+' · ('+division+')<sup>1/('+x[i]+' − '+x[i-1]+')</sup> = '+
+    (dt===2?'√'+decimal(ratio):decimal(ratio)+'<sup>1/'+dt+'</sup>')+result;
+ }
+ function tableSteps(){
+   if(sonic)return 'ΔL = '+y[2]+' − '+y[1]+' = '+(y[2]-y[1])+' dB.<br>'+
+    'I[4] / I[3] = 10<sup>'+decimal(y[4]/10-12)+'</sup> / 10<sup>'+decimal(y[3]/10-12)+'</sup> = 10<sup>'+decimal((y[4]-y[3])/10)+'</sup> ≈ '+fmt6(x[4]/x[3],3)+
+    '<br>log₁₀(I[2]/I₀) = '+y[2]+' / 10 = '+decimal(y[2]/10);
+   const v=y[calc[2][1]];
+   const changes=half?'Q/Q₀ = '+decimal(y[gap])+' / 100 ≈ '+fmt6(y[gap]/100,3)+
+     '. Δt = '+x[4]+' − '+x[3]+' = '+(x[4]-x[3])+' '+tr(units6.y):
+     (cases?'ΔQ = '+y[4]+' − '+y[3]+' = '+(y[4]-y[3]):rateStep(1))+'<br>'+rateStep(cases?3:last);
+   return changes+'<br>log₁₀('+decimal(v)+') ≈ '+fixed5(Math.log10(v));
+ }
+ function plotSteps(){
+   const raw=sonic?'10<sup>'+decimal(y[gap]/10-12)+'</sup>':decimal(value);
+   const ratio=logTarget?'(log₁₀('+raw+') − ('+lo+')) / ('+hi+' − ('+lo+'))':raw+' / '+(sonic?'10⁻⁸':decimal(linearMax));
+   return t('Posición','Position')+' ≈ 100 · '+ratio+' ≈ '+fmt6(pos)+' %.<br>'+
+    t('En ','In ')+logPanel+t(' cada salto principal multiplica por 10. Sigue el rombo hasta la marca ',' each major step multiplies by 10. Trace the diamond to the tick ')+tickLabel(reference)+'.';
+ }
+ function detail(step){
+   if(step===0)return xLabel()+' → '+yLabel()+'. '+(transfer?
+    ({cases:'('+y[3]+' − '+y[2]+') / (4 − 2)',video:y[2]+' / '+y[0]+' · Δt = 2 h',micro:y[3]+' / '+y[1]+' · Δt = 2 h',
+      sound:'ΔL = 10 log₁₀(1/10) = −10 dB',decay:'t/H = '+x[probe]+' / H'}[kind]):
+    ({cases:y[1]+' − '+y[0]+' = '+(y[1]-y[0]),video:y[probe]+' − '+y[0]+' = '+(y[probe]-y[0]),
+      micro:'Q(3) = '+y[3],decay:'100 − '+decimal(y[probe])+' = '+decimal(100-y[probe])+' %',sound:'log₁₀(1) = 0 → I/I₀ = 1'}[kind]));
+   if(step===1)return tableSteps();
+   if(step===2)return plotSteps();
+   return reason()+' '+(sonic?t('El modelo relaciona intensidad y nivel con una referencia fija.','The model relates intensity to level at a fixed reference.'):
+    t('Los datos solo cubren de t = 0 a t = ','The data only cover t = 0 through t = ')+x[last]+'.');
+ }
+ const task=step=>[
+  question(),
+  t('Completa las celdas. Los cambios se miden desde la fila anterior.','Fill in the cells. Measure changes from the previous row.')+' '+precisionNote5(),
+  t('Coloca la fila ','Place row ')+gap+t(' en la gráfica ',' on plot ')+(logFirst===logTarget?'A':'B')+t(' con un clic o un porcentaje desde ',' with a click or a percentage from ')+(sonic?t('la izquierda','the left'):t('abajo','the bottom'))+t(' (±2,5 puntos porcentuales).',' (±2.5 percentage points).'),
+  t('Contrasta la gráfica con las cifras.','Cross-check the plot with the numbers.')+' '+precisionNote5(),
+  t('Responde a la pregunta inicial. Usa datos, interpreta una gráfica y señala un límite.','Answer the original question. Use data, interpret one graph and state a limitation.')
+ ][step];
+ function graphPair(r){
+   const ready=r.step>2;
+   return twin5(...['A','B'].map((id,j)=>{
+     const log=(j===0)===logFirst;
+     const X=sonic?chartAxis5(xLabel(),log?1e-13:0,1e-8,log?decades5(lo,hi):[0,5e-9,1e-8],log):
+       chartAxis5(xLabel(),0,x[last],x);
+     if(sonic)X.format=v=>v?sci6(v).replace('1 × ',''):'0';
+     const Y=sonic?chartAxis5(yLabel(),-10,40,[-10,0,10,20,30,40]):log?
+       chartAxis5(yLabel(),power10(lo),power10(hi),decades5(lo,hi),true):{...massAxis5(y),label:yLabel()};
+     const points=x.map((v,i)=>[v,y[i],i]).filter(p=>ready||p[2]!==gap);
+     const axis=sonic?X:Y;
+     const diamond=ready?null:{horizontal:sonic,value:log?reference:axis.ticks[(seed>>>8)%axis.ticks.length]};
+     const place=!ready&&log===logTarget?{field:5,x:x[gap],horizontal:sonic,y:y[gap]}:null;
+     return '<div class="panel5"><b>'+id+'</b>'+plot(points,X,Y,null,X.min,{id,w:394,h:176,place,diamond,selected:r.selected[id]})+'</div>';
+   }));
+ }
+ const focus={cases:'casos nuevos y acumulados|new and cumulative cases',video:'ritmo y vistas acumuladas|rate and cumulative views',micro:'regularidad por hora|hourly regularity',decay:'vida media y resto|half-life and remainder',sound:'intensidad y nivel|intensity and level'}[kind];
+ const review=()=>[t('Distingo ','I distinguish ')+tr(focus),t('Cito valores de ','I quote values of ')+yLabel(),t('Explico la escala logarítmica de ','I explain the log scale for ')+(sonic?xLabel():yLabel()),sonic?t('Considero los límites de L','I consider the limits of L'):t('Indico un límite del modelo temporal','I give one limit of the time model')];
+ return {content:[x,y],revision:!previous,archived,logPanel,inputs,steps:[2,5,7,11],case:true,calc,gap,sonic,graphPair,xLabel,yLabel,task,formula,question,model,review,prompt,
+   theory:()=>sonic?soundTheory():t('Lee una fila como un par de medidas. Dos valores 8 y 32 separados por dos periodos dan un factor total 4 y un factor 2 por periodo. Una recta aparente se contrasta con cálculos.','Read a row as a pair of measurements. Values 8 and 32 two periods apart give an overall factor of 4 and a factor of 2 per period. Check an apparent straight line with calculations.'),
+   guide:()=>formula(),
+   clue:step=>[t('Fíjate en la primera medida de cada fila.','Look at the first measurement in each row.')+' '+xLabel(),formula()+' · '+t('Empieza por la fila ','Start with row ')+calc[0][1],
+    !logTarget?t('Mide la fracción del recorrido desde cero.','Measure the fraction of the distance from zero.')+' 0 → '+decimal(linearMax):t('En el eje logarítmico calcula qué fracción de las décadas has recorrido.','On the log axis find the fraction of decades covered.')+' '+lo+' → '+hi,
+    sonic?t('Compara el salto en dB con el de multiplicar I por diez.','Compare the step in dB with a tenfold increase in I.'):half?'H = '+x[1]:t('Contrasta con el primer factor.','Compare with the first factor.')+' ×'+firstRate][step],
+   detail};
+}
+function answer6(f){
+ return f.options?f.options.find(([k])=>k===f.expected)[1]():f.precision==='sci'?sci6(f.expected,f.padSci):fmt6(f.rounded??f.expected,f.precision===3?3:2);
+}
+function register6(skill,names,make){
+ for(const kind of names.split(' ')){
+   const extra=kind==='cooling',investigation=skill==='6.4';
+   const build=(n,previous=false)=>{
+     const transfer=n%3===2,a=make(kind,n,transfer,previous);
+     const hints=(_,r)=>{
+       const step=r?.step||0,from=a.steps?.[step-1]||0,to=a.steps?.[step]??a.inputs.length;
+       if(step===4)return [];
+       const solution=a.detail(step)+'<div class="notes">'+a.inputs.slice(from,to).map(f=>'<span>'+tr(f.label)+' · '+answer6(f)+'</span>').join('')+'</div>';
+       return [t('¿Qué conoces y qué buscas? Comprueba las unidades y el orden de magnitud.','What do you know and what do you need? Check units and order of magnitude.'),a.clue(step),solution];
+     };
+     return {...a,kind,world:true,transfer,steps:a.steps||[],tools:['calculator'],hints};
+   };
+   family(skill,kind,sequence(6,i=>i),{id:'world.'+kind,tags:extra?'X':skills[skill].tags.replace('X',''),
+     difficulty:extra?4:3,generate:n=>n+3,limit:investigation?8:20,build,previous:investigation?n=>build(n,true):null});
+ }
+}
+register6('6.1','level intensity factor double',sound6);
+register6('6.2','bacteria views interest algae',growth6);
+register6('6.3','amount time loss half cooling',decay6);
+register6('6.4',Object.keys(caseNames).join(' '),case6);
+
+const experiments6={'6.1':'Laboratorio de sonido|Sound lab','6.3':'Laboratorio de vida media|Half-life lab'};
+const labButtons6=ids=>ids.map(id=>btn('worldLab/'+id,'🔬 '+tr(experiments6[id]))).join('');
+const newTrial6=(a,b)=>({a,b,prediction:'',shown:false,rule:'',previous:null});
+const newWorld=()=>({'6.1':newTrial6(40,2),'6.3':newTrial6(4,6)});
+const labValues6=id=>id==='6.1'?[[-10,0,10,20,30,40,50,60,70],[2,10,100,1000]]:[[2,3,4,5,6,8,10,12],sequence(25,i=>i)];
+function validWorld(w){
+ shape(w,'6.1 6.3');
+ for(const [id,l] of Object.entries(w)){
+   shape(l,'a b prediction shown rule previous');
+   const [A,B]=labValues6(id);
+   requireValid(A.includes(l.a)&&B.includes(l.b)&&typeof l.prediction==='string'&&l.prediction.length<=64&&!/[\r\n\0]/.test(l.prediction)&&
+     typeof l.shown==='boolean'&&['','same','linear','more'].includes(l.rule)&&
+     (l.shown?!!rational(l.prediction):!l.rule)&&
+     (l.previous===null||Array.isArray(l.previous)&&l.previous.length===2&&A.includes(l.previous[0])&&B.includes(l.previous[1])));
+ }
+}
+function worldLab(id){
+ const w=state.world[id],sound=id==='6.1',[A,B]=labValues6(id);
+ const control=(key,label,list)=>'<label>'+label+'<select data-trial="'+key+'">'+list.map(v=>'<option '+(v===w[key]?'selected':'')+' value="'+v+'">'+v+'</option>').join('')+'</select></label>';
+ const value=(a,b)=>sound?10*Math.log10(b):100*2**(-b/a);
+ const result=value(w.a,w.b);
+ const x=chartAxis5('t (h)',0,24,[0,4,8,12,16,20,24]),y=chartAxis5('Q (%)',0,100,[0,25,50,75,100]);
+ const summary=(a,b)=>sound?a+' dB　×'+b+' → '+fmt6(a+value(a,b))+' dB　 ΔL = +'+fmt6(value(a,b))+' dB':
+  'H = '+a+' h　 t = '+b+' h　 t/H ≈ '+fmt6(b/a)+' → '+fmt6(value(a,b))+' '+t('unidades','units')+' ('+fmt6(value(a,b))+' %)';
+ const rule=sound?t('¿Cómo afecta el nivel inicial al incremento si mantienes el factor?','How does the starting level affect the increase at the same factor?'):t('¿Qué cambia en cada vida media?','What changes each half-life?');
+ const options=sound?{linear:'El incremento se duplica al duplicar L|Doubling L doubles the increase',same:'El incremento se mantiene|The increase stays the same',more:'A menor nivel, mayor incremento|Lower levels give larger increases'}:
+  {same:'Queda la mitad de lo anterior|Half of the previous amount remains',more:'Se resta siempre la misma cantidad|The same amount is subtracted',linear:'Tras dos vidas medias queda cero|Nothing remains after two half-lives'};
+ const conclusion=sound?t('El factor fija el incremento. Prueba otro nivel inicial con el mismo factor y compara las dos lecturas.','The factor determines the increase. Try a different starting level at the same factor and compare both readings.'):
+ t('La reducción es exponencial. Se conserva la mitad de lo anterior, incluso cuando la cantidad inicial de cada intervalo es distinta.','The decrease is exponential. Half of the previous amount remains, even as the starting amount changes from interval to interval.');
+ return '<div class="world lens stack">'+skillHeading(skills[id],skills[id].tags.replace('X',''))+
+ '<div class="between"><h2>'+tr(experiments6[id])+'</h2>'+btn('skill/'+id,t('Ver recorrido','View path'))+'</div>'+
+ '<div class="grid two"><form id="trial6" class="box stack"><div class="theory">'+(sound?reference6(-12):'Q₀ = 100　 '+halfFormula)+'</div><div class="row">'+
+ control('a',sound?t('Nivel inicial (dB)','Starting level (dB)'):'H (h)',A)+control('b',sound?t('Factor de I','I factor'):'t (h)',B)+'</div>'+
+ '<label>'+ (sound?t('Predice ΔL (dB)','Predict ΔL (dB)'):t('Predice el porcentaje restante','Predict the remaining percentage'))+
+ '<input type="text" data-prediction maxlength="64" value="'+esc(w.prediction)+'"></label><small role="alert"></small><button class="primary">'+t('Comparar','Compare')+'</button>'+
+ (w.previous?'<div class="theory">'+t('Anterior','Previous')+'<br>'+summary(...w.previous)+'</div>':'')+'</form><div class="box stack">'+
+ (w.shown?'<div role="status" class="good"><b>'+summary(w.a,w.b)+'</b><br>'+t('Tu predicción','Your prediction')+' · '+esc(w.prediction)+'</div>'+
+ (sound?table5([[t('Inicio','Start'),w.a+' dB'],[t('Final','End'),fmt6(w.a+result)+' dB'],['ΔL',fmt6(result)+' dB']]):
+ plot([[w.b,result]],x,y,v=>value(w.a,v),0,{mask:true}))+
+ '<b>'+rule+'</b>'+Object.entries(options).map(([v,label])=>'<label class="theory"><input type="radio" name="rule" data-rule value="'+v+'" '+(w.rule===v?'checked':'')+'>'+tr(label)+'</label>').join('')+
+ (w.rule?'<div class="'+(w.rule==='same'?'good':'notice')+'">'+(w.rule==='same'?conclusion:tr(messages[sound?'E28':'E30']))+'</div>':''):
+ '<h3>'+t('Primero, haz una predicción.','Make your prediction first.')+'</h3><p>'+ (sound?t('Después cambia solo el nivel inicial y compara los incrementos.','Then change just the starting level and compare increments.'):t('Después compara uno, dos y tres intervalos H. Prueba también tiempos intermedios.','Then compare one, two and three intervals H. Try times in between too.'))+'</p>')+'</div></div></div>';
+}
+const reflection6=()=>({draft:'',seen:false,checks:[false,false,false,false]});
+function validCase6(a,r){
+ shape(r.reflection,'draft seen checks');
+ const {draft,seen,checks}=r.reflection;
+ requireValid(typeof draft==='string'&&draft.length<=2400&&!draft.includes('\0')&&typeof seen==='boolean'&&Array.isArray(checks)&&checks.length===4&&checks.every(v=>typeof v==='boolean')&&
+   (r.step===4||!draft&&!seen)&&(seen||checks.every(v=>!v))&&(!r.order||r.step===4&&seen&&draft.trim()&&checks.every(Boolean)));
+ requireValid(r.selected&&typeof r.selected==='object'&&!Array.isArray(r.selected)&&Object.entries(r.selected).every(([k,v])=>r.step>=2&&['A','B'].includes(k)&&typeof v==='string'&&/^0-\d$/.test(v)&&+v[2]<a.content[0].length&&(r.step!==2||+v[2]!==a.gap)));
+}
+function reflectionPanel6(a,r){
+ const {draft,seen,checks}=r.reflection;
+ return '<div class="grid two"><div class="stack"><b>'+a.question()+'</b><label for="draft6">'+t('Tu conclusión','Your conclusion')+'</label>'+
+ '<textarea id="draft6" maxlength="2400" rows="7">'+esc(draft)+'</textarea><small>'+t('Puedes mejorar el borrador. No hay corrección automática del texto ni nota MYP.','You can improve your draft. There is no automated writing assessment or MYP grade.')+'</small></div>'+
+ (seen?'<div class="stack"><div class="theory"><b>'+t('Un ejemplo razonado','A worked example')+'</b><p>'+a.model()+'</p></div><b>'+t('Autorrevisión','Self-review')+'</b>'+
+ a.review().map((v,i)=>'<label><input type="checkbox" data-review="'+i+'" '+(checks[i]?'checked':'')+'>'+v+'</label>').join('')+'</div>':
+ '<div class="theory">'+t('Después de escribir, compara tu argumento con un ejemplo. Conservas la evidencia matemática.','Once you have written, compare your reasoning with an example. Your mathematical evidence is preserved.')+'</div>')+'</div><small role="alert" id="draftAlert"></small>';
+}
+function table6(a,r,results){
+ const [x,y]=a.content,edit=r.step===1;
+ const cells=edit?a.calc.map(([name,j],k)=>{
+   const i=k+2,field=fieldInput({...a.inputs[i],label:name+'|'+name},i,r,r.checked&&(validAttempt(results)||formatIssues.includes(results[i]))?results[i]:null);
+   return '<tr><td>'+j+'</td><td>'+(a.sonic?'10<sup>'+decimal(y[j]/10-12)+'</sup>':x[j])+'</td><td>'+decimal(y[j])+'</td><td>'+field+'</td></tr>';
+ }):[];
+ const rows=x.map((v,i)=>'<tr><td>'+i+'</td><td>'+(a.sonic?'10<sup>'+decimal(y[i]/10-12)+'</sup>':v)+'</td><td>'+decimal(y[i])+'</td></tr>');
+ const header='<th scope="col">#</th><th scope="col">'+a.xLabel()+'</th><th scope="col">'+a.yLabel()+'</th>';
+ const base='<table class="pairs"><thead><tr>'+header+'</tr></thead><tbody>'+rows.join('')+'</tbody></table>';
+ return edit?'<div class="grid two">'+base+'<table class="pairs edit6"><thead><tr>'+header+'<th>'+t('Cálculo','Calculation')+'</th></tr></thead><tbody>'+cells.join('')+'</tbody></table></div>':base;
+}
+function worldWork(a,r,results,next,nextLabel){
+ const s=skills[a.skill],step=r.step,phase=a.case,final=phase&&step===4;
+ const title6=tr(s.labels[a.variants[0]]),start=a.steps[step-1]||0;
+ const calc=!a.archived&&a.tools.includes('calculator')&&(!phase||step>0&&step<4);
+ const controls=()=>structuredFields({...a,layout:phase?Array(results.length-start).fill(1):sequence(Math.ceil(results.length/2),i=>Math.min(2,results.length-2*i))},r,results,start);
+ const heading='<div class="between">'+back(6)+'<h1>'+title(s)+'</h1>'+tags(a.tags)+'</div><div class="between">'+btn('skill/'+s.id,t('Ver recorrido','View path'))+
+ '<span class="eyebrow">'+tr(stages[r.stage])+' · '+(a.transfer?t('Transferencia','Transfer'):r.stage===0?t('Guiada','Guided'):r.stage===1?t('Práctica','Practice'):t('Autónoma','Independent'))+'</span>'+
+ (calc?btn('showCalc',t('Calculadora','Calculator')):'<small>'+t('Sin calculadora','No calculator')+'</small>')+'</div>';
+ if(a.archived){
+   const ref=r.reflection;
+   return '<div class="world lens stack">'+heading+'<section class="stack box"><h2>'+title6+' · '+a.prompt()+'</h2>'+
+    '<div class="notice">'+t('Archivo de la versión anterior. Los acumulados de esta serie disminuían por un error. No la uses como modelo. Conservamos tus respuestas y el progreso acreditado.','Archived from the previous version. The cumulative totals decreased in error. Do not use this series as a model. Your answers and earned credit are preserved.')+'</div>'+
+    '<b>'+tr(phases6[step])+' · '+tr(levels[progress(s).level])+'</b>'+
+    (ref.draft?'<p style="white-space:pre-wrap;overflow-wrap:anywhere">'+esc(ref.draft)+'</p>':'')+
+    '<details><summary>'+t('Mis respuestas anteriores','My previous answers')+'</summary><div class="notes">'+a.inputs.map((f,i)=>{
+      const v=r.answers[i];return v?'<span>'+tr(f.label)+' · '+(f.options?f.options.find(([k])=>k===v)[1]():esc(v))+'</span>':'';
+    }).join('')+'</div></details>'+btn('replaceCase',t('Abrir una serie corregida','Open a corrected series'),'primary')+'</section></div>';
+ }
+ const theory='<details class="theory" '+(r.stage===0&&step===0?'open':'')+'><summary>'+t('Idea y ejemplo','Idea and example')+'</summary>'+a.theory()+'</details>';
+ let body;
+ if(phase){
+   const table=table6(a,r,results);
+   body='<div class="between"><h2>'+title6+'</h2><small>'+a.prompt()+'</small></div><div class="phases">'+phases6.map((v,i)=>'<span class="'+(step===i?'selected':step>i?'good':'')+'">'+(i+1)+' · '+tr(v)+'</span>').join('')+'</div>'+
+    (step===0?theory:'')+'<div class="between"><b>'+a.task(step)+'</b></div>'+
+    (step===2&&a.legacy&&/^[AB]$/.test(r.answers[6])?'<small>'+t('Conservamos tu letra. Completa la lectura del rombo para continuar.','We kept your letter. Complete the diamond reading to continue.')+'</small>':'')+
+    (a.sonic||step===1||step===0&&r.stage===0?'<div>'+a.formula()+'</div>':'')+
+    (final?reflectionPanel6(a,r)+'<details><summary>'+t('Consultar tabla, gráficas y respuestas','View table, plots and answers')+'</summary>'+table+a.graphPair(r)+
+      '<div class="notes">'+a.inputs.map((f,i)=>'<span>'+tr(f.label)+' · '+(f.options&&r.answers[i]?f.options.find(([k])=>k===r.answers[i])[1]():esc(r.answers[i]))+'</span>').join('')+'</div>'+'</details>':
+     step===1?table:(step>=2?a.graphPair(r):'')+'<div class="grid two">'+table+'<div class="stack">'+controls()+'</div></div>');
+ }else{
+   body='<h2>'+title6+'</h2>'+theory+'<div class="theory">'+a.prompt()+'</div>'+
+     (r.stage===0?'<p>'+a.guide()+'</p>':'')+(a.note?'<small>'+a.note()+'</small>':'')+
+     '<small>'+t('Usa dos decimales si hace falta o mayor precisión.','Use two decimal places where needed or greater precision.')+(a.skill==='6.2'?t(' Los periodos completos son enteros.',' Whole periods must be integers.'):'')+
+     (a.inputs.some(f=>f.precision==='sci')?t(' Para intensidades y factores usa cuatro cifras significativas o más. Ejemplo de formato · 7,123e−9.',' For intensities and factors use four or more significant figures. Example format · 7.123e−9.'):'')+'</small>'+controls();
+ }
+ const finish=final&&!r.reflection.seen?t('Comparar con el ejemplo','Compare with example'):final?t('Completar expediente','Complete case'):phase?t('Comprobar y avanzar','Check and continue'):t('Comprobar','Check');
+ const actions='<div id="feedback">'+feedback(r,results)+'</div><div class="row">'+(!r.order?'<button type="submit" class="primary">'+finish+'</button>':'')+
+  ((r.order||r.help===3)&&next?btn('next',nextLabel+icon('arrow'),r.order?'primary':''):'')+
+  (r.order?btn('skill/'+s.id,tr(levels[progress(s,a.tags==='X').level])+' · '+t('Ver progreso','View progress')):'')+
+  (r.order&&!phase&&progress(s).level>=2?btn('skill/6.'+(+s.id[2]+1),t('Siguiente destreza','Next skill')):'')+'</div>';
+ const form='<form class="stack box lawWork"><fieldset class="freeFields stack" '+(r.order?'disabled':'')+'>'+body+'</fieldset>'+actions+(r.order&&!phase?'<div class="theory">'+a.hints(null,r)[2]+'</div>':'')+'</form>';
+ const tools=(calc?calculator(r):'')+(final?'':helpPanel(a,r));
+ return '<div class="world lens compact stack">'+heading+(phase?form+'<div class="grid two">'+tools+'</div>':'<div class="view">'+form+'<div class="stack">'+tools+'</div></div>')+'</div>';
+}
+
 function identity(task,numbers,context=''){
  return [task,...numbers.map(v=>rational(v).key),encodeURIComponent(context)].join(':');
 }
@@ -3033,12 +3788,13 @@ const bank=new Map();
 function instance(f,params){
  if(f.build){
    const activity=f.build(params);
-   const key=f.id+':'+encodeURIComponent(JSON.stringify(activity.content));
+   const key=f.id+(activity.revision?':r2:':':')+encodeURIComponent(JSON.stringify(activity.content));
    return {...f,...activity,key,params};
  }
   const key=f.key?f.key(params):f.template?identity(f.identity,params.filter(v=>v!=='x'),String(params.indexOf('x'))):
     identity(f.identity||(f.id==='power.positive'?'exponent':f.id),params.slice(0,2));
- return {...f,key,params,inputs:f.fields(params)};
+ const tags=f.id==='precision.ten'&&(params[1]<-7||params[1]>9)?'TP':f.tags;
+ return {...f,tags,key,params,inputs:f.fields(params)};
 }
 for(const f of families)for(const params of f.params){
  const a=instance(f,params);
@@ -3051,7 +3807,7 @@ function previousInstance(f,n){
  return instance({...f,build:f.previous,legacy:true},n);
 }
 const previousInitial=new Map();
-for(const f of families.filter(f=>f.previous))for(let n=0;n<(f.skill==='4.4'||f.skill.startsWith('5.')?f.params.length:3);n++){
+for(const f of families.filter(f=>f.previous))for(let n=0;n<(f.skill==='4.4'||f.skill==='6.4'||f.skill.startsWith('5.')?f.params.length:3);n++){
  const a=previousInstance(f,n);
  if(!bank.has(a.key))previousInitial.set(a.key,a);
 }
@@ -3083,11 +3839,15 @@ function reserveInstance(f,n){
 }
 const maxReserveBase=Math.floor(Math.sqrt(Number.MAX_SAFE_INTEGER));
 const reserveLimit=f=>f.limit?f.limit:f.build?10000:f.generate?1000000:maxReserveBase;
-function reserve(variant){
+function paperKeys(){
+ return new Set(state.prep.history.flatMap(p=>paperItems(p).map(q=>q.key)));
+}
+function reserve(variant,excluded=paperKeys()){
  const f=families.find(f=>!f.legacy&&f.variants.includes(variant));
  for(let n=3;n<=reserveLimit(f);n++){
    const a=reserveInstance(f,n);
    if(a.skill==='1.2'&&a.params[0]===a.params[2])continue;
+   if(excluded.has(practiceKey(a)))continue;
    if(!bank.has(a.key)){bank.set(a.key,a);return a}
    const known=bank.get(a.key);
    if(known.id===f.id&&!record(a.key))return known;
@@ -3107,6 +3867,10 @@ function validAttempt(results){
 // submissions and drafts always use the stricter rounding rule.
 function reviewResults(a,r,records=state.records){
  const result=assess(a,r.answers);
+ // The old two-letter question is grandfathered only after passing that step.
+ if(a.case&&a.legacy&&r.step>2&&r.answers[6]===a.logPanel)result[6]='ok';
+ // Only already certified work may retain the former symmetric boundary.
+ if(a.world&&r.order)return result.map((code,i)=>code!=='ok'&&a.inputs[i].previouslyAccepted?.(r.answers[i])?'previousPrecision':code);
  // R3: honour the published tolerance only in an already completed review.
  if(a.variants[0]==='5.3.points'&&r.order&&result[1]==='E25'&&
     Math.abs(val(r.answers[1])-a.inputs[1].expected)<=2.5)result[1]='previousPrecision';
@@ -3129,49 +3893,932 @@ function reviewResults(a,r,records=state.records){
 const correct=results=>results.every(r=>r==='ok');
 // Reducer for completed, verified work in chronological order. Partial or reviewed work never enters.
 function mastery(required,events,extra=false,cases=false){
- const seen=new Set(),covered=new Set();
+ const seen=new Set(),covered=new Set(),themes=new Set();
+ let pair,autonomyBatch;
  let independent=0,level=0;
  for(const e of events){
    if(e.extra!==extra||!e.complete||seen.has(e.key))continue;
    seen.add(e.key);
+   if(cases){
+     const topic=topics6.includes(e.variants[0])?e.variants[0]:e.key;
+     themes.add(topic);
+     if(e.independent){covered.add(topic);independent++}
+     if(level===2&&e.independent&&!pair.has(topic))level=3;
+     if(level<2){
+       level=1;
+       if(themes.size>=2&&independent){
+         // Freeze the two qualifying themes. Earlier supported work on a third
+         // theme may be retried with new data, including after all five cases.
+         const first=covered.values().next().value;
+         pair=new Set([first,[...themes].find(k=>k!==first)]);
+         level=2;
+       }
+     }
+     continue;
+   }
    level=Math.max(1,level);
    if(e.independent){
      independent++;
      for(const v of e.variants)if(required.includes(v))covered.add(v);
    }
-   if(level===2&&e.independent&&(cases?seen.size:independent)>=3)level=3;
-   else if(level===1&&(cases?seen.size>=2&&independent>=1:
-     independent>=2&&required.length>0&&covered.size===required.length))level=2;
+   if(level===2&&e.independent&&independent>=3&&(!e.paper||e.paper!==autonomyBatch))level=3;
+   else if(level===1&&independent>=2&&required.length>0&&covered.size===required.length){
+     level=2;autonomyBatch=e.paper;
+   }
  }
- return {level,independent,covered,completed:seen.size};
+ return {level,independent,covered,completed:cases?themes.size:seen.size,...(cases?{themes,pair}: {})};
 }
-const achievementIds=['eff_first','eff_explorer','eff_repair','eff_growth','eff_curious',
- 'master_exp','master_props','master_paths','master_world','master_all'];
-// Pure local awards. Replaying a save reconstructs exactly the same event IDs.
-function awards(events){
- const first=events.find(e=>e.complete);
- return first?[{achievement:achievementIds[0],id:'levelup.logs.eff_first:'+first.key}]:[];
+const achievementIds=['eff_first','eff_explorer','eff_repair','eff_growth','eff_curious','eff_extra',
+ 'master_discover','master_exp','master_props','master_paths','master_scales','master_world','master_all'];
+// I6. One stable set of parameters per question. Grades are derived, never imported.
+const prepBlank=()=>({draft:null,history:[],run:null,misses:[]});
+const sections6=['Cálculo directo|Direct calculation','Operaciones|Operations','Conversiones|Conversions','Parejas|Pairs','Sonido|Sound'];
+const sectionOf=i=>i<6?0:i<10?1:i<13?2:i===13?3:4;
+const paperName=i=>String(sectionOf(i)+1)+(i<13?'abcdef'[i-[0,6,10][sectionOf(i)]]:'');
+const scoreText=n=>n.toLocaleString(state.lang,{maximumFractionDigits:2});
+const blankOption='Elige…|Choose…';
+const response6=(label,choices=null)=>({label,choices});
+const routeOptions={split:'Valores de cada logaritmo|Values of both logarithms',merge:'Un logaritmo de un producto|One logarithm of a product',divide:'Un logaritmo de un cociente|One logarithm of a quotient'};
+const restrictions6={pos:'x > 0|x > 0',base:'x > 0, x ≠ 1|x > 0, x ≠ 1',any:'Todo real|Any real number',unit:'0 < x < 1|0 < x < 1'};
+const why6={
+ twice:'B duplica la intensidad porque duplica los dB.|B doubles intensity because it doubles dB.',
+ factor:'B aumenta más la intensidad porque su incremento en dB equivale a un factor mayor que 2.|B increases intensity more because its gain in dB corresponds to a factor greater than 2.',
+ loud:'B duplica el volumen percibido porque duplica los dB.|B doubles perceived loudness because it doubles dB.',
+ linear:'A aumenta más la intensidad porque el cambio en dB es lineal en la intensidad.|A increases intensity more because the dB change is linear in intensity.'
+};
+function paperFields(i){
+ const block=sectionOf(i);
+ if(block===0)return [response6('Paso equivalente|Equivalent step'),response6('Resultado|Result')];
+ if(block===1)return [response6('Método|Method',routeOptions),response6('A|A'),response6('B|B'),response6('Resultado|Result')];
+ if(block===2)return [...roleNames.map(v=>response6(v)),...(i===11?[response6('Dominio de x|Domain of x',restrictions6)]:[])];
+ if(block===3)return [1,2,3].flatMap(j=>['x','y'].map(x=>response6(x+' · '+j+'|'+x+' · '+j)));
+ return [response6('A · Aumento del nivel (dB, dos decimales)|A · Level increase (dB, two decimal places)'),
+  response6('B · Nivel final (dB)|B · Final level (dB)'),response6('B · Factor de intensidad respecto a la inicial|B · Intensity factor relative to the starting intensity'),
+  response6('¿Qué conclusión se justifica?|Which conclusion is supported?',why6),
+  response6('Justifica tu respuesta con tus palabras (opcional, sin puntos)|Explain in your own words (optional, ungraded)')];
 }
-function events(){
- return state.records.filter(r=>r.order).sort((a,b)=>a.order-b.order).map(r=>{
-   const a=bank.get(r.key);
-   return {key:r.key,skill:a.skill,variants:a.variants,extra:a.tags==='X',
-     complete:true,independent:!r.error&&r.help<2&&!r.review5};
+const paperKey=(prefix,data)=>prefix+':'+encodeURIComponent(JSON.stringify(data));
+const directKey=(b,a)=>identity('exponent',[b,a]);
+function practiceKey(a){
+ if(a.id==='precision.ten'&&Math.abs(a.params[1])<=15)return directKey(10,nth(10,a.params[1]));
+ if(a.id==='precision.common'||a.id==='precision.reciprocal'){
+   const [u,p,q]=a.params;return directKey(nth(u,p),nth(u,q));
+ }
+ if(a.skill==='2.1'||a.skill==='1.1'||a.id==='solve.exp')return directKey(...(a.content||a.params));
+ return a.key;
+}
+const paperVariants=['2.1.positive','2.1.fraction','2.3.ten','2.1.one','2.1.same','2.1.decimal',
+ '3.4.separate','3.4.simplify','3.4.simplify','3.4.simplify','1.3.logExp','1.3.logBase','1.3.logArg','4.4.different','6.1.double'];
+function paperItem(i,n){
+ const variant=paperVariants[i],skill=variant.slice(0,3);
+ const item=(key,values)=>({i,skill,variant,key,values});
+ const root=2+(n+([4,1,0,5,7,0][i]||0))%17;
+ const u=root===[5,5,null,4,9][i]?19:root;
+ if(i<6){
+   const b=[u,u*u,10,u,u,3+n%8][i];
+   const exponent=[2+(n%2),'1/2',[4,2,5,-2,6,-4,7,-5,8,-6,9,-7,-1,-3][n%14],0,1,-2-Math.floor(n/8)%2][i];
+   const a=i===1?u:nth(b,exponent);
+   return item(directKey(b,a),[b,a,exponent]);
+ }
+ if(i<10){
+   const w=3+n%5;
+   // Keep both exponents small enough for mental calculation.
+   const [b1,b2]=[[3,9],[4,16],[5,25],[2,4],[9,27]][n%5];
+   const [m,k]=[[3,2],[2,1],[1,2],[2,2],[3,1]][Math.floor(n/5)%5];
+   const leftPower=n===11?6:1+n%5,rightPower=1+Math.floor(n/5)%5;
+   const pair=[
+    [b1,b1**m,b2,b2**k,false,m,k],
+    [10,[5,8,2,20,25,4,16,32][n%8],10,0,false],
+    [w,w**(2+Math.floor(n/5)%3),w,w**(n%2),true,2+Math.floor(n/5)%3,n%2],
+    [10,10**leftPower,10,frac(10,rightPower),true,leftPower,-rightPower]
+   ][i-6];
+   let [b,x,c,y,sub,p,q]=pair;
+   if(i===7)y=10**(3+Math.floor(n/8)%2)/x;
+   const data=[sub?'-':'+',...operandKey(b+'.'+rational(x).key,c+'.'+rational(y).key,sub)];
+   return item(paperKey(i===6?'laws.separate':'laws.simplify',data),[b,x,c,y,sub,p,q,i===7?3+Math.floor(n/8)%2:sub?p-q:p+q]);
+ }
+ if(i<13){
+   const role=[2,0,1][i-10],v=3+n%11;
+   const b=v===5?14:v;
+   const data=[[b,b**(2+Math.floor(n/11)%2),'x'],['x',v+3,2+Math.floor(n/11)%3],[v+5,'x',3+Math.floor(n/11)%4]][i-10];
+   return item(identity('convert.log',data.filter(v=>v!=='x'),String(role)),data);
+ }
+ if(i===13){
+   const data=[[3,5,4,7,11,6,8,9][n%8],10,2+Math.floor(n/8)%4];
+   return item(paperKey('solve.different',data),data);
+ }
+ const level=10*(2+n%8);
+ return item(paperKey('world.double',[-12,level]),[level]);
+}
+const paperItems=p=>p.seeds.map((n,i)=>paperItem(i,n));
+function seenMath(){
+ const used=new Set(state.records.map(r=>practiceKey(bank.get(r.key))));
+ for(const h of state.prep.history)for(const q of paperItems(h))used.add(q.key);
+ return used;
+}
+const paperPeriods=[34,17,14,17,17,16,25,16,30,25,22,33,44,32,8];
+function newPaper(){
+ const used=seenMath();
+ const seeds=paperVariants.map((_,i)=>{
+   const period=paperPeriods[i],stride=[7,5,3,7,7,5,7,9,7,7,5,7,9,9,3][i];
+   const initial=(stride*state.prep.history.length+(i===5?2:0))%period;
+   for(let j=0;j<period;j++){
+     const n=(initial+j)%period,k=paperItem(i,n).key;
+     if(!used.has(k)){used.add(k);return n}
+   }
+   // A finite family can recur as practice. Never award a repeated instance.
+   return initial%period;
+ });
+ return {seeds,index:0,answers:seeds.map((_,i)=>paperFields(i).map(()=>''))};
+}
+// Both the direct equation and its equivalent inverse construction are valid.
+// Distractors use a different unknown, base or argument, even at 0 and 1.
+function stepsPaper(q){
+ const [b,a]=q.values;
+ const base=atom(b),arg=atom(a),x=atom('x');
+ const eqn=(left,right)=>eq(left,right);
+ const rows=[
+   ['power',powerForm([b,a,'x'])],
+   ['reverse',eqn(pow(b,'−x'),atom(rational(a).d+'/'+rational(a).n))],
+   ['shift',eqn(pow(b,'x + 1'),arg)],
+   ['swap',eqn(pow('x',b),arg)],
+   ['sum',eqn(base+plus+x,arg)],
+   ['product',eqn(base+'<mo>·</mo>'+x,arg)]
+ ];
+ // No distractor may also hold at the solution (e.g. b · 1 = b).
+ const z=val(q.values[2]),target=val(a);
+ const tests={swap:z**b,sum:b+z,product:b*z};
+ const choices=rows.filter(([k])=>!(k in tests)||Math.abs(tests[k]-target)>1e-10);
+ return shuffle6(choices,String(b+q.i));
+}
+function gradeItem(q,ans){
+ const {i,values:v}=q,eqv=(index,n)=>same(rational(ans[index]),n);
+ let parts=[],model='',codes=[],variant=q.variant;
+ if(i<6){
+   parts=[['power','reverse'].includes(ans[0]),eqv(1,v[2])];
+   const [b,a,z]=v;
+   model=powerForm([b,a,'x'])+' → '+(i===1?math(pow(a,2))+' = '+b+' → 2x = 1 → ':'')+powerForm(v)+' → '+eq(atom('x'),atom(z));
+ }else if(i<10){
+   const [b,x,c,y,sub,p,r,z]=v;
+   const target=nth(b,z);
+   const split=ans[0]==='split'&&p!==undefined&&eqv(1,p)&&eqv(2,r);
+   const merge=b===c&&ans[0]===(sub?'divide':'merge')&&eqv(1,b)&&eqv(2,target);
+   if(split)variant='3.4.separate';
+   parts=[split||merge,eqv(3,z)];
+   model=(b!==c||split?powerForm([b,x,p])+' · '+powerForm([c,y,r])+' → '+eq(atom(p)+(sub?minus:plus)+(r<0?grouped(r):atom(r)),atom(z)):
+     math(L(b,atom(x)+(sub?'<mo>÷</mo>':'<mo>·</mo>')+atom(y)))+' → '+logForm([b,target,z]));
+ }else if(i<13){
+   parts=[v.every((n,j)=>n==='x'?ans[j].trim().toLowerCase()==='x':eqv(j,n))&&(i!==11||ans[3]==='base')];
+   model=powerForm(v)+' ⇔ '+logForm(v)+(i===11?' · x > 0, x ≠ 1':'');
+ }else if(i===13){
+   const history=[];
+   for(let j=0;j<6;j+=2){
+     const x=ans[j],y=ans[j+1],code=pathCheck(v,x,y,history);
+     if(code==='ok')history.push([x,y]);
+     codes.push(code);parts.push(code==='ok');
+   }
+   const [b,c,g]=v;
+   model=t('Reparte la suma entre los dos exponentes.','Split the sum between the two exponents.')+' '+
+     math(atom('x')+equals+pow(b,'p'))+', '+math(atom('y')+equals+pow(c,g+' − p'))+' → '+
+     [0,1,2].map(p=>'('+nth(b,p)+', '+nth(c,g-p)+')').join(' · ');
+ }else{
+   const [level]=v,factor=10**(level/10);
+   parts=[eqv(0,'301/100'),eqv(1,2*level),eqv(2,factor),ans[3]==='factor'];
+   model='A · ΔL = 10 log₁₀(2) ≈ '+decimal(3.01)+' dB → '+decimal(level+3.01)+' dB.<br>B · 2 × '+level+' = '+2*level+' dB → ΔL = '+level+' dB → Iᴮ / I₁ = 10<sup>'+level+'/10</sup> = '+factor+'.<br>'+
+    t('B multiplica la intensidad por ','B multiplies intensity by ')+factor+t(', frente al factor 2 de A. El nivel en dB es logarítmico. No podemos deducir cuánto más fuerte se percibe.',', compared with a factor of 2 for A. The dB level is logarithmic. We cannot infer how much louder it sounds.');
+ }
+ const unit=i<10 ? 0.25 : 0.5;
+ return {parts,codes,model,variant,unit,score:parts.filter(Boolean).length*unit,max:parts.length*unit};
+}
+function paperReport(p){
+ const rows=paperItems(p).map(q=>({...q,...gradeItem(q,p.answers[q.i])}));
+ const totals=sections6.map((_,i)=>rows.filter(r=>sectionOf(r.i)===i).reduce((n,r)=>n+r.score,0));
+ return {rows,totals,total:totals.reduce((a,b)=>a+b,0)};
+}
+
+// Merge practice and papers chronologically. A paper is a single point in time,
+// with a separate, deduplicated evidence decision for each question.
+function noteMiss(r){
+ if(!r.error)state.prep.misses.push([r.key,state.records.filter(x=>x.order).length,state.prep.history.length]);
+ r.error=true;
+}
+const markedPapers=new WeakMap();
+function markedRows(p){
+ // Only submitted answers are cached. Review notes never affect marking.
+ if(!markedPapers.has(p))markedPapers.set(p,paperReport(p).rows.map(({model,...row})=>row));
+ return markedPapers.get(p);
+}
+function timeline(profile=state){
+ const {history,misses}=profile.prep;
+ const rows=[],seen=new Set(),shown=new Set(),pending=new Map(),difficult=new Set(),repaired=new Set();
+ const work=profile.records.filter(r=>r.order).sort((a,b)=>a.order-b.order);
+ const firstMiss=new Map(misses.map(([key,n,h])=>[key,n+h]));
+ const failures=new Map();
+ for(const r of profile.records)if(r.error){
+   const when=firstMiss.get(r.key)??(r.order?r.order-1:work.length);
+   if(!failures.has(when))failures.set(when,[]);
+   failures.get(when).push(bank.get(r.key));
+ }
+ function miss(a,key){
+   difficult.add(a.skill);
+   for(const v of a.variants)pending.set(v,key);
+ }
+ function push(e,key){
+   if(shown.has(key))e.independent=false;
+   seen.add(key);
+   if(e.independent)for(const v of e.variants){
+     if(pending.has(v)&&pending.get(v)!==key){pending.delete(v);repaired.add(e.key)}
+   }
+   rows.push(e);
+ }
+ let h=0,n=0;
+ while(true){
+   for(const a of failures.get(n+h)||[])miss(a,practiceKey(a));
+   if(h<history.length&&history[h].after===n){
+     const paper=history[h++];
+     for(const q of markedRows(paper)){
+       const ok=q.score===q.max,answered=paper.answers[q.i].slice(0,q.i===14?4:undefined).some(v=>v.trim());
+       const e={key:q.key,skill:q.skill,variants:[q.variant],extra:false,paper:h,complete:ok,independent:ok&&!paper.assisted.includes(q.i)};
+       const values=paper.answers[q.i];
+       const numeric=(j)=>!!rational(values[j]);
+       const wrong=q.i<6?values[0]&&!q.parts[0]||numeric(1)&&!q.parts[1]:
+         q.i<10?values[0]&&numeric(1)&&numeric(2)&&!q.parts[0]||numeric(3)&&!q.parts[1]:
+         q.i<13?values.slice(0,3).some((v,j)=>v.trim()&&(numeric(j)||v.trim().toLowerCase()==='x')&&
+           (q.values[j]==='x'?v.trim().toLowerCase()!=='x':!same(rational(v),q.values[j])))||q.i===11&&values[3]&&values[3]!=='base':
+         q.i===13?q.codes.some(code=>!['ok','invalid'].includes(code)):
+         q.parts.some((ok,j)=>!ok&&(j===3?values[j]:numeric(j)));
+       if(!ok&&answered&&wrong)miss(e,q.key);
+       if(ok&&!seen.has(q.key))push(e,q.key);
+       else seen.add(q.key);
+       shown.add(q.key);
+     }
+   }else if(n<work.length){
+     const r=work[n++],a=bank.get(r.key);
+     push({key:r.key,skill:a.skill,variants:a.variants,extra:a.tags==='X',
+       complete:true,independent:!r.error&&r.help<2&&!r.review5},practiceKey(a));
+   }else break;
+ }
+ return {rows,pending,difficult,repaired};
+}
+function events(){return timeline().rows}
+const badges6=[
+ ['Primera huella|First footprint','Completa una actividad, incluso con ayuda.|Complete one activity, with or without help.'],
+ ['Explorador|Explorer','Completa una actividad en cada espacio.|Complete one activity in each space.'],
+ ['Reparador de errores|Troubleshooter','Tras un error, resuelve el mismo tipo de ejercicio con datos nuevos y sin apoyo.|After a mistake, solve a fresh problem of the same kind independently.'],
+ ['Superación personal|Personal growth','Consolida 12 destrezas o combina las consolidadas con las que has llegado a dominar tras corregir errores. Cada una cuenta una vez.|Consolidate 12 skills or combine consolidated skills with those mastered after correcting mistakes. Each counts once.'],
+ ['Mente curiosa|Curious mind','Completa un expediente de 6.4 con reflexión y autorrevisión.|Complete a case in 6.4, including reflection and self-review.'],
+ ['Más allá del reto|Beyond the challenge','Completa 3 extras distintos en al menos 2 destrezas. Resuelve uno sin apoyo.|Complete 3 different extras across at least 2 skills. Solve one independently.'],
+ ['Descubridor de logaritmos|Logarithm explorer','Alcanza la autonomía en el espacio 1.|Become independent in space 1.'],
+ ['Maestro del exponente|Exponent master','Alcanza la autonomía en el espacio 2.|Become independent in space 2.'],
+ ['Arquitecto de logaritmos|Logarithm architect','Alcanza la autonomía en el espacio 3.|Become independent in space 3.'],
+ ['Infinitos caminos|Endless paths','Domina las tres fundamentales del espacio 4.|Master the three core skills in space 4.'],
+ ['Domador de escalas|Scale tamer','Alcanza la autonomía en el espacio 5.|Become independent in space 5.'],
+ ['Más allá de los números|Beyond numbers','Alcanza la autonomía en el espacio 6.|Become independent in space 6.'],
+ ['Visión global|Big picture','Alcanza la autonomía en las 23 fundamentales.|Become independent in all 23 core skills.']
+];
+// One calculation feeds the progress cards, the unlock and the reward codes.
+function milestones(rows,data=timeline(),desk=state.detective){
+ const closed=rows.filter(e=>e.complete);
+ const visited=new Set(closed.map(e=>Number(e.skill[0])));
+ const extras=[...new Map(closed.filter(e=>e.extra).map(e=>[e.key,e])).values()];
+ const topics=new Set(extras.map(e=>e.skill)),solo=extras.some(e=>e.independent);
+ const levelsById=new Map(),recoveredIds=new Set();
+ let solid=0,recovered=0;
+ for(const s of core){
+   const own=rows.filter(e=>e.skill===s.id&&!e.extra);
+   const measure=list=>mastery(s.required,list,false,s.id==='6.4').level;
+   const level=measure(own);
+   levelsById.set(s.id,level);
+   if(level===3)solid++;
+   else if(level===2&&own.some((e,i)=>e.independent&&data.repaired.has(e.key)&&measure(own.slice(0,i))<2)){recovered++;recoveredIds.add(s.id)}
+ }
+ const todo=core.filter(s=>levelsById.get(s.id)<2);
+ const unlocked=!todo.length;
+ const solved=unlocked&&desk?.items.some(item=>item.proof);
+ const repair=[...data.repaired][0]||(solved?'detective':'');
+ const investigation=closed.find(e=>e.skill==='6.4');
+ const progressList=[];
+ function add(now,max,proof){
+   const achievement=achievementIds[progressList.length];
+   progressList.push({achievement,now,max,award:proof?{achievement,id:'levelup.logs.'+achievement+':'+proof}:null});
+ }
+ add(closed.length?1:0,1,closed[0]?.key);
+ add(visited.size,6,visited.size===6&&'all');
+ add(repair?1:0,1,repair);
+ add(solid+recovered,12,solid+recovered>=12&&'core');
+ add(investigation?1:0,1,investigation?.key);
+ add(Number(extras.length>=3)+Number(topics.size>=2)+Number(solo),3,extras.length>=3&&topics.size>=2&&solo&&'extra');
+ for(let i=1;i<=7;i++){
+   const list=i===7?core:core.filter(s=>s.space===i);
+   const missing=list.filter(s=>levelsById.get(s.id)<2);
+   add(list.length-missing.length,list.length,!missing.length&&'core');
+   progressList.at(-1).next=missing[0];
+ }
+ return {progressList,unlocked,todo,levelsById,recoveredIds,solid,recovered,visited,topics,extras,solo,repair,solved};
+}
+function awards(rows){
+ return milestones(rows).progressList.map(item=>item.award).filter(Boolean);
+}
+function coreFinished(profile=state){
+ const data=timeline(profile);
+ return milestones(data.rows,data,profile.detective||null).unlocked;
+}
+
+// Pokemáticos v1. Keep the catalogue identifiers stable even if labels change.
+// The public ID is session-only. Neither it nor a reward code belongs in state.
+const rewardSource='LOGM5';
+const rewardIds=new Map([
+ ['eff_first','H01'],['eff_explorer','H02'],['eff_repair','H03'],['eff_growth','H04'],['eff_curious','H05'],['eff_extra','H06'],
+ ['master_discover','S06'],['master_scales','S07'],
+ ['master_exp','S01'],['master_props','S02'],['master_paths','S03'],['master_world','S04'],['master_all','S05']
+]);
+let publicId='',rewardTarget='';
+function rewardCode(id){
+ const activity=rewardIds.get(id);
+ if(!publicId||!activity||!awards(events()).some(a=>a.achievement===id))return '';
+ // Match the student hash and 18-byte payload of Pokematicos/src/utils/rewardCodeUtils.js.
+ let hash=0xffffffff;
+ for(let i=0;i<publicId.length;i++){
+   hash^=publicId.charCodeAt(i)&255;
+   for(let j=0;j<8;j++)hash=(hash>>>1)^((hash&1)?0xedb88320:0);
+ }
+ hash=(hash^0xffffffff)>>>0;
+ const bytes=[1,hash>>>24,(hash>>>16)&255,(hash>>>8)&255,hash&255];
+ for(const c of rewardSource.padEnd(6)+activity.padEnd(6))bytes.push(c.charCodeAt(0));
+ let crc=255,value=0n;
+ for(const byte of bytes){
+   value=value*256n+BigInt(byte);
+   crc^=byte;
+   for(let j=0;j<8;j++)crc=((crc<<1)^((crc&128)?7:0))&255;
+ }
+ const digits=(value*256n+BigInt(crc^255)).toString(36).toUpperCase().padStart(28,'0');
+ return digits.match(/.{4}/g).join('-');
+}
+function rewardBar(){
+ const intro=t('Cumple el objetivo de la tarjeta y pulsa «Ver código». Solo necesitas tu ID público para generar el código.',
+   'Meet the goal on the card and choose “View code”. You only need your public ID to generate a code.');
+ return '<section class="box between rewards"><div><h2>Pokemáticos · '+t('Opcional','Optional')+'</h2><p>'+
+  (publicId?t('ID en uso en esta pestaña','ID in use in this tab')+' · '+maskedId()+' · '+t('Elige un logro conseguido.','Choose an earned badge.'):intro)+'</p></div>'+
+  '<div class="row">'+btn('setPublicId',publicId?t('Cambiar ID','Change ID'):t('Introducir ID público','Enter public ID'))+
+  (publicId?btn('forgetId',t('Olvidar ID','Forget ID')):'')+'</div></section>';
+}
+function maskedId(){return '<b dir="ltr">••••'+esc(publicId.slice(-4))+'</b>'}
+function showReward(id='',edit=false){
+ if(state.route!=='progress'||(id&&(!rewardIds.has(id)||!awards(events()).some(a=>a.achievement===id))))return;
+ rewardTarget=id;
+ const name=id?tr(badges6[achievementIds.indexOf(id)][0]):'Pokemáticos';
+ const code=id&&!edit?rewardCode(id):'';
+ const close=btn('closeReward',t('Cerrar','Close'));
+ const title='<h2 id="modalTitle">'+name+'</h2>';
+ if(code){
+   dialog.innerHTML='<div class="stack rewardDialog">'+title+
+    '<p>Pokemáticos · '+t('ID público','Public ID')+' '+maskedId()+'</p>'+
+    '<label for="rewardValue">'+t('Tu código de recompensa','Your reward code')+'</label>'+
+    '<input id="rewardValue" readonly dir="ltr" spellcheck="false" value="'+code+'">'+
+    '<div class="row">'+btn('copyReward',t('Copiar código','Copy code'),'primary')+btn('editReward',t('Cambiar ID','Change ID'))+close+'</div>'+
+    '<div id="rewardStatus" role="status"></div><p>'+t('Pégalo en Pokemáticos, en Perfil → Redeem Code. Cada logro se canjea una vez por clase si tu profesor lo ha activado.',
+     'Paste it in Pokemáticos under Profile → Redeem Code. Each badge can be redeemed once per class if your teacher has enabled it.')+'</p></div>';
+ }else{
+   dialog.innerHTML='<form class="stack rewardDialog" id="rewardForm" autocomplete="off">'+title+
+    '<p>'+t('Copia tu ID público de Pokemáticos desde Perfil → Settings &amp; PIN → Public ID. Respeta las mayúsculas y minúsculas.',
+     'Copy your public ID from Pokemáticos under Profile → Settings &amp; PIN → Public ID. Keep the original capitalisation.')+'</p>'+
+    '<label for="rewardId">'+t('ID público de Pokemáticos','Pokemáticos public ID')+'</label>'+
+    '<input id="rewardId" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" dir="ltr" aria-describedby="rewardPrivacy rewardError">'+
+    '<small id="rewardPrivacy">'+t('No escribas tu nombre, correo ni PIN. El ID solo se usa en esta pestaña y se borra al recargar o importar progreso.',
+     'Never enter your name, email or PIN. The ID stays in this tab and clears when you reload or import progress.')+'</small>'+
+    '<div id="rewardError" role="alert"></div><div class="row"><button type="submit" class="primary">'+
+    (id?t('Ver código','View code'):t('Usar este ID','Use this ID'))+'</button>'+close+'</div></form>';
+ }
+ if(!dialog.open)dialog.showModal();
+ dialog.querySelector(code?'[data-action=copyReward]':'#rewardId').focus();
+}
+function usePublicId(){
+ const input=dialog.querySelector('#rewardId'),value=input.value.trim();
+ if(!/^[A-Za-z0-9_-]{1,128}$/.test(value)){
+   dialog.querySelector('#rewardError').textContent=t('Revisa el ID público. Copia solo el identificador, sin espacios internos.','Check your public ID. Paste just the identifier, without spaces inside it.');
+   input.setAttribute('aria-invalid','true');input.focus();return;
+ }
+ publicId=value;
+ const id=rewardTarget;
+ if(id){render();showReward(id)}
+ else{closeReward();render();main.querySelector('[data-action=setPublicId]').focus()}
+}
+function closeReward(){
+ const id=rewardTarget;
+ dialog.close();dialog.innerHTML='';rewardTarget='';
+ if(state.route==='progress')main.querySelector(id?'[data-action="reward/'+id+'"]':'[data-action=setPublicId]')?.focus();
+}
+async function copyReward(){
+ const input=dialog.querySelector('#rewardValue'),status=dialog.querySelector('#rewardStatus');
+ if(!input||!status||input.value!==rewardCode(rewardTarget))return;
+ try{
+   await navigator.clipboard.writeText(input.value);
+   status.textContent=t('Código copiado.','Code copied.');
+ }catch{
+   if(!dialog.open||dialog.querySelector('#rewardValue')!==input)return;
+   input.focus();input.select();
+   status.textContent=t('Código seleccionado. Usa Ctrl+C o ⌘C para copiarlo.','Code selected. Press Ctrl+C or ⌘C to copy it.');
+ }
+}
+function badgePanel(){
+ const data=timeline(),m=milestones(data.rows,data),{progressList,visited,topics,extras,solo,unlocked}=m;
+ const nextSkill=s=>s?'goal/'+s.id:'';
+ const firstMissing=m.todo[0];
+ const needs=core.find(s=>m.levelsById.get(s.id)===2&&!m.recoveredIds.has(s.id))||firstMissing;
+ const openMistake=[...data.pending.keys()].find(v=>families.some(f=>!f.legacy&&f.variants[0]===v));
+ const extraTarget=Object.keys(extraVariants).find(id=>!topics.has(id))||'2.2';
+ function guidance(item){
+   const id=item.achievement;
+   if(id==='eff_growth'){
+     const breakdown=m.solid+t(' consolidadas + ',' consolidated + ')+m.recovered+
+       t(' autónomas tras superar un error.',' independent after correcting a mistake.');
+     const prompt=needs&&m.levelsById.get(needs.id)===2?t('Consolida ','Consolidate '):t('Practica ','Practise ');
+     return [breakdown,item.award?'':nextSkill(needs),needs&&prompt+title(needs)];
+   }
+   if(id==='eff_extra'){
+     const details=Math.min(3,extras.length)+t('/3 actividades · ','/3 activities · ')+Math.min(2,topics.size)+t('/2 destrezas · ','/2 skills · ')+Number(solo)+t('/1 sin apoyo','/1 independent');
+     return [details,item.award?'':'bonus/'+extraTarget,t('Practicar extra · ','Try an extra · ')+extraTarget];
+   }
+   if(item.award)return [id==='eff_repair'&&m.repair==='detective'?t('Has resuelto un caso en Detectives de errores.','You solved a case in Error detectives.'):''];
+   if(id==='eff_first')return [t('Empieza con una potencia.','Start with a power.'),'goal/1.1',title(skills['1.1'])];
+   if(id==='eff_explorer'){
+     const missing=[1,2,3,4,5,6].filter(n=>!visited.has(n));
+     return [(missing.length===1?t('Te falta el espacio ','Space left · '):t('Te faltan los espacios ','Spaces left · '))+missing.join(', '),'visit/'+missing[0],spaceName(missing[0])];
+   }
+   if(id==='eff_repair'){
+     if(unlocked)return [t('También puedes corregir un caso en Detectives de errores.','You can also correct one case in Error detectives.'),'detective',t('Resolver un caso','Solve a case')];
+     if(openMistake)return [t('Vuelve a intentarlo en ','Try again in ')+openMistake.slice(0,3)+'.','weak/'+openMistake,t('Practicar con otros datos','Try new data')];
+     return [t('No hace falta fallar. También podrás conseguirla al completar las 23 destrezas.','You don’t need to make mistakes. You can also earn it after mastering all 23 skills.'),nextSkill(firstMissing),firstMissing&&title(firstMissing)];
+   }
+   if(id==='eff_curious'){
+     const active=state.records.filter(r=>!r.order&&bank.get(r.key).skill==='6.4'&&!bank.get(r.key).archived).sort((a,b)=>b.step-a.step)[0];
+     return [active?t('Etapa ','Stage ')+(active.step+1)+' / 5':t('Elige el tema que más te interese.','Pick the topic you like most.'),
+       active?'work/'+active.key:'goal/6.4',active?t('Continuar expediente','Resume case'):title(skills['6.4'])];
+   }
+   const s=item.next;
+   const skillProgress=progress(s);
+   const detail=s.id==='6.4'?t('Completa dos expedientes distintos, al menos uno sin apoyo.','Complete two different cases, at least one independently.'):
+     t('Próxima destreza · ','Next skill · ')+skillProgress.covered.size+' / '+s.required.length+t(' variantes demostradas',' variants demonstrated');
+   return [detail,nextSkill(s),title(s)];
+ }
+ function card(item,i){
+   const [label,goal]=badges6[i],name=tr(label),done=!!item.award;
+   const [note,action,link]=guidance(item);
+   const text=t('Ver código','View code');
+   const max=item.max,value=Math.min(item.now,max);
+   const readout=value+' / '+max+(i===5?t(' requisitos',' requirements'):'');
+   return '<div class="badgeReward '+(done?'good':'theory')+'" data-badge="'+item.achievement+'">'+
+     '<div class="between"><b>'+readout+'</b><small>'+(done?t('✓ Conseguido','✓ Earned'):t('Pendiente','Pending'))+'</small></div>'+
+     '<meter min="0" max="'+max+'" value="'+value+'" aria-label="'+esc(name+' · '+readout)+'"></meter>'+
+     '<h3>'+name+'</h3><span>'+tr(goal)+'</span>'+(note?'<small>'+esc(note)+'</small>':'')+
+     (done?btn('reward/'+item.achievement,text,'','aria-label="'+esc(text+' · '+name)+'"'):action?btn(action,esc(link)):'')+'</div>';
+ }
+ function section(start,end,name){
+   const group=progressList.slice(start,end);
+   return '<section class="box stack"><h2>'+name+' · '+group.filter(x=>x.award).length+' / '+group.length+'</h2>'+
+     (start?t('<p>Cuenta cada destreza autónoma o consolidada. Resuelve sin errores ni pistas específicas al menos dos ejercicios nuevos y cubre todas las variantes fundamentales. En 6.4 completa dos expedientes distintos, al menos uno sin apoyo.</p>','<p>Independent and consolidated skills count. Solve at least two fresh problems without mistakes or specific hints and cover all core variants. In 6.4, complete two different cases, at least one independently.</p>'):t('<p>«Sin apoyo» significa acertar sin errores, pistas específicas ni soluciones. Puedes consultar la teoría y la orientación general.</p>','<p>“Independently” means getting it right without mistakes, specific hints or solutions. You may use theory and general guidance.</p>'))+
+     '<div class="badges6 goals">'+group.map((item,j)=>card(item,start+j)).join('')+'</div></section>';
+ }
+ return (unlocked?detectiveInvitation():'')+rewardBar()+
+   section(0,6,t('Huellas de esfuerzo','Effort footprints'))+section(6,13,t('Sellos de dominio','Mastery badges'));
+}
+
+// Choose the next exercise only when needed. Ending early creates no phantom records.
+const runNames={review:'Repaso inteligente|Smart review',global:'Reto global|Global challenge'};
+const challengeGroups=[['1.4'],['3.1','3.2','3.3','3.4'],['2.4'],['4.2'],['5.2','5.3','5.4'],['6.1','6.2','6.3']];
+const inReview=(a,scope)=>scope==='exam'?a.tags.includes('E'):scope==='plus'||a.tags!=='X';
+function reviewPlan(mode,scope,length,focus=''){
+ const {pending,rows}=timeline(),used=seenMath();
+ const candidates=[];
+ for(const f of families){
+   if(f.legacy||!inReview(f,scope))continue;
+   const v=f.variants[0],id=f.skill,p=progress(skills[id],f.tags==='X');
+   const recent=rows.findLastIndex(e=>e.variants.includes(v));
+   const rank=v===focus?-1:pending.has(v)?0:!p.covered.has(v)?1:p.level===1?2:3;
+   candidates.push({v,id,rank,recent,extra:f.tags==='X'});
+ }
+ candidates.sort((a,b)=>a.rank-b.rank||a.recent-b.recent);
+ const plan=[];
+ function take(test){
+   for(const c of candidates){
+     if(!test(c)||plan.includes(c.v))continue;
+     const a=freshReview(c.v,used,scope,mode);
+     if(a){plan.push(c.v);used.add(practiceKey(a));return true}
+   }
+   return false;
+ }
+ if(mode==='global'){
+   for(const group of challengeGroups){
+     if(!take(c=>group.includes(c.id)&&!c.extra&&(c.id!=='2.4'||['2.4.log','2.4.ln'].includes(c.v))))return [];
+   }
+   if(scope==='plus')take(c=>c.extra);
+   return plan;
+ }
+ if(scope==='plus'&&!take(c=>c.extra))return [];
+ for(const rank of [-1,0,1,2,3]){
+   while(plan.length<length&&take(c=>c.rank===rank&&!plan.some(v=>v.startsWith(c.id+'.')))){}
+   while(plan.length<length&&take(c=>c.rank===rank)){}
+ }
+ return plan.sort((v,w)=>candidates.find(c=>c.v===v).rank-candidates.find(c=>c.v===w).rank);
+}
+function freshReview(v,used,scope='plus',mode='review'){
+ const f=families.find(f=>!f.legacy&&f.variants[0]===v);
+ const fresh=a=>!a.legacy&&inReview(a,scope)&&a.variants.includes(v)&&!record(a.key)&&!used.has(practiceKey(a));
+ const transfer=mode==='global'&&f.skill.startsWith('6.');
+ const pool=available(f.skill).filter(fresh);
+ const a=pool.find(a=>!transfer||a.transfer);
+ if(a)return a;
+ // For decimal powers n=7 produces exponent 9. Later powers exceed the exam range.
+ const limit=Math.min(reserveLimit(f),3+bank.size+used.size*3,scope==='exam'&&v==='2.3.ten'?7:Infinity);
+ for(let n=3;n<=limit;n++){
+   const candidate=reserveInstance(f,n);
+   if(candidate.skill==='1.2'&&candidate.params[0]===candidate.params[2])continue;
+   const known=bank.get(candidate.key);
+   if(known&&known.id!==f.id)continue;
+   const task=known||candidate;
+   if(fresh(task)&&(!transfer||task.transfer))return task;
+ }
+ return pool[0];
+}
+function beginRun(mode,scope,length,focus){
+ const plan=reviewPlan(mode,scope,length,focus);
+ if(plan.length<5||mode==='global'&&plan.length!==length){
+   main.querySelector('#prepStatus').textContent=t('Faltan actividades nuevas para esta selección. Prueba otro filtro o repasa una destreza.','There are too few fresh activities for this selection. Try another filter or review a skill.');return;
+ }
+ state.prep.run={mode,scope,plan,keys:[]};
+ advanceRun();
+}
+function advanceRun(){
+ const run=state.prep.run;
+ if(run.keys.length===run.plan.length)return endRun();
+ const used=seenMath();
+ const a=freshReview(run.plan[run.keys.length],used,run.scope,run.mode);
+ if(!a)return endRun();
+ bank.set(a.key,a);
+ run.keys.push(a.key);start(a,run.mode==='global'&&(!a.world||a.transfer)?2:1);
+}
+function endRun(){
+ const run=state.prep.run,done=run.keys.filter(k=>record(k).order);
+ const independent=events().filter(e=>!e.paper&&done.includes(e.key)&&e.independent).length;
+ state.prep.run=null;go('exam');
+ const status=main.querySelector('#prepStatus');
+ status.textContent=tr(runNames[run.mode])+' · '+done.length+' / '+run.plan.length+' '+t('completadas','completed')+' · '+independent+' '+t('sin apoyo. Los borradores se conservan en cada destreza.','independent. Drafts remain in each skill.');
+ status.focus();
+}
+const inRun=r=>r&&state.prep.run?.keys.at(-1)===r.key;
+// An optional retry replaces the current slot, never the original record.
+function runTwin(r){
+ const run=state.prep.run;
+ if(!inRun(r)||r.help!==3)return;
+ return freshReview(run.plan[run.keys.length-1],seenMath(),run.scope,run.mode);
+}
+function retryButton(r){
+ return runTwin(r)?'<div class="stack">'+btn('similar',t('Probar otra parecida','Try a similar one'))+
+   '<small>'+t('Seguirás en la misma pregunta. Esta actividad se guarda en tu recorrido.','Stay on this question. This activity is saved in your path.')+'</small></div>':'';
+}
+function runStrip(r){
+ const run=state.prep.run;
+ const v=run.plan[run.keys.length-1],a=bank.get(r.key);
+ const reason=run.mode==='global'||r.order?'':timeline().pending.has(v)?t('Recuperar un error','Revisit a mistake'):
+   progress(skills[a.skill],a.tags==='X').covered.has(v)?t('Afianzar','Keep practising'):t('Variante pendiente','Missing variant');
+ return '<div class="between theory run6"><b>'+tr(runNames[run.mode])+' · '+run.keys.length+' / '+run.plan.length+(reason?' · '+reason:'')+'</b>'+
+ '<div class="row">'+(a.case&&r.step===4?retryButton(r):'')+btn('exam',t('Pausar','Pause'))+btn('finishRun',t('Terminar ahora','End now'))+'</div></div>';
+}
+
+const mockLabel=()=>t('Simulacro fiel','Practice exam');
+const practiceNote=()=>t('Resultado orientativo. No es una nota oficial ni predice el examen. La aplicación comprueba pasos breves y no puede valorar todo tu razonamiento escrito.','For guidance only. This is not an official grade or an exam prediction. The app checks short steps and cannot assess your full written reasoning.');
+function prepPage(){
+ const {run,history,draft}=state.prep;
+ const extras=id=>'<label class="small"><input type="checkbox" id="'+id+'">'+tr(tracks.X)+'</label>';
+ const intro=(n,name,body)=>'<article class="box stack prep6"><span class="eyebrow">'+n+'</span><h2>'+name+'</h2>'+body+'</article>';
+ const resume=run?'<div class="good between"><b>'+tr(runNames[run.mode])+' · '+run.keys.length+' / '+run.plan.length+'</b><div class="row">'+btn('resumeRun',t('Reanudar','Resume'),'primary')+btn('finishRun',t('Terminar ahora','End now'))+'</div></div>':'';
+ const blocked=run?'<small>'+t('Termina la sesión actual para iniciar otra.','End the current session to start another.')+'</small>':'';
+ return '<div class="stack"><div>'+back()+'</div><h1>'+tr(pages.exam[1])+'</h1><div id="prepStatus" role="status" tabindex="-1"></div>'+resume+'<div class="grid">'+
+ intro('01 · '+t('Con ayudas','With hints'),tr(runNames.review),
+ '<p>'+t('Empieza por los errores pendientes y las variantes que te faltan. Recibe orientación al instante.','Start with unresolved mistakes and missing variants. Get feedback straight away.')+'</p>'+
+ (blocked||'<label>'+t('Contenido','Content')+'<select id="scope6"><option value="exam">'+t('Examen','Exam')+'</option><option value="core">'+t('Fundamental','Core')+'</option><option value="plus">'+t('Fundamental + Extra','Core + Extra')+'</option></select></label><label>'+t('Actividades','Activities')+'<select id="count6">'+[5,6,7,8,9,10].map(n=>'<option>'+n+'</option>').join('')+'</select></label>'+btn('startReview',t('Empezar repaso','Start review'),'primary')))+
+ intro('02 · '+t('Sin ayudas','Without hints'),mockLabel(),
+ '<p>'+t('Cinco bloques y 10 puntos. Puedes dejar preguntas en blanco, cambiar respuestas y guardar para otro día.','Five sections worth 10 points. Skip questions, edit answers and save for another day.')+'</p><small>'+t('Sin límite de tiempo. Verás la corrección al entregar.','No time limit. Marking appears after submission.')+'</small>'+
+ (draft?btn('mock',t('Reanudar simulacro','Resume exam'),'primary'):btn('newMock',t('Empezar simulacro','Start exam'),'primary')))+
+ intro('03 · '+t('Práctica variada','Mixed practice'),tr(runNames.global),
+ '<p>'+t('Seis desafíos sobre existencia, propiedades, cambio de base, ecuaciones exponenciales, gráficas y aplicaciones.','Six challenges on existence, laws, change of base, exponential equations, graphs and applications.')+'</p><small>'+t('Con corrección inmediata. Añade un séptimo desafío si quieres.','Immediate feedback. Add a seventh challenge if you like.')+'</small>'+
+ (blocked||extras('extra6')+btn('startGlobal',t('Empezar reto','Start challenge'),'primary')))+
+ '</div><section class="stack box"><h2>'+t('Historial de simulacros','Exam history')+'</h2>'+
+ (history.length?history.map((p,j)=>'<div class="between"><b>'+mockLabel()+' '+(j+1)+' · '+scoreText(paperReport(p).total)+' / 10</b>'+btn('report/'+j,t('Revisar entrega','Review submission'))+'</div>').reverse().join(''):'<p>'+t('Aquí encontrarás tus entregas y procedimientos.','Your submissions and worked solutions will appear here.')+'</p>')+
+ '<small>'+practiceNote()+'</small></section></div>';
+}
+function mockHeading(q){
+ const {i,values:v}=q;
+ if(i<6)return math(L(v[0],(i===2||i===5&&[2,4,5,8,10].includes(v[0]))?numeric(val(v[1])):atom(v[1])));
+ if(i===9)return math(L(10,numeric(v[1]))+minus+L(10,numeric(val(v[3]))));
+ if(i<10)return math(logPair(...v));
+ if(i<13)return powerForm(v);
+ if(i===13)return pathPrompt(v);
+ return 'L = 10 log₁₀(I / I₀) · I₀ = 10⁻¹² W/m² · '+t('Nivel inicial','Initial level')+' = '+v[0]+' dB';
+}
+function paperPrompt(q){
+ return [
+  t('Calcula sin aproximar. Si x es el resultado, elige una igualdad equivalente y escribe el valor de x.','Calculate exactly. If x is the result, select an equivalent equation and enter the value of x.'),
+  t('Elige un método y calcula sin aproximar. Si calculas por separado, A y B son los dos valores en orden. Si combinas sin cambiar de base, son la base y el nuevo argumento.','Choose a method and calculate exactly. If working separately, A and B are the two values in order. If combining without changing base, enter the base and the new argument.'),
+  t('Pasa a forma logarítmica sin resolver. Completa log₍base₎(argumento) = exponente. Conserva la x.','Rewrite in logarithmic form without solving. Complete log₍base₎(argument) = exponent. Keep x.'),
+  t('Encuentra tres parejas positivas distintas. Usa fracciones o decimales. Si aproximas, escribe 13 cifras significativas.','Find three different positive pairs. Use fractions or decimals. For approximations give 13 significant figures.'),
+  t('Desde el mismo nivel inicial, A duplica la intensidad y B duplica el número de decibelios. Compara los efectos. Puedes usar log₁₀(2) ≈ 0,30103.','From the same initial level, A doubles intensity and B doubles the number of decibels. Compare the effects. Use log₁₀(2) ≈ 0.30103 if needed.')
+ ][sectionOf(q.i)];
+}
+function mockInputs(q,ans){
+ const i=q.i;
+ const fields=paperFields(i).map(({label,choices},j)=>{
+   const attr='data-paper="'+j+'"',value=ans[j],title=tr(label);
+   if(i<6&&!j)return '<fieldset><legend>'+title+'</legend><div class="row">'+stepsPaper(q).map(([k,expr])=>
+     '<label class="theory"><input type="radio" name="step" '+attr+' value="'+k+'" '+(k===value?'checked':'')+'>'+expr+'</label>').join('')+'</div></fieldset>';
+   if(i===14&&j===3)return '<fieldset><legend>'+title+'</legend><div class="stack">'+shuffle6(Object.entries(choices),q.key).map(([k,name])=>
+     '<label class="theory reason6"><input type="radio" name="reason" '+attr+' value="'+k+'" '+(k===value?'checked':'')+'>'+tr(name)+'</label>').join('')+'</div></fieldset>';
+   if(choices){
+     const options=shuffle6(Object.entries(choices),q.key);
+     return '<label>'+title+'<select '+attr+'><option value="">'+tr(blankOption)+'</option>'+options.map(([k,name])=>'<option value="'+k+'" '+(k===value?'selected':'')+'>'+tr(name)+'</option>').join('')+'</select></label>';
+   }
+   if(i===14&&j===4)return '<label>'+title+'<textarea '+attr+' maxlength="1600">'+esc(value)+'</textarea></label>';
+   return '<label>'+title+'<input type="text" autocomplete="off" maxlength="64" '+attr+' value="'+esc(value)+'"></label>';
+ });
+ if(i===13)return [0,2,4].map(j=>'<div class="row">'+fields.slice(j,j+2).join('')+'</div>').join('');
+ return fields.join('');
+}
+function mockPage(){
+ const p=state.prep.draft,i=p.index,q=paperItem(i,p.seeds[i]);
+ const nav=sections6.map((name,k)=>'<div><b>'+tr(name)+'</b><div class="row">'+p.answers.map((ans,j)=>
+   sectionOf(j)===k?btn('question/'+j,paperName(j)+'<span id="mark'+j+'">'+(ans.some(v=>v.trim())?' •':'')+'</span>',j===i?'selected':'',j===i?'aria-current="step"':''):'').join('')+'</div></div>').join('');
+ return '<div class="stack"><div class="between"><h1>'+mockLabel()+' '+(state.prep.history.length+1)+'</h1><div class="row">'+
+ btn('export',t('Exportar borrador','Export draft'))+btn('exam',t('Pausar y salir','Pause and exit'))+'</div></div>'+
+ '<div class="view"><section class="box stack paper6"><div class="between"><h2>'+paperName(i)+' · '+tr(sections6[sectionOf(i)])+'</h2><b class="pill">'+scoreText(i===13?1.5:i===14?2:.5)+' pt</b></div><p>'+paperPrompt(q)+'</p><div class="theory formula6">'+mockHeading(q)+'</div><div class="row">'+mockInputs(q,p.answers[i])+'</div>'+
+ '<div class="between">'+btn('clearQuestion',t('Dejar en blanco','Clear answers'))+'<div class="row">'+(i?btn('question/'+(i-1),t('Anterior','Previous')):'')+(i<14?btn('question/'+(i+1),t('Siguiente','Next')+' →','primary'):btn('submitMock',t('Entregar','Submit'),'primary'))+'</div></div></section>'+
+ '<aside class="box stack index6">'+nav+'<small>'+t('• Con respuesta parcial o completa. Puedes volver y editarla antes de entregar.','• Partly or fully answered. Return to edit before submitting.')+'</small>'+btn('submitMock',t('Entregar simulacro','Submit exam'))+'</aside></div></div>';
+}
+function confirmPaper(){
+ const empty=state.prep.draft.answers.filter(ans=>!ans.some(v=>v.trim())).length;
+ dialog.innerHTML='<div class="stack"><h2 id="modalTitle">'+t('¿Entregar el simulacro?','Submit the exam?')+'</h2><p>'+t('Preguntas en blanco','Blank questions')+' · '+empty+' / 15. '+t('Se guardará la entrega y ya no podrás editarla.','Your submission will be saved and you cannot edit it afterwards.')+'</p><div class="row">'+btn('cancel',t('Seguir revisando','Keep checking'))+btn('seal',t('Sí, entregar','Yes, submit'),'primary')+'</div></div>';
+ dialog.showModal();
+}
+function submitPaper(){
+ const prep=state.prep,p=prep.draft;
+ if(!p)return;
+ // Freeze cross-mode help now. Later work must never alter a submitted paper.
+ const supported=new Set(state.records.filter(r=>r.error||r.help>=2).map(r=>practiceKey(bank.get(r.key))));
+ const assisted=paperItems(p).filter(q=>supported.has(q.key)).map(q=>q.i);
+ prep.history.push({seeds:p.seeds,answers:p.answers,assisted,after:state.records.filter(r=>r.order).length,review:{note:'',checked:false}});
+ prep.draft=null;dialog.close();go('report/'+(prep.history.length-1));
+}
+function reportPage(j){
+ const p=state.prep.history[j],{totals,total,rows}=paperReport(p);
+ const show=q=>{
+   const ans=p.answers[q.i];
+   const response=paperFields(q.i).map(({label,choices},k)=>{
+     const v=ans[k],value=!v.trim()?'—':q.i<6&&!k?stepsPaper(q).find(([key])=>key===v)[1]:choices?tr(choices[v]):esc(v);
+     return '<span>'+tr(label)+' · <b>'+value+'</b></span>';
+   }).join('');
+   const names=q.i<10?[t('Procedimiento','Method'),t('Resultado','Result')]:q.i===13?[1,2,3].map(n=>t('Pareja ','Pair ')+n):q.i===14?[t('Aumento','Increase'),t('Nivel','Level'),t('Factor','Factor'),t('Interpretación','Interpretation')]:[t('Equivalencia','Equivalence')];
+   return '<article class="box stack answer6"><div class="between"><h3>'+paperName(q.i)+' · '+mockHeading(q)+'</h3><b>'+scoreText(q.score)+' / '+scoreText(q.max)+'</b></div><p>'+paperPrompt(q)+'</p><div class="row">'+response+'</div><div class="row">'+q.parts.map((ok,k)=>'<span class="'+(ok?'good':'notice')+'">'+names[k]+' · '+scoreText(ok?q.unit:0)+(q.codes[k]==='repeated'?t(' (repetida)',' (duplicate)'):'')+'</span>').join('')+'</div><div class="theory">'+q.model+'</div>'+
+    (p.assisted.includes(q.i)?'<small>'+t('Ya habías recibido ayuda específica o cometido un error con estos datos. Los puntos se conservan como práctica con apoyo.','You previously used a specific hint or made an error on these data. Your points count as supported practice.')+'</small>':'')+
+    (q.score===q.max?'':'<div>'+btn('weak/'+q.variant,t('Practicar','Practise')+' · '+title(skills[q.skill]))+'</div>')+'</article>';
+ };
+ return '<div class="stack"><div>'+btn('exam','← '+tr(pages.exam[1]),'plain')+'</div><div class="hero">'+nova()+'<div class="copy"><span class="eyebrow">'+mockLabel()+' '+(j+1)+' · '+t('Entrega original','Original submission')+'</span><h1>'+scoreText(total)+' / 10</h1><p>'+practiceNote()+'</p></div></div>'+
+ '<div class="badges6">'+sections6.map((name,k)=>btn('jump/'+k,tr(name)+' · '+scoreText(totals[k])+' / '+scoreText([3,2,1.5,1.5,2][k]))).join('')+'</div>'+
+ sections6.map((name,k)=>'<h2 tabindex="-1" id="section'+k+'">'+(k+1)+' · '+tr(name)+'</h2>'+rows.filter(q=>sectionOf(q.i)===k).map(show).join('')).join('')+
+ '<section class="box stack paper6"><h2>'+t('Autorrevisión','Self-review')+'</h2><p>'+t('Compara tu explicación con el modelo. ¿Has distinguido nivel, intensidad y percepción? Esta revisión no cambia tu entrega ni suma puntos.','Compare your explanation with the model. Did you distinguish level, intensity and perception? This review leaves your submission and score unchanged.')+'</p><label>'+t('¿Qué cambiarías?','What would you change?')+'<textarea maxlength="1600" id="reviewNote">'+esc(p.review.note)+'</textarea></label><label><input id="selfCheck" type="checkbox" '+(p.review.checked?'checked':'')+'>'+t('He revisado mi explicación','I have reviewed my explanation')+'</label></section><div>'+btn('exam',tr(pages.exam[1]),'primary')+'</div></div>';
+}
+
+function validatePrep(data,restored,completed){
+ const prep=data.prep;
+ shape(prep,'history draft run misses');
+ const {history,draft,run,misses}=prep;
+ const note=v=>typeof v==='string'&&v.length<=1600&&!/[\0\r]/.test(v);
+ const bound=(x,max)=>Number.isInteger(x)&&x>=0&&x<=max;
+ requireValid(Array.isArray(history)&&Array.isArray(misses));
+ let previous=0;
+ for(const p of [...history,...(draft===null?[]:[draft])]){
+   if(p===draft){
+     shape(p,'seeds answers index');requireValid(bound(p.index,14));
+   }else{
+     shape(p,'seeds answers after review assisted');
+     requireValid(Array.isArray(p.assisted)&&p.assisted.length<=15&&new Set(p.assisted).size===p.assisted.length&&p.assisted.every(i=>bound(i,14)));
+     shape(p.review,'note checked');
+     requireValid(bound(p.after,completed)&&p.after>=previous&&note(p.review.note)&&typeof p.review.checked==='boolean');
+     previous=p.after;
+   }
+   requireValid(Array.isArray(p.seeds)&&p.seeds.length===15&&Array.isArray(p.answers)&&p.answers.length===15);
+   p.seeds.forEach((seed,i)=>{
+     requireValid(bound(seed,paperPeriods[i]-1));
+     const fields=paperFields(i),ans=p.answers[i];
+     requireValid(Array.isArray(ans)&&ans.length===fields.length);
+     ans.forEach((value,j)=>{
+       if(i===14&&j===4)return requireValid(note(value));
+       requireValid(typeof value==='string'&&value.length<=64&&!/[\r\n\0]/.test(value));
+       if(!value)return;
+       if(i<6&&j===0)requireValid(stepsPaper(paperItem(i,seed)).some(([key])=>key===value));
+       if(fields[j].choices)requireValid(Object.hasOwn(fields[j].choices,value));
+     });
+   });
+ }
+ const records=new Map(data.records.map(r=>[r.key,r]));
+ const supported=new Set(data.records.filter(r=>r.error||r.help>=2).map(r=>practiceKey(restored.get(r.key)||bank.get(r.key))));
+ for(const p of history)for(const i of p.assisted)requireValid(supported.has(paperItem(i,p.seeds[i]).key));
+ const seen=new Set();
+ for(const entry of misses){
+   requireValid(Array.isArray(entry)&&entry.length===3);
+   const [key,n,h]=entry,r=records.get(key);
+   requireValid(r?.error&&!seen.has(key)&&bound(n,completed)&&bound(h,history.length)&&(!r.order||n<r.order));
+   requireValid((!h||history[h-1].after<=n)&&(h===history.length||history[h].after>=n));seen.add(key);
+ }
+ if(run!==null){
+   shape(run,'mode scope plan keys');
+   const {mode,scope,plan,keys}=run;
+   requireValid(['review','global'].includes(mode)&&['exam','core','plus'].includes(scope)&&Array.isArray(plan)&&Array.isArray(keys));
+   requireValid(plan.length>=5&&plan.length<=10&&new Set(plan).size===plan.length&&keys.length>=1&&keys.length<=plan.length&&new Set(keys).size===keys.length);
+   if(mode==='global')requireValid(scope!=='exam'&&plan.length===(scope==='plus'?7:6));
+   plan.forEach((v,i)=>{
+     const f=families.find(f=>!f.legacy&&f.variants[0]===v);
+     requireValid(f&&inReview(f,scope));
+     if(mode==='global')requireValid(i===6?f.tags==='X':f.tags!=='X'&&challengeGroups[i].includes(f.skill)&&(i!==2||['2.4.log','2.4.ln'].includes(v)));
+     if(i<keys.length){
+       const k=keys[i],a=restored.get(k)||bank.get(k);
+       requireValid(records.has(k)&&a&&!a.legacy&&a.variants.includes(v)&&(i===keys.length-1||records.get(k).order||records.get(k).help===3));
+     }
+   });
+ }
+ return data.route==='mock'&&draft!==null||history.some((_,i)=>data.route==='report/'+i);
+}
+
+// Optional practice after all 23 core skills. No additional event, skill or badge.
+const caseCount=24;
+const detectiveName=()=>t('Detectives de errores','Error detectives');
+const blankFile=()=>({step:0,values:['','','',''],wrong:false,proof:null});
+const newDesk=()=>({index:0,items:Array.from({length:caseCount},blankFile)});
+const solvedCases=d=>d?d.items.filter(item=>item.proof).length:0;
+function detectiveInvitation(){
+ const n=solvedCases(state.detective);
+ return '<section class="between caseInvite box"><div><span class="eyebrow">'+t('23 de 23 · Espacio desbloqueado','23 of 23 · Space unlocked')+
+   '</span><h2>'+detectiveName()+'</h2><p>'+t('Nova necesita una segunda opinión. Encuentra el primer paso falso y corrígelo.','Nova needs a second opinion. Find the first incorrect step and fix it.')+
+   '</p><b>'+n+' / '+caseCount+t(' casos resueltos',' cases solved')+'</b></div>'+
+   btn('detective',state.detective?t('Volver a los casos','Return to cases'):t('Abrir el primer caso','Open the first case'),'primary')+'</section>';
+}
+function mystery(index){
+ const n=Math.floor(index/6),b=n+2,k=3+n%2,x=atom('x'),num=atom,P=b**k;
+ const lx=log(b,'x'),X=rhs=>eq(x,rhs),E=(lhs,rhs)=>eq(lhs,num(rhs));
+ const result=(q,lines,bad,why,answer,test,check,model)=>{
+   // Some files include a correct domain check before the faulty deduction.
+   if(n%2&&index%6!==5){
+     const bound=index%6===0?minus+num(b):num(0);
+     lines.unshift(index%6===1?math(num(b**(k+1))+op('>')+num(0)):math(x+op('>')+bound));
+     bad++;
+   }
+   const at=(index+Math.floor(index/3)+2*n)%3;
+   const options=why.slice(1);options.splice(at,0,why[0]);
+   return {q,lines,options,expected:[String(bad),String(at),String(answer),String(check)],test,model};
+ };
+ switch(index%6){
+   case 0:{
+     const sum=x+plus+num(b);
+     return result(E(L(b,sum),k),[E(lx+plus+log(b,b),k),E(lx+plus+num(1),k),E(lx,k-1),X(num(b**(k-1)))],1,[
+       'Se separa una suma como si fuera un producto.|A sum is split as if it were a product.',
+       'Se ha tomado el logaritmo de la base como 1 en vez de 0.|The logarithm of the base was taken as 1 instead of 0.',
+       'Se ha restado 1 en vez de sumarlo.|One was subtracted instead of added.'
+     ],P-b,math(sum),P,[eq(sum,pow(b,k)),E(sum,P),X(num(P-b)),E(log(b,P),k)]);
+   }
+   case 1:{
+     const val=b**(k+1);
+     return result(X(log(b,val)),[eq(pow(b,'x'),num(val)),X(ratio(num(val),num(b))),X(num(P))],2,[
+       'Se divide entre la base para despejar un exponente.|Division by the base is used to find an exponent.',
+       'El exponente y la base deben intercambiarse.|The exponent and base must swap places.',
+       'El argumento debe ser menor que la base.|The argument must be smaller than the base.'
+     ],k+1,math(pow(b,'x')),val,[eq(pow(b,'x'),num(val)),eq(pow(b,'x'),pow(b,k+1)),X(num(k+1)),E(pow(b,k+1),val)]);
+   }
+   case 2:{
+     const d=b*b,quot=ratio(x,num(d)),v=2*k;
+     return result(E(L(b,quot),k),[E(ratio(lx,log(b,d)),k),E(ratio(lx,num(2)),k),E(lx,v),X(num(b**v))],1,[
+       'El logaritmo de un cociente es una diferencia, no un cociente de logaritmos.|The logarithm of a quotient is a difference, not a ratio of logarithms.',
+       'Se han usado bases distintas en los dos logaritmos.|The two logarithms use different bases.',
+       'Para eliminar el denominador hay que dividir de nuevo por 2.|Removing the denominator requires dividing by 2 again.'
+     ],d*P,math(quot),P,[E(lx+minus+log(b,d),k),E(lx,k+2),X(num(d*P)),E(log(b,P),k)]);
+   }
+   case 3:{
+     const a=2*k;
+     return result(E(L(b,pow('x',2)),a)+'　'+math(x+op('>')+num(0)),
+       [E(num(2)+times+lx,a),E(lx,a-2),X(num(b**(a-2)))],2,[
+       'El 2 multiplica al logaritmo. Hay que dividir ambos lados entre 2.|The 2 multiplies the logarithm. Divide both sides by 2.',
+       'El exponente debe colocarse como base del logaritmo.|The exponent must become the base of the logarithm.',
+       'Al quitar el cuadrado solo se admite el valor negativo.|Only the negative value is allowed when removing the square.'
+     ],P,math(pow('x',2)),P*P,[E(num(2)+times+lx,a),E(lx,k),X(num(P)),E(log(b,P*P),a)]);
+   }
+   case 4:{
+     const d=b*b;
+     return result(E(lx,-2),[X(pow(b,-2)),X(minus+pow(b,2)),X(num(-d))],2,[
+       'Un exponente negativo indica el recíproco de la potencia.|A negative exponent means the reciprocal of the power.',
+       'Un logaritmo real nunca puede ser negativo.|A real logarithm can never be negative.',
+       'Al pasar a potencia hay que cambiar la base por el argumento.|Converting to a power requires swapping the base and the argument.'
+     ],'1/'+d,math(ratio(num(1),x)),d,[X(pow(b,-2)),X(num('1/'+d)),E(log(b,'1/'+d),-2)]);
+   }
+   default:{
+     const a=n+1,m=a+3,c=m*m-a*a,left=x+minus+num(a),right=x+plus+num(a);
+     return result(E(L(c,left)+plus+L(c,right),1),[E(brackets(left)+times+brackets(right),c),E(pow('x',2),m*m),t('Candidatos · ','Candidates · ')+X(op('±')+num(m)),X(num(-m))+t(' también es válida.',' is also valid.')],4,[
+       'Se acepta una raíz sin comprobar que los dos argumentos sean positivos.|A root is accepted without checking that both arguments are positive.',
+       'Una suma de logaritmos exige dividir sus argumentos.|Adding logarithms requires dividing their arguments.',
+       'Al multiplicar los paréntesis debería quedar una suma de cuadrados.|Multiplying the brackets should give a sum of squares.'
+     ],m,math(brackets(left)+times+brackets(right)),c,[math(x+op('>')+num(a)),E(pow('x',2),m*m),X(num(m)),E(log(c,c),1)]);
+   }
+ }
+}
+function fileCorrect(task,i,value){
+ return i<2?value===task.expected[i]:same(rational(value),task.expected[i]);
+}
+function validateDesk(d){
+ shape(d,'index items');
+ requireValid(Number.isInteger(d.index)&&d.index>=0&&d.index<caseCount&&Array.isArray(d.items)&&d.items.length===caseCount);
+ d.items.forEach((f,i)=>{
+   shape(f,'step values wrong proof');
+   const q=mystery(i);
+   requireValid(Number.isInteger(f.step)&&f.step>=0&&f.step<=4&&typeof f.wrong==='boolean');
+   function valid(list,step){
+     requireValid(Array.isArray(list)&&list.length===4);
+     list.forEach((v,j)=>{
+       requireValid(typeof v==='string'&&v.length<=64&&!/[\r\n\0]/.test(v));
+       if(j<step)requireValid(fileCorrect(q,j,v));
+       else if(j>step)requireValid(v==='');
+       else if(v&&j<2)requireValid(j===0?q.lines.some((_,k)=>String(k+1)===v):['0','1','2'].includes(v));
+     });
+   }
+   valid(f.values,f.step);
+   if(f.proof!==null)valid(f.proof,4);
+   if(f.step===4)requireValid(!f.wrong&&f.proof!==null);
+   if(f.wrong)requireValid(f.step<4&&!fileCorrect(q,f.step,f.values[f.step]));
  });
 }
+function enterDesk(index){
+ if(state.route==='mock'||!coreFinished())return;
+ if(!state.detective){state.version=10;state.detective=newDesk()}
+ if(Number.isInteger(index)&&index>=0&&index<caseCount)state.detective.index=index;
+ go('detective');
+}
+function detectiveCheck(){
+ const d=state.detective,f=d.items[d.index],q=mystery(d.index);
+ if(f.step===4)return;
+ f.wrong=!fileCorrect(q,f.step,f.values[f.step]);
+ if(!f.wrong){
+   f.step++;
+   if(f.step===4)f.proof=f.values.slice();
+ }
+ refresh(f.wrong?'#caseError':'#caseStage');
+}
+function detectivePage(){
+ const d=state.detective,i=d.index,f=d.items[i],q=mystery(i);
+ const count=solvedCases(d),stage=f.step,finished=stage===4;
+ const headings=['Localiza el primer paso incorrecto|Find the first incorrect step','¿Qué falla en ese paso?|What went wrong in that step?','Resuelve la ecuación original|Solve the original equation','Comprueba tu resultado|Check your answer'];
+ const labels=['Localiza|Locate','Explica|Explain','Resuelve|Solve','Comprueba|Check'];
+ const steps=q.lines.map((line,n)=>{
+   const marked=stage>0&&n+1===+q.expected[0],active=stage===0;
+   const content='<b>'+ (n+1) +'</b><span>'+line+'</span>'+(marked?'<small>'+t('Primer error','First error')+'</small>':'');
+   return active?'<label class="caseLine"><input type="radio" name="line" data-case value="'+(n+1)+'" '+(f.values[0]===String(n+1)?'checked':'')+'>'+content+'</label>':
+     '<div class="caseLine '+(marked?'error':'')+'">'+content+'</div>';
+ }).join('');
+ const solving=stage===1?q.options.map((reason,n)=>'<label class="caseLine"><input type="radio" name="reason" data-case value="'+n+'" '+(f.values[1]===String(n)?'checked':'')+'>'+tr(reason)+'</label>').join(''):
+   stage>=2&&!finished?'<p>'+tr(q.options[+q.expected[1]])+'</p>'+
+   (stage===3?'<p>'+t('Sustituye','Substitute')+' '+eq(atom('x'),atom(f.values[2]))+'.</p>':'')+
+   '<label>'+(stage===2?'x':q.test)+' = <input type="text" data-case maxlength="64" autocomplete="off" aria-label="'+t('Resultado exacto','Exact result')+'" value="'+esc(f.values[stage])+'"></label><small>'+t('Usa un entero, una fracción o un decimal exacto.','Enter an integer, fraction or exact decimal.')+'</small>':'';
+ let next=(i+1)%caseCount;
+ if(count!==caseCount)while(d.items[next].proof)next=(next+1)%caseCount;
+ const fromPractice=finished&&timeline().repaired.size>0;
+ const status=finished?'<div class="stack"><h2 id="caseStage" tabindex="-1">'+t('¡Caso resuelto!','Case solved!')+'</h2><p>'+tr(q.options[+q.expected[1]])+'</p>'+
+   '<div class="stack theory">'+q.model.join('')+'</div><p>'+t('Comprobación','Check')+' · '+q.test+' = '+math(atom(q.expected[3]))+'</p>'+
+   '<p class="good">'+(fromPractice?t('Conservas tu huella Reparador de errores. Puedes seguir practicando.','You keep your Troubleshooter badge. Keep practising!'):t('✓ Reparador de errores · En Mi progreso puedes ver tu código.','✓ Troubleshooter · Find your code in My progress.'))+'</p>'+
+   '<div class="row">'+btn('caseIndex/'+next,t('Siguiente caso','Next case'),'primary')+btn('caseRepeat',t('Volver a practicar','Practise again'))+btn('progress',tr(pages.progress[1]))+'</div></div>':
+   '<form id="caseForm" class="stack"><fieldset class="stack"><legend id="caseStage" tabindex="-1">'+tr(headings[stage])+'</legend>'+
+   (stage===0?t('Selecciona el primer paso que deja de ser válido.','Select the earliest step that is no longer valid.')+steps:solving)+
+   (f.wrong?'<p id="caseError" tabindex="-1" role="alert" class="notice">'+tr([
+    'Empieza por la primera línea y compara cada paso con el anterior.|Start at the top and compare each step with the one before it.',
+    'Identifica la regla que se ha usado y revisa sus condiciones.|Identify the rule used and check its conditions.',
+    'Vuelve al enunciado original. Revisa las potencias y el dominio.|Return to the original question. Check the powers and domain.',
+    'Sustituye tu valor de x en la expresión de comprobación.|Substitute your x into the check expression.'
+   ][stage])+'</p>':'')+'</fieldset><button type="submit" class="primary">'+t('Comprobar','Check')+'</button></form>';
+ return '<div class="stack detective"><div class="between">'+back()+btn('progress',tr(pages.progress[1]))+'</div>'+
+  '<div class="between"><h1>'+detectiveName()+'</h1><b>'+count+' / '+caseCount+t(' resueltos',' solved')+'</b></div>'+
+  '<div class="caseNumbers">'+d.items.map((a,j)=>btn('caseIndex/'+j,(a.proof?'✓ ':'')+(j+1),i===j?'selected':'','aria-label="'+t('Caso ','Case ')+(j+1)+(a.proof?t(' resuelto',' solved'):'')+'"'+(i===j?' aria-current="step"':''))).join('')+'</div>'+
+  '<div class="row">'+labels.map((v,j)=>'<span class="pill '+(j===stage?'selected':'')+'">'+(j<stage?'✓ ':'')+tr(v)+'</span>').join('')+'</div>'+
+  '<div class="grid two"><section class="box stack"><h2>'+t('Caso ','Case ')+(i+1)+' · '+t('El profesor también se equivoca','Teachers make mistakes too')+'</h2>'+
+  '<div class="problem">'+q.q+'</div>'+(stage?steps:'<p>'+t('La resolución contiene un error. Los pasos posteriores pueden arrastrarlo.','The solution contains a mistake. Later steps may carry it forward.')+'</p>')+
+  '</section><section class="box">'+status+'</section></div></div>';
+}
+
 function progress(s,extra=s.tags==='X'){
  const required=extra&&s.tags!=='X'?(extraVariants[s.id]||[]).map(k=>s.id+'.'+k):s.required;
  const result=mastery(required,events().filter(e=>e.skill===s.id),extra,s.id==='6.4');
- if(!result.level&&state.records.some(r=>{
+ if(!result.level&&(!extra&&state.prep.history.some(p=>paperItems(p).some(q=>q.skill===s.id&&p.answers[q.i].some(v=>v.trim())))||state.records.some(r=>{
    const a=bank.get(r.key);return a.skill===s.id&&(a.tags==='X')===extra;
- }))result.level=1;
+ })))result.level=1;
  return result;
 }
 const count=(list,threshold=2)=>list.filter(s=>progress(s,false).level>=threshold).length;
-// Save schema v6: bank keys encode exact parameters. Derive credit, coverage and awards, never trust imported totals.
+// Use v9 until first entering the optional desk. Then v10 stores the case drafts and checked answers.
 const STORAGE='levelup.logarithms';
-const fresh=()=>({version:6,perspective:newPerspective(),paths:newPaths(),workshop:newWorkshop(),explore:newExplore(),labs:newLabs(),lang:'es',large:false,route:'home',records:[]});
-const routes=[...Object.keys(lab5Names).map(id=>'lens/'+id),...Object.keys(pathNames).map(k=>'workshop/'+k),...Object.keys(lab3Names).map(k=>'workshop/'+k),...Object.keys(explorations).map(k=>'explore/'+k),'lab/1.2','lab/1.4','home','progress','exam','tools','settings','save',...spaces.map((_,i)=>'space/'+(i+1)),...all.map(s=>'skill/'+s.id)];
+const fresh=()=>({version:9,prep:prepBlank(),world:newWorld(),perspective:newPerspective(),paths:newPaths(),workshop:newWorkshop(),explore:newExplore(),labs:newLabs(),lang:'es',large:false,route:'home',records:[]});
+const routes=[...Object.keys(experiments6).map(k=>'worldLab/'+k),...Object.keys(lab5Names).map(id=>'lens/'+id),...Object.keys(pathNames).map(k=>'workshop/'+k),...Object.keys(lab3Names).map(k=>'workshop/'+k),...Object.keys(explorations).map(k=>'explore/'+k),'lab/1.2','lab/1.4','home','progress','exam','tools','settings','save',...spaces.map((_,i)=>'space/'+(i+1)),...all.map(s=>'skill/'+s.id)];
 function requireValid(value){if(!value)throw Error('schema')}
 function shape(obj,keys){
  requireValid(obj&&typeof obj==='object'&&!Array.isArray(obj)&&Object.keys(obj).length===keys.split(' ').length&&
@@ -3203,14 +4850,35 @@ function validate(data){
    shape(data,'version lang large route records labs explore workshop paths');
    data={...data,version:6,perspective:newPerspective()};
  }
- shape(data,'version lang large route records labs explore workshop paths perspective');
+ if(data?.version===6){
+   shape(data,'version lang large route records labs explore workshop paths perspective');
+   data={...data,version:7,world:newWorld()};
+ }
+ if(data?.version===7){
+   shape(data,'version lang large route records labs explore workshop paths perspective world');
+   data={...data,version:8,prep:prepBlank()};
+ }
+ const hasDesk=data.version===10;
+ shape(data,'version lang large route records labs explore workshop paths perspective world prep'+(hasDesk?' detective':''));
+ if(hasDesk)validateDesk(data.detective);
+ validWorld(data.world);
  validPerspective(data.perspective);
  validatePaths(data.paths);
  workshopValid(data.workshop);
  validExplore(data.explore);
  shape(data.labs,'1.2 1.4');
  for(const id of Object.keys(labTitles))validLab(id,data.labs[id]);
- requireValid(data.version===6&&['es','en'].includes(data.lang)&&typeof data.large==='boolean');
+ const migrating=data.version===8;
+ if(migrating){
+   // Older papers carry no timestamp for hints. Preserve their original evidence.
+   shape(data.prep,'history draft run misses');
+   requireValid(Array.isArray(data.prep.history)&&Array.isArray(data.prep.misses));
+   data={...data,version:9,prep:{...data.prep,misses:[...data.prep.misses],history:data.prep.history.map(p=>{
+     shape(p,'seeds answers after review');
+     return {...p,assisted:[]};
+   })}};
+ }
+ requireValid((data.version===9||hasDesk)&&['es','en'].includes(data.lang)&&typeof data.large==='boolean');
  requireValid(Array.isArray(data.records));
  const restored=new Map();
  const keys=new Set(),orders=[];
@@ -3222,7 +4890,7 @@ function validate(data){
      const [id,n]=r.source,f=families.find(f=>f.id===id&&!f.legacy&&(f.skill[0]==='1'||f.generate));
      requireValid(f&&Number.isInteger(n)&&n>=3&&n<=reserveLimit(f));
      let rebuilt=reserveInstance(f,n);
-     if(rebuilt.key!==r.key&&f.previous)rebuilt={...previousInstance(f,f.skill==='4.4'||f.skill.startsWith('5.')?f.generate(n):n),source:[id,n]};
+     if(rebuilt.key!==r.key&&f.previous)rebuilt={...previousInstance(f,f.skill==='4.4'||f.skill==='6.4'||f.skill.startsWith('5.')?f.generate(n):n),source:[id,n]};
      requireValid(rebuilt.key===r.key&&(!a||a.source?.[0]===id&&a.source[1]===n));
      a=rebuilt;restored.set(a.key,a);
    }else{
@@ -3231,14 +4899,16 @@ function validate(data){
    }
    requireValid(a&&!keys.has(r.key)&&[0,1,2].includes(r.stage)&&[0,1,2,3].includes(r.help));
    const hasPrecision=Object.hasOwn(r,'decimals');
-   shape(r,'key stage answers help open error checked order'+(generated?' source':'')+(a.steps?' step calc':'')+(hasPrecision?' decimals':'')+(a.visual?' selected':'')+(Object.hasOwn(r,'review5')?' review5':''));
+   shape(r,'key stage answers help open error checked order'+(generated?' source':'')+(a.steps?' step calc':'')+(hasPrecision?' decimals':'')+(a.case?' selected reflection':a.visual?' selected':'')+(Object.hasOwn(r,'review5')?' review5':''));
    if(Object.hasOwn(r,'review5'))requireValid(a.legacy&&a.visual&&r.order&&r.review5===true);
+   if(a.case)validCase6(a,r);
    if(a.visual)validateSelection5(r.selected,a.skill);
    if(hasPrecision)requireValid(a.skill==='2.4'&&a.steps&&r.order&&r.decimals===a.params[2]);
    keys.add(r.key);
    requireValid([r.open,r.error,r.checked].every(v=>typeof v==='boolean')&&(!r.open||r.help>0));
    validateAnswers(a,r.answers);
    const result=reviewResults(a,r,data.records).map(code=>code==='previousPrecision'?'ok':code);
+   if(a.world&&!r.order&&r.checked&&r.error&&correct(result))r.checked=false;
    // A v5 draft may still carry an E19 for a decimal accepted now.
    // Preserve the answers and error history, and let the learner resubmit.
    if((a.id==='solve.different'||a.legacy&&a.id==='solve.pair')&&r.checked&&!r.order&&r.error&&correct(result)){
@@ -3259,7 +4929,14 @@ function validate(data){
    if(r.order)orders.push(r.order);
  }
  requireValid(orders.sort((a,b)=>a-b).every((n,i)=>n===i+1));
- requireValid(routes.includes(data.route)||[...keys].some(k=>data.route==='work/'+k));
+ if(migrating){
+   // Freeze undated, unfinished errors at import, never after future successes.
+   const dated=new Set(data.prep.misses.map(entry=>entry[0]));
+   for(const r of data.records)if(r.error&&!r.order&&!dated.has(r.key))
+     data.prep.misses.push([r.key,orders.length,data.prep.history.length]);
+ }
+ const preparation=validatePrep(data,restored,orders.length);
+ requireValid(preparation||hasDesk&&data.route==='detective'||routes.includes(data.route)||[...keys].some(k=>data.route==='work/'+k));
  for(const [key,a] of restored)bank.set(key,a);
  // v6: preserve mastery already earned, but a single-base activity from a
  // partial profile cannot replace the new two-base comparison in a later visit.
@@ -3271,6 +4948,7 @@ function validate(data){
      if(a.legacy&&a.variants[0]==='5.2.growth')r.review5=true;
    }
  }
+ if(hasDesk)requireValid(coreFinished(data));
  return data;
 }
 let state=fresh(),snapshot=null,issue='';
@@ -3336,6 +5014,7 @@ function header(){
  const languages=['🇪🇸 Español','🇬🇧 English'].map((label,i)=>
    (i===0)===(state.lang==='es')?`<span class="selected">${label}</span>`:btn('language',label)
  ).join('');
+ if(state.route==='mock')return '<div class="brand">Level Up · '+logoText+'</div><div class="languages">'+languages+'</div>';
  return btn('home',`<span><small>${t('Matemáticas · MYP5 / 4.º ESO','Mathematics · MYP5 / 4.º ESO')}</small>Level Up: ${logoText}</span>`,'brand plain',`aria-label="${menu()}"`)+
  `<div class="tools">${Object.entries(pages).slice(0,4).map(([k,[i,label]])=>btn(k,icon(i)+tr(label),state.route===k?'active':'')).join('')}
  ${btn('settings',icon('settings'),'','aria-label="'+tr(pages.settings[1])+'" title="'+tr(pages.settings[1])+'"')}</div>
@@ -3347,25 +5026,30 @@ function summary(){
  <div>${t('Dominio fundamental','Core mastery')}<strong>${n} / ${core.length}</strong>${t('destrezas autónomas','independent skills')}</div></div>`;
 }
 function recommendation(){
- const last=state.records.findLast(r=>!r.order&&r.help!==3&&bank.get(r.key).tags!=='X'&&!(bank.get(r.key).legacy&&(bank.get(r.key).skill==='4.4'||bank.get(r.key).visual)));
+ const excluded=paperKeys();
+ const last=state.records.findLast(r=>!r.order&&!bank.get(r.key).archived&&r.help!==3&&bank.get(r.key).tags!=='X'&&!(bank.get(r.key).legacy&&(bank.get(r.key).skill==='4.4'||bank.get(r.key).visual)));
  if(last)return bank.get(last.key);
  for(const s of core){
    const p=progress(s);
    if(!available(s.id).length||p.level>=3)continue;
+   if(s.space===6){const task=choose(s.id,0);if(task)return task;continue}
    const missing=s.required.find(k=>!p.covered.has(k));
-   const next=available(s.id).find(a=>a.tags!=='X'&&!record(a.key)&&(!missing||a.variants.includes(missing)));
+   if(s.id==='1.4'&&invalidVariants.includes(missing))return choose('1.4',0);
+   const next=available(s.id).find(a=>a.tags!=='X'&&!record(a.key)&&!excluded.has(practiceKey(a))&&(!missing||a.variants.includes(missing)));
    const activity=next||reserve(missing||s.required[0]);
    if(activity)return activity;
  }
- return [...bank.values()].find(a=>a.tags!=='X'&&!a.legacy&&!record(a.key))||bank.get(state.records.findLast(r=>!r.order&&bank.get(r.key).tags!=='X')?.key);
+ return [...bank.values()].find(a=>a.tags!=='X'&&!a.legacy&&!record(a.key)&&!excluded.has(practiceKey(a)))||bank.get(state.records.findLast(r=>!r.order&&bank.get(r.key).tags!=='X')?.key);
 }
 function home(){
- const next=recommendation(),r=next&&record(next.key);
+ const session=state.prep.draft?mockLabel():state.prep.run?tr(runNames[state.prep.run.mode]):'';
+ const next=!session&&recommendation(),r=next&&record(next.key);
  return `<section class="hero">${nova()}<div class="copy">
  <span class="eyebrow">${t('Tu guía · Nova','Your guide · Nova')}</span>
- <h1>${next?title(skills[next.skill]):t('Has terminado las actividades disponibles','Available activities complete')}</h1>
- <p>${next?spaceName(skills[next.skill].space)+'　/　'+tr(stages[r?.stage??0]):t('El resto del recorrido está en desarrollo.','The rest of the course is in development.')}</p>
- ${btn(next?'continue':'progress',(next?t('Continuar','Continue'):tr(pages.progress[1]))+icon('arrow'),'primary')}</div>${summary()}</section>
+ <h1>${session?session:next?title(skills[next.skill]):t('Has terminado las actividades disponibles','Available activities complete')}</h1>
+ <p>${session?t('Tienes una sesión pendiente.','You have an unfinished session.'):next?spaceName(skills[next.skill].space)+'　/　'+tr(stages[r?.stage??0]):t('Puedes repasar en cualquier momento.','You can review at any time.')}</p>
+ ${btn(session?(state.prep.draft?'mock':'resumeRun'):next?'continue':'progress',(session||next?t('Continuar','Continue'):tr(pages.progress[1]))+icon('arrow'),'primary')}</div>${summary()}</section>
+ ${coreFinished()?detectiveInvitation():''}
  <div class="between section"><h2>${t('Espacios de aprendizaje','Learning spaces')}</h2>${btn('exam',icon('exam')+tr(pages.exam[1]))}</div>
  <div class="grid">${spaces.map(([name,desc,tint,accent],i)=>{
    const list=bySpace(i+1,core),n=count(list);
@@ -3374,7 +5058,7 @@ function home(){
    <span class="foot"><span>${n} / ${list.length} ${t('autónomas','independent')}<meter aria-label="${tr(name)}" max="${list.length}" value="${n}"></meter></span>
    <span class="go">${icon('arrow')}</span></span>`,'tile',`style="--tint:${tint};--accent:${accent}"`);
  }).join('')}</div>
- <p class="small" style="margin-top:16px">${t('Espacios 1 a 5 disponibles · 19 de 23 destrezas fundamentales. Espacio 6 pendiente.','Spaces 1 to 5 available · 19 of 23 core skills. Space 6 pending.')}</p>`;
+ <p class="small" style="margin-top:16px">${t('Espacios 1 a 6 disponibles · 23 de 23 destrezas fundamentales.','Spaces 1 to 6 available · 23 of 23 core skills.')}</p>`;
 }
 function back(n){
  return btn(n?'space/'+n:'home',icon('back')+(n?t('Volver al espacio ','Back to space ')+n:menu()),'plain crumb');
@@ -3386,6 +5070,7 @@ const extraVariants={
  '5.2':['formal'],'5.4':['slope'],'6.3':['cooling']
 };
 for(const [id,label] of Object.entries({
+ '6.3':'Enfriamiento|Cooling',
  '2.2':'Radicales combinados|Combined radicals','2.3':'Radicales con e|Radicals with e','2.4':'Cambios encadenados|Chained changes',
  '5.2':'Simetría y asíntotas|Symmetry and asymptotes','5.4':'Pendiente|Slope',
  '4.2':'Exponente algebraico|Algebraic exponent','4.4':'Parametrización|Parameterisation',
@@ -3393,8 +5078,11 @@ for(const [id,label] of Object.entries({
 }))skills[id].labels[id+'.'+extraVariants[id][0]]=tracks.X.split('|').map((name,i)=>name+' · '+label.split('|')[i]).join('|');
 function variantList(s){
  const p=progress(s);
- if(s.id==='6.4')return t('Dos expedientes completos, al menos uno independiente. Un tercero independiente para consolidar.','Complete two cases, at least one independently. Consolidate with a third independent case.');
- return `<ul class="small">${s.required.map(k=>`<li>${tr(s.labels[k])} · ${p.covered.has(k)?t('Demostrada','Demonstrated'):t('Pendiente','Pending')}</li>`).join('')}</ul>`;
+ if(s.id==='6.4')return t('Completa dos temas distintos, al menos uno sin apoyo. Después resuelve un tercer tema sin apoyo. Puedes repetir con datos nuevos.','Complete two different topics, at least one independently. Then solve a third topic independently. You can retry with fresh data.')+
+   '<ul class="small">'+topics6.map(k=>'<li>'+tr(s.labels[k])+' · '+(p.covered.has(k)?tr(levels[2]):p.themes.has(k)?t('Con apoyo','Supported'):t('Pendiente','Pending'))+(p.pair?.has(k)?' ✓':'')+'</li>').join('')+'</ul>'+
+   (p.pair?t('✓ Temas de autonomía','✓ Qualifying pair'):'');
+ const pair=s.id==='1.4'?'<li>'+existenceLabel()+' · '+invalidVariants.filter(k=>p.covered.has(k)).length+' / 2</li>':'';
+ return `<ul class="small">${pair}${s.required.filter(k=>!invalidVariants.includes(k)).map(k=>`<li>${tr(s.labels[k])} · ${p.covered.has(k)?t('Demostrada','Demonstrated'):t('Pendiente','Pending')}</li>`).join('')}</ul>`;
 }
 function card(s,detail=false){
  const has=available(s.id).length>0;
@@ -3405,6 +5093,7 @@ function card(s,detail=false){
 function space(n){
  return `<div class="stack"> <div>${back()}</div><span class="eyebrow">${spaceName(n)}</span><h1>${tr(spaces[n-1][0])}</h1>
  <div class="grid two">${bySpace(n).map(s=>card(s)).join('')}</div>
+ ${n===6?'<div class="row">'+labButtons6(Object.keys(experiments6))+btn('error5/7',t('D.6 · Transformar datos','D.6 · Transform data'))+'</div>':''}
  ${n===5?'<div class="row">'+lab5Buttons(Object.keys(lab5Names))+btn('error5/resume',tr(lab3Names.errors))+btn('error5/7','D.6')+'</div>':''}
  ${n===3||n===4?'<div class="row">'+workshopButtons(Object.keys(n===3?lab3Names:pathNames))+'</div>':''}</div>`;
 }
@@ -3412,8 +5101,9 @@ function panel(){
  return `<div class="stack"><div>${back()}</div><h1>${tr(pages.progress[1])}</h1>
  <div class="box between">${summary()}<div><h3>${count(core,3)} / 23 ${t('consolidadas','consolidated')}</h3>
  ${t('Esfuerzo · Actividades completadas','Effort · Completed activities')} · ${events().length}
- <p>${awards(events()).length?t('🐾 Primera huella','🐾 First footprint'):t('Sin huellas aún','No footprints yet')}</p></div>
+ </div>
  <div>${tags('X')}<p>${events().filter(e=>e.extra).length} ${t('actividades completadas','completed activities')}</p></div></div>
+ ${badgePanel()}
  ${spaces.map(([name],i)=>{
  const list=bySpace(i+1,core);
  return `<h2>${spaceName(i+1)} · ${tr(name)} · ${count(list)}/${list.length}</h2><div class="grid two">${list.map(s=>card(s,true)).join('')}</div>`;
@@ -3422,14 +5112,55 @@ function panel(){
 
 // Common learning journey
 const record=key=>state.records.find(r=>r.key===key);
+function chooseWorld(id,stage,prior,variant){
+ const p=progress(skills[id]),old=prior&&bank.get(prior.key);
+ if(old&&(old.tags==='X'||prior.help>=2||prior.error))variant=old.variants[0];
+ const topics=id==='6.4'?topics6:skills[id].required;
+ if(!prior){
+   const draft=state.records.findLast(r=>{
+     const a=bank.get(r.key);
+     return !r.order&&!a.archived&&r.help<3&&a.skill===id&&(variant?a.variants.includes(variant):a.tags!=='X')&&(a.case||r.stage===stage);
+   });
+   if(draft)return bank.get(draft.key);
+ }
+ const priority=k=>id==='6.4'?(p.pair?.has(k)?3:!p.themes.has(k)?0:p.covered.has(k)?2:1):p.covered.has(k)?1:0;
+ const order=variant?[variant]:topics.slice().sort((a,b)=>priority(a)-priority(b));
+ for(const k of order){
+   const fresh=available(id).filter(a=>a.variants.includes(k)&&!record(a.key));
+   const preferred=fresh.find(a=>a.case?a.transfer===(stage===2):a.params%3===stage);
+   if(preferred)return preferred;
+   if(stage===2){
+     const f=families.find(f=>f.variants[0]===k);
+     for(let i=5;i<=reserveLimit(f);i+=3){
+       const a=reserveInstance(f,i);
+       if(!record(a.key)){bank.set(a.key,a);return a}
+     }
+   }
+   const next=fresh[0]||reserve(k);
+   if(next)return next;
+ }
+}
 function choose(id,stage,prior,variant){
+ if(id.startsWith('6.'))return chooseWorld(id,stage,prior,variant);
+ if(id==='1.4'&&!prior&&(!variant||invalidVariants.includes(variant))){
+   const covered=progress(skills[id]).covered;
+   const missing=invalidVariants.filter(k=>!covered.has(k));
+   const draft=state.records.findLast(r=>!r.order&&r.help<3&&r.stage===stage&&bank.get(r.key).skill===id&&
+     (!variant||invalidVariants.includes(bank.get(r.key).variants[0])));
+   if(draft)return bank.get(draft.key);
+   if(missing.length||variant){
+     const choices=missing.length?missing:invalidVariants;
+     variant=choices[Math.floor(Math.random()*choices.length)];
+   }
+ }
  const skip=prior?.key;
  const previous=skip&&bank.get(skip);
  if(previous?.tags==='X'&&skills[id].tags!=='X')variant=previous.variants[0];
  const resumed=state.records.filter(r=>!r.order).map(r=>bank.get(r.key))
    .filter(a=>a.legacy&&a.previous&&a.skill===id&&id!=='4.4'&&!a.visual);
  const pool=available(id).concat(resumed).filter(a=>a.key!==skip&&(variant?a.variants.includes(variant):skills[id].tags==='X'||a.tags!=='X'));
- const fresh=pool.filter(a=>!record(a.key));
+ const excluded=paperKeys();
+ const fresh=pool.filter(a=>!record(a.key)&&!excluded.has(practiceKey(a)));
  const pending=pool.filter(a=>record(a.key)&&!record(a.key).order);
  const similar=previous&&fresh.find(a=>a.id===previous.id);
  if(!skip){
@@ -3447,12 +5178,16 @@ function choose(id,stage,prior,variant){
  return fresh.find(a=>!p.covered.has(a.variants[0]))||fresh[0]||pending[0];
 }
 const workshopButtons=ids=>ids.map(id=>btn('workshop/'+id,'🔬 '+tr(lab3Names[id]||pathNames[id])+' · '+t('Libre','Optional'))).join('');
+const existenceLabel=()=>t('Existencia del logaritmo','Is the logarithm defined?');
+const invalidVariants=['1.4.base','1.4.arg'];
 function pathOptions(s){
- const choices=Object.keys(s.labels);
- return `<label>${t('Variante','Variant')}<select id="variant">
+ const choices=Object.keys(s.labels).filter(k=>k!=='1.4.arg');
+ return `<label>${s.id==='6.4'?t('Expediente','Case'):t('Variante','Variant')}<select id="variant">
  <option value="">${t('Recomendada','Recommended')}</option>
- ${choices.map(k=>`<option value="${k}">${tr(s.labels[k])}</option>`).join('')}</select></label>
- <small>${s.tags==='X'?t('Las cuatro variantes son de ampliación. Su progreso se guarda por separado.','All four variants are extensions. Progress is tracked separately.'):t('Elige una variante o sigue la recomendación. Para avanzar, demuestra cada variante fundamental sin errores ni pistas específicas.','Choose a variant or follow the recommendation. To progress, demonstrate each core variant without errors or specific hints.')}</small>
+ ${choices.map(k=>`<option value="${k}">${k==='1.4.base'?existenceLabel():tr(s.labels[k])}</option>`).join('')}</select></label>
+ ${experiments6[s.id]?labButtons6([s.id]):''}
+ ${s.id==='6.4'?btn('error5/7',t('D.6 · Transformar datos','D.6 · Transform data')):''}
+ <small>${s.id==='6.4'?t('Elige un tema o sigue la recomendación. Verás cinco etapas con tabla, gráficas y conclusión.','Choose a topic or follow the recommendation. Work through five stages with a table, plots and a conclusion.'):s.tags==='X'?t('Las cuatro variantes son de ampliación. Su progreso se guarda por separado.','All four variants are extensions. Progress is tracked separately.'):t('Elige una variante o sigue la recomendación. Para avanzar, demuestra cada variante fundamental sin errores ni pistas específicas.','Choose a variant or follow the recommendation. To progress, demonstrate each core variant without errors or specific hints.')}</small>
  ${explorations[s.id]?btn('explore/'+s.id,'🔬 '+tr(explorations[s.id])+' · '+t('Libre','Optional')):''}
  ${workshopButtons(workshopLinks[s.id]||[])}
  ${s.space===5?lab5Buttons([s.id])+btn('error5/resume',tr(lab3Names.errors))+(s.id==='5.4'?btn('error5/7',t('D.6 · Transformar datos','D.6 · Transform data')):''):''}
@@ -3462,7 +5197,7 @@ function start(a,stage){
  const prev=record(a.key);
  if(prev&&!prev.order)prev.stage=stage;
  if(!prev){
-   state.records.push({...(a.visual?{selected:{}}:{}),...(a.steps?{step:0,calc:['','']}:{}),...(a.source?{source:a.source}:{}),key:a.key,stage,answers:a.inputs.map(()=>''),help:0,open:false,error:false,checked:false,order:0});
+   state.records.push({...(a.case?{reflection:reflection6(),selected:{}}:{}),...(a.visual?{selected:{}}:{}),...(a.steps?{step:0,calc:['','']}:{}),...(a.source?{source:a.source}:{}),key:a.key,stage,answers:a.inputs.map(()=>''),help:0,open:false,error:false,checked:false,order:0});
  }
  go('work/'+a.key);
 }
@@ -3477,7 +5212,7 @@ function skillPage(s){
  ${hasActivities?`${pathOptions(s)}
  ${stages.map((label,i)=>btn('begin/'+s.id+'/'+i,tr(label)+icon('arrow'),i===0?'primary':'')).join('')}
  ${records.length?`<h3>${t('Tus actividades','Your activities')}</h3><div class="stack reviews">${records.slice().reverse().map(r=>btn('work/'+r.key,
- tr(stages[r.stage])+' · '+(tr(s.labels[bank.get(r.key).variants[0]])+' · ')+bank.get(r.key).prompt(bank.get(r.key).params)+' · '+(r.order?t('Revisar','Review'):t('Reanudar','Resume')))).join('')}</div>`:''}`:
+ tr(stages[r.stage])+' · '+(s.id==='1.4'&&!r.order?existenceLabel():tr(s.labels[bank.get(r.key).variants[0]]))+' · '+bank.get(r.key).prompt(bank.get(r.key).params)+' · '+(r.order?t('Revisar','Review'):t('Reanudar','Resume')))).join('')}</div>`:''}`:
  stages.map(label=>`<div class="theory">${tr(label)} · ${pending()}</div>`).join('')}
  ${s.tags.length>1&&s.tags.includes('X')?`<p>${t('Solo algunas actividades son de ampliación. Se registran por separado.','Only some activities are extensions. They are tracked separately.')}</p>`:''}
  </section><aside class="box stack"><h3>${tr(levels[progress(s).level])}</h3>
@@ -3495,6 +5230,7 @@ function feedback(r,results){
  if(!r.checked)return '';
  if(results.includes('previousPrecision'))return `<div class="notice" role="status">${t('Se conserva el progreso anterior.','Previous progress has been retained.')}</div>`;
  if(r.review5)return '<div class="good" role="status">'+t('Práctica anterior completada.','Previous practice completed.')+'</div>';
+ if(r.order&&!r.error&&r.help<2&&state.prep.history.length&&!events().some(e=>!e.paper&&e.key===r.key&&e.independent))return '<div class="good" role="status">'+t('Práctica completada. Ya habías visto estos datos en un simulacro.','Practice completed. You had already seen these data in an exam.')+'</div>';
  if(r.order)return `<div class="good" role="status"><b>${t('¡Correcto!','Correct!')}</b> ${r.error||r.help>=2?
  t('Práctica completada con apoyo. Prueba otra instancia para demostrar autonomía.','Supported practice completed. Try another instance to show independence.'):
  t('Evidencia independiente registrada.','Independent evidence recorded.')}</div>`;
@@ -3504,21 +5240,23 @@ function feedback(r,results){
 }
 function helpPanel(a,r){
  const names=['Orientación general|General guidance','Pista específica|Specific hint','Solución completa|Full solution'];
- const hints=a.hints(a.params);
+ const hints=a.hints(a.params,r);
  return `<aside class="stack box"><div class="row">${nova()}<h3>${t('Ayuda de Nova','Nova’s help')}</h3></div>
  <p class="small">${t('La orientación general conserva la autonomía. Una pista específica, ver la solución o un error matemático convierten este ejercicio en práctica con apoyo.','General guidance preserves independence. A specific hint, seeing the solution or a mathematical error turns this exercise into supported practice.')}</p>
  ${r.help?btn('toggle',r.open?t('Ocultar ayudas','Hide help'):t('Mostrar ayudas','Show help')):''}
  ${r.open?hints.slice(0,r.help).map((h,i)=>`<div class="theory"><b>${tr(names[i])}</b><br>${h}</div>`).join(''):''}
  ${r.help<3&&!r.order?btn('help',tr(names[r.help])):''}
+ ${retryButton(r)}
  <small>${r.error||r.help>=2?t('Práctica con apoyo','Supported practice'):t('Sin errores ni ayuda específica','No errors or specific help')}</small>
  </aside>`;
 }
 function forward(r){
+ if(inRun(r))return {next:true,nextLabel:state.prep.run.keys.length===state.prep.run.plan.length?t('Terminar sesión','Finish session'):t('Siguiente actividad','Next activity')};
  const a=bank.get(r.key),s=skills[a.skill],stage=Math.min(2,r.stage+1);
  const next=choose(s.id,stage,r);
- const newTopic=!(s.space>=4&&r.stage===2)&&next&&next.id!==a.id&&!record(next.key)&&!progress(s).covered.has(next.variants[0]);
+ const newTopic=s.space!==6&&!(s.space>=4&&r.stage===2)&&next&&next.id!==a.id&&!record(next.key)&&!progress(s).covered.has(next.variants[0]);
  return {next,stage:(next&&record(next.key)?.stage)??(newTopic?0:stage),
-   nextLabel:newTopic?tr(stages[0])+' · '+tr(s.labels[next.variants[0]]):t('Siguiente actividad','Next activity')};
+   nextLabel:newTopic?tr(stages[0])+' · '+(s.id==='1.4'?existenceLabel():tr(s.labels[next.variants[0]])):t('Siguiente actividad','Next activity')};
 }
 function work(r){
  const a=bank.get(r.key),s=skills[a.skill];
@@ -3526,6 +5264,7 @@ function work(r){
  const results=reviewResults(a,r).slice(0,end);
  const canCalculate=a.tools.includes('calculator')&&r.step===a.steps.length;
  const {next,nextLabel}=forward(r);
+ if(a.world)return worldWork(a,r,results,next,nextLabel);
  if(a.visual)return work5(a,r,results,next,nextLabel);
  const invalid=r.checked&&!validAttempt(results);
  return `<div class="stack compact">${skillHeading(s,a.tags)}
@@ -3560,10 +5299,9 @@ function scaleExample(){
 }
 function other(page){
  const details={
- exam:()=>['Repaso inteligente|Smart review','Simulacro fiel|Practice exam','Reto global|Global challenge'].map(v=>`<p>${tr(v)} · ${pending()}</p>`).join(''),
- tools:()=>`<div class="row">${lab5Buttons(['5.2','5.3'])}</div>${lawsTable()}<div class="grid two"><div class="stack"><h3>${t('Ejemplo de eje logarítmico','Logarithmic axis example')}</h3>
+ tools:()=>`${state.prep.draft?'<p>'+t('Calculadora desactivada mientras haya un simulacro pendiente.','Calculator unavailable while an exam is unfinished.')+'</p>':calculator(scratchpad)}<div class="row">${lab5Buttons(['5.2','5.3'])}</div>${lawsTable()}<div class="grid two"><div class="stack"><h3>${t('Ejemplo de eje logarítmico','Logarithmic axis example')}</h3>
  <p>${t('Datos de ejemplo. Cada segundo la masa se multiplica por diez.','Sample data. Mass increases tenfold every second.')}</p>${scaleExample()}</div>
- <div class="stack"><p>${t('La calculadora se activa en 2.4 y en las aproximaciones de 4.2 tras validar el procedimiento.','The calculator opens in 2.4 and for approximations in 4.2 after you set up your method.')}</p><p>${t('En el espacio 5 se activa para trabajar con aproximaciones y logaritmos decimales.','In space 5 it is available for approximations and decimal logarithms.')}</p></div></div>`,
+ <div class="stack"><p>${t('La calculadora se activa en 2.4 y en las aproximaciones de 4.2 tras validar el procedimiento.','The calculator opens in 2.4 and for approximations in 4.2 after you set up your method.')}</p><p>${t('En los espacios 5 y 6 se activa para trabajar con aproximaciones y logaritmos.','In spaces 5 and 6 it is available for approximations and logarithms.')}</p></div></div>`,
  settings:()=>`<label><input id="large" type="checkbox" ${state.large?'checked':''}>${t('Texto grande','Large text')}</label><div>${btn('language',t('🇬🇧 English','🇪🇸 Español'))}</div>`,
  save:()=>`<p>${t('Guardado automático en este navegador y origen. En modo privado, al mover el HTML o al borrar datos puedes perder el progreso. Exporta una copia para cambiar de equipo.','Autosave uses this browser and origin. Private mode, moving the HTML or clearing data may lose progress. Export a copy to switch computers.')}</p>
  <div class="row">${btn('export',t('Exportar progreso','Export progress'),'primary')}${btn('import',t('Importar JSON','Import JSON'))}</div>
@@ -3577,11 +5315,13 @@ function render(){
  document.querySelector('nav').innerHTML=header();
  const [page,id]=state.route.split('/');
  const r=record(state.route.slice(5));
- main.innerHTML=page==='home'?home():page==='space'?space(+id):page==='skill'?skillPage(skills[id]):
-  page==='lens'?lens5(id):page==='workshop'?workshopPage(id):page==='explore'?explorePage(id):page==='lab'?laboratory(id):page==='work'?work(r):page==='progress'?panel():other(page);
+ main.innerHTML=page==='detective'?detectivePage():page==='exam'?prepPage():page==='mock'?mockPage():page==='report'?reportPage(+id):page==='home'?home():page==='space'?space(+id):page==='skill'?skillPage(skills[id]):
+  page==='worldLab'?worldLab(id):page==='lens'?lens5(id):page==='workshop'?workshopPage(id):page==='explore'?explorePage(id):page==='lab'?laboratory(id):page==='work'?(inRun(r)?runStrip(r):'')+work(r):page==='progress'?panel():other(page);
+ if((page==='work'&&r?.order||page==='report')&&coreFinished())main.insertAdjacentHTML?.('beforeend',detectiveInvitation());
  marker5();warn();
 }
 function go(route){
+ if(route==='detective'&&(state.route==='mock'||!state.detective||!coreFinished()))return;
  state.route=route;
  // Keep the most recently visited draft last, independent of evidence order.
  const draft=current();
@@ -3598,7 +5338,7 @@ async function importFile(file){
  if(!file)return;
  const status=document.querySelector('#importStatus');
  try{
-   requireValid(file.size<=1024*1024);
+   requireValid(file.size<=8*1024*1024);
    const data=validate(JSON.parse(await file.text()));
    if(!status.isConnected)return;
    candidate=data;
@@ -3610,8 +5350,22 @@ async function importFile(file){
    status.textContent=t('Archivo inválido o incompatible. Conservamos tu progreso.','Invalid or incompatible file. Your progress is unchanged.');
  }
 }
-dialog.oncancel=()=>{candidate=null};
+dialog.onsubmit=e=>{
+ if(e.target.id==='rewardForm'){e.preventDefault();usePublicId()}
+};
+dialog.oncancel=e=>{
+ candidate=null;
+ if(dialog.querySelector('#rewardForm,#rewardValue')){e.preventDefault();closeReward()}
+};
 document.addEventListener('change',e=>{
+ if(e.target.dataset.trial){
+   const id=state.route.split('/')[1],w=state.world[id],key=e.target.dataset.trial;
+   state.world[id]={...newTrial6(w.a,w.b),[key]:Number(e.target.value),previous:w.shown?[w.a,w.b]:w.previous};
+   refresh('[data-trial="'+key+'"]');return;
+ }
+ if(e.target.hasAttribute('data-rule')){
+   state.world[state.route.split('/')[1]].rule=e.target.value;refresh('[data-rule]:checked');return;
+ }
  if(e.target.dataset.lens){
    const key=e.target.dataset.lens,id=state.route.slice(5),w=state.perspective[id];
    if(key==='rule')w.rule=e.target.value;
@@ -3633,6 +5387,36 @@ document.addEventListener('change',e=>{
  if(e.target.id==='large'){state.large=e.target.checked;refresh('#large')}
 });
 main.addEventListener('input',e=>{
+ if(state.route==='detective'&&e.target.dataset.case!==undefined){
+   const d=state.detective,f=d.items[d.index];
+   if(f.step===4)return;
+   f.values[f.step]=e.target.value;f.wrong=false;
+   main.querySelector('#caseError')?.remove?.();save();return;
+ }
+ const field=e.target.dataset.paper;
+ if(field!==undefined&&state.route==='mock'){
+   const p=state.prep.draft,ans=p.answers[p.index];
+   ans[+field]=e.target.value;
+   main.querySelector('#mark'+p.index).textContent=ans.some(v=>v.trim())?' •':'';
+   save();return;
+ }
+ if(e.target.id==='reviewNote'||e.target.id==='selfCheck'){
+   const review=state.prep.history[+state.route.split('/')[1]].review;
+   if(e.target.id==='selfCheck')review.checked=e.target.checked;else review.note=e.target.value;
+   save();return;
+ }
+ if(e.target.hasAttribute('data-prediction')){
+   const w=state.world[state.route.split('/')[1]];
+   w.prediction=e.target.value;
+   if(w.shown){w.shown=false;w.rule='';refresh('[data-prediction]')}else save();
+   return;
+ }
+ if(e.target.id==='draft6'||e.target.dataset.review!==undefined){
+   const ref=current().reflection;
+   if(e.target.id==='draft6')ref.draft=e.target.value;
+   else ref.checks[+e.target.dataset.review]=e.target.checked;
+   main.querySelector('#draftAlert').textContent='';save();return;
+ }
  if(state.route.startsWith('lens/')){
    const w=active5(),i=e.target.dataset.field;
    if(i!==undefined){
@@ -3650,7 +5434,7 @@ main.addEventListener('input',e=>{
  }
  if(e.target.dataset.w)return changeWorkshop(e.target.dataset.w,e.target.value);
  if(e.target.dataset.calc!==undefined){
-   current().calc[Number(e.target.dataset.calc)]=e.target.value;
+   (state.route==='tools'?scratchpad:current()).calc[Number(e.target.dataset.calc)]=e.target.value;
    (document.querySelector('#scratchResult')||document.querySelector('#calculation')).textContent='';
    save();return;
  }
@@ -3696,29 +5480,44 @@ main.addEventListener('input',e=>{
 });
 main.addEventListener('submit',e=>{
  e.preventDefault();
+ if(state.route==='detective'&&e.target.id==='caseForm')return detectiveCheck();
+ if(e.target.id==='trial6'){
+   const w=state.world[state.route.split('/')[1]];
+   if(!rational(w.prediction)){main.querySelector('[role=alert]').textContent=tr(messages.invalid);return}
+   w.shown=true;w.rule='';refresh('[data-rule]');return;
+ }
  if(e.target.id==='lens5')return checkLab5();
  if(e.target.querySelector('[data-coordinate]'))return investigate(state.route.split('/')[1]);
  const r=current();
  if(!r||r.order)return;
  const a=bank.get(r.key),results=reviewResults(a,r);
+ if(a.case&&r.step===4){
+   const ref=r.reflection;
+   if(!ref.draft.trim()||ref.seen&&!ref.checks.every(Boolean)){
+     main.querySelector('#draftAlert').textContent=t('Escribe tu reflexión y completa la autorrevisión.','Write your reflection and complete the self-review.');return;
+   }
+   if(!ref.seen){ref.seen=true;refresh('[data-review]');return}
+ }
  if(a.steps&&r.step<a.steps.length){
    const part=results.slice(0,a.steps[r.step]);
    r.checked=!correct(part);
    if(!r.checked)r.step++;
-   else if(validAttempt(part))r.error=true;
-   refresh(r.checked?'[aria-invalid=true]':'[data-field="'+a.steps[r.step-1]+'"]');
-   if(a.layout)document.activeElement?.scrollIntoView({block:'nearest'});
+   else if(validAttempt(part))noteMiss(r);
+   if(a.case&&!r.checked)r.open=false;
+   refresh(r.checked?'[aria-invalid=true]':a.case&&r.step===4?'#draft6':'[data-field="'+a.steps[r.step-1]+'"]');
+   if(a.case&&!r.checked)document.activeElement?.scrollIntoView({block:'nearest'});
+   if(a.layout||a.world&&r.checked)document.activeElement?.scrollIntoView({block:'nearest'});
    return;
  }
  r.checked=true;
  if(correct(results)){
-   r.order=events().length+1;
+   r.order=state.records.filter(x=>x.order).length+1;
    if(a.legacy&&a.visual)r.review5=true;
    if(a.steps&&a.skill==='2.4')r.decimals=a.params[2];
  }
- else if(validAttempt(results))r.error=true;
+ else if(validAttempt(results))noteMiss(r);
  refresh(r.order?'[data-action=next]':'[aria-invalid=true]');
- if(a.layout)document.activeElement?.scrollIntoView({block:'nearest'});
+ if(a.layout||a.world)document.activeElement?.scrollIntoView({block:'nearest'});
 });
 function selectPoint(el){
  const chart=el.closest('[data-chart]'),id=chart.dataset.chart;
@@ -3740,6 +5539,54 @@ document.addEventListener('click',e=>{
  if(!action)return;
  const [cmd,id,index]=action.split('/'),r=current();
  switch(cmd){
+   case 'goal':go('skill/'+id);break;
+   case 'visit':go('space/'+id);break;
+   case 'bonus':{
+     const variant=extraVariants[id]?.[0];
+     if(!variant)break;
+     const a=freshReview(id+'.'+variant,seenMath());
+     if(a){bank.set(a.key,a);start(a,1)}else go('skill/'+id);
+     break;
+   }
+   case 'detective':enterDesk();break;
+   case 'caseIndex':enterDesk(+id);break;
+   case 'caseRepeat':{
+     if(state.route!=='detective')break;
+     const d=state.detective,f=d.items[d.index];
+     if(f.step===4){d.items[d.index]={...blankFile(),proof:f.proof};go('detective')}
+     break;
+   }
+   case 'setPublicId':showReward();break;
+   case 'reward':showReward(id);break;
+   case 'closeReward':closeReward();break;
+   case 'editReward':showReward(rewardTarget,true);break;
+   case 'copyReward':return copyReward();
+   case 'forgetId':
+     publicId='';rewardTarget='';render();main.querySelector('[data-action=setPublicId]').focus();break;
+   case 'startReview':beginRun('review',main.querySelector('#scope6').value,+main.querySelector('#count6').value);break;
+   case 'startGlobal':{
+     const extra=main.querySelector('#extra6').checked;
+     beginRun('global',extra?'plus':'core',extra?7:6);break;
+   }
+   case 'weak':{
+     const used=seenMath();
+     const a=freshReview(id,used);
+     if(a){bank.set(a.key,a);start(a,1)}else go('skill/'+id.slice(0,3));
+     break;
+   }
+   case 'resumeRun':go('work/'+state.prep.run.keys.at(-1));break;
+   case 'finishRun':endRun();break;
+   case 'newMock':state.prep.draft??=newPaper();go('mock');break;
+   case 'question':state.prep.draft.index=+id;go('mock');break;
+   case 'clearQuestion':state.prep.draft.answers[state.prep.draft.index].fill('');refresh('[data-paper]');break;
+   case 'submitMock':confirmPaper();break;
+   case 'seal':submitPaper();break;
+   case 'jump':main.querySelector('#section'+id).focus();break;
+   case 'replaceCase':{
+     const a=chooseWorld('6.4',r.stage,r,'6.4.cases');
+     if(a)start(a,r.stage);else go('skill/6.4');
+     break;
+   }
    case 'custom5':refresh('#custom5');break;
    case 'reset5':{
      const id=state.route.slice(5),{index,mode}=active5();
@@ -3772,9 +5619,15 @@ document.addEventListener('click',e=>{
    }
    case 'language':
      {
-       const variant=document.querySelector('#variant')?.value;
+       const controls=['#variant','#scope6','#count6','#extra6'].map(id=>{
+         const el=document.querySelector(id),prop=id==='#extra6'?'checked':'value';
+         return [id,prop,el?.[prop]];
+       });
        state.lang=t('en','es');save();render();
-       if(variant)document.querySelector('#variant').value=variant;
+       for(const [id,prop,value] of controls){
+         const el=document.querySelector(id);
+         if(el&&value!==undefined)el[prop]=value;
+       }
        document.querySelector('[data-action=language]').focus({preventScroll:true});break;
      }
    case 'continue':{
@@ -3793,7 +5646,18 @@ document.addEventListener('click',e=>{
      }
      break;
    }
+   case 'similar':{
+     const a=runTwin(r);
+     if(a){
+       bank.set(a.key,a);
+       const run=state.prep.run;
+       run.keys[run.keys.length-1]=a.key;
+       start(a,run.mode==='global'&&(!a.world||a.transfer)?2:1);
+     }
+     break;
+   }
    case 'next':{
+     if(inRun(r)){advanceRun();break}
      const {next,stage}=forward(r);
      if(next)start(next,stage);
      break;
@@ -3805,7 +5669,7 @@ document.addEventListener('click',e=>{
    case 'cancel':candidate=null;dialog.close();break;
    case 'confirm':
      if(candidate){
-       state=candidate;candidate=null;dialog.close();
+       publicId='';rewardTarget='';state=candidate;candidate=null;dialog.close();
        if(issue==='corrupt')issue='';
        go(state.route);
      }

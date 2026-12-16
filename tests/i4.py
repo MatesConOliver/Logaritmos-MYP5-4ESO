@@ -10,6 +10,7 @@ import shutil
 import subprocess
 
 from playwright.sync_api import sync_playwright
+from migration_expectations import migrated_prep
 
 root = Path(__file__).resolve().parents[1]
 base = '94b0613177c317538864ae92477c145d380e1cef'
@@ -300,7 +301,7 @@ def progression(page, answers):
     # including a reload from a blank in-memory bank.
     assert js("""answers=>{
       state=fresh();
-      if(core.filter(s=>available(s.id).length).length!==19||available('6.1').length)return false;
+      if(core.filter(s=>available(s.id).length).length!==23||!available('6.1').length)return false;
       for(const s of bySpace(5)){
         for(const a of available(s.id)){
           state.records.push({key:a.key,selected:{},stage:1,answers:a.inputs.map(()=>''),help:3,open:false,
@@ -340,7 +341,7 @@ def progression(page, answers):
     assert js('state') == before and js('count(core,3)') == 4
     assert js("""()=>{const bad=structuredClone(state);bad.records.at(-1).source[1]--;
       try{validate(bad);return false}catch{return true}}""")
-    print('PASS 19/23 available, exhaustion, restoration of all 456 IDs, autonomy, later consolidation, separate extensions')
+    print('PASS 23/23 available, exhaustion, restoration of all 456 IDs, autonomy, later consolidation, separate extensions')
 
 
 def migration(page, context):
@@ -363,7 +364,7 @@ def migration(page, context):
     assert saved['version'] == 5
     page.reload()
     js = page.evaluate
-    assert js('state') == {**saved, 'version':6, 'perspective':js('newPerspective()')}
+    assert js('state') == {**saved, 'version':9, 'prep': migrated_prep(saved), 'world':js('newWorld()'), 'perspective':js('newPerspective()')}
     assert js('events()') == events
     print('PASS real main v5, I3a and I3b reserve drafts, help, settings and credit')
 
@@ -857,6 +858,7 @@ def published_profile(page,context):
     reproduce(old)
     # First load the four independent submissions saved by the published UI.
     certified=old.evaluate('state')
+    certified.update(version=9, prep=migrated_prep(certified), world=page.evaluate('newWorld()'))
     page.reload()
     assert page.evaluate('state')==certified and page.evaluate("progress(skills['5.2']).level===2&&!issue")
     saved,events,snapshot=old.evaluate("""()=>{
@@ -891,6 +893,7 @@ def published_profile(page,context):
     }""")
     old.close()
     assert saved['version']==6 and len(saved['records'])==264
+    saved.update(version=9, prep=migrated_prep(saved), world=page.evaluate('newWorld()'))
     page.reload()
     js=page.evaluate
     assert js('state')==saved and js('events()')==events

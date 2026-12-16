@@ -61,19 +61,19 @@ def run(browser):
         for k in range(1, 5):
             click(f'skill/{n}.{k}')
             assert loc('h1').inner_text().startswith(f'{n}.{k}')
-            if n in (3, 4, 5):
+            if n in (3, 4, 5, 6):
                 assert loc('#variant').is_visible()
             if n > 5:
-                assert 'Pendiente de implementación' in loc('main').inner_text()
+                assert loc('[data-action^="begin/"]').count() == 3 and 'Pendiente de implementación' not in loc('main').inner_text()
             click(f'space/{n}')
         click('home')
     for section in ['exam', 'progress', 'tools']:
         click(section)
     loc('[data-point="0"]').focus()
     page.keyboard.press('Enter')
-    assert '0,1' in loc('output').inner_text()
+    assert '0,1' in loc('#point').inner_text()
     loc('[data-point="2"]').click()
-    assert '10' in loc('output').inner_text()
+    assert '10' in loc('#point').inner_text()
     verify('SVG coordinates and non-positive log rejection', """(()=>{
        const x={min:0,max:10,label:'t',ticks:[]},y={min:.1,max:10,label:'g',ticks:[],log:true};
        const svg=plot([[2,1]],x,y);
@@ -171,7 +171,7 @@ def run(browser):
     def upload(raw):
         loc('#file').set_input_files({'name': 'progress.json', 'mimeType': 'application/json', 'buffer': raw.encode()})
 
-    for raw in ['{', '{}', json.dumps(dict(data, version=9)), json.dumps(dict(data, route='work/unknown')),
+    for raw in ['{', '{}', json.dumps(dict(data, version=99)), json.dumps(dict(data, route='work/unknown')),
                 json.dumps(dict(data, records=data['records'] * 2)),
                 json.dumps(dict(data, records=[dict(data['records'][0], answers=['wrong'])])),
                 json.dumps(dict(data, records=[dict(data['records'][0], help=4)]))]:
