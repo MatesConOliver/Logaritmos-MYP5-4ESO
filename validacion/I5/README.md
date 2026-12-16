@@ -4,6 +4,84 @@
 
 Rama `chatgpt/i5-logaritmos-mundo-real`, desde `main` en `074f9d1839dd4871dba347bf0c6a65c992e645db`. Se activan las cuatro destrezas del espacio 6. Están disponibles las 23 fundamentales. Se mantienen aparte 4.3 y las ampliaciones de destrezas mixtas. I6 sigue pendiente.
 
+## Revisión docente R1–R4
+
+Se reprodujeron los cuatro problemas con el [HTML de partida](https://github.com/MatesConOliver/Logaritmos-MYP5-4ESO/blob/5f86589afe6dc407f59c0f1f104368d87b24f61f/logaritmosMYP5.html). La prueba carga esa versión desde Git antes de comprobar la nueva. Se consultaron las decisiones de ESPECIFICACION y DESTREZAS. Se mantiene la rama de I5, pendiente de revisión docente.
+
+### R1 · Acumulados y ritmo
+
+Las series 1, 3, 5, 7, 9 y 11 restaban casos. La primera terminaba en 160 → 210 → 190 y el modelo daba −20 casos nuevos. Ahora el generador suma incrementos y la primera serie es **10, 20, 40, 160, 210, 230**. El último día se registran **20 casos nuevos**. El acumulado aumenta aunque el factor diario baja de 210/160 ≈ 1,313 a 230/210 ≈ 1,095.
+
+El oráculo comprueba las seis series iniciales y las seis de reserva. Verifica tiempos crecientes, recuentos enteros, incrementos no negativos, cambios de pendiente, factores por unidad de tiempo y coincidencia con la conclusión. Hay series donde sube el último factor y otras donde baja. Entre los días 2 y 4, el factor total es 160/40 = 4 y el diario es √4 = 2.
+
+[Serie inicial](capturas/12-casos.png) · [Diferencias y factor diario](capturas/R4-casos.png) · [Conclusión tras redactar](capturas/R1-conclusion.png)
+
+### R2 · Interpretación de los dos paneles
+
+Con el porcentaje calculado a partir de la tabla y copiando la letra del enunciado se superaba Representa en **49 de 60** series, incluidas las **20 transferencias**. Se reprodujo también el recorrido recomendado hasta autonomía y consolidación.
+
+Ahora se conserva el campo de posición y se pide en una única selección el panel que separa igual los factores iguales y el valor que señala allí un rombo. Hay un rombo en cada panel. La marca se lee en vertical salvo en sonido, donde se lee en horizontal. Su descripción accesible identifica la posición entre las marcas principales. El oráculo lee los ejes y las coordenadas del SVG. Comprueba que ninguna letra sola supera esta etapa y que solo se acepta una combinación de panel y lectura por serie.
+
+| Serie | Destino A, log A | Destino A, log B | Destino B, log A | Destino B, log B |
+|---|---:|---:|---:|---:|
+| Todas | 15 | 15 | 15 | 15 |
+| Transferencias | 5 | 5 | 5 | 5 |
+
+Cada tema cubre las cuatro combinaciones en sus cuatro transferencias. Se varían el sentido de las comparaciones, el tramo de pendiente constante, las referencias de sonido y los tiempos consultados. Las respuestas de análisis varían dentro de cada tema. La prueba contrasta 240 SVG de construcción y análisis, con datos sin redondear.
+
+Se probaron los 60 destinos en cada resolución, con coordenadas de clic redondeadas al píxel. La distancia mínima desde el punto solicitado hasta otra observación fue de 26,8 px en ambas. Se apartó un rombo que rozaba la etiqueta 28. Se verificaron las marcas, el acceso con teclado, la entrada numérica y el ratón.
+
+[Transferencia con destino lineal A](capturas/R2-lineal.png) · [Destino logarítmico B y lectura explicada](capturas/R2-log.png) · [Eje horizontal de intensidad](capturas/18-eje-sonido.png)
+
+### R3 · Redondeo escolar
+
+La tolerancia anterior admitía las dos centésimas adyacentes en los doce empates. En bacterias con `n = 8` mostraba 1769,62. Se calculan las potencias racionales con enteros y se comparan fracciones antes de redondear. En el empate se elige la centésima que se aleja de cero. La respuesta corregida, la evaluación y la explicación coinciden. El oráculo independiente usa `Fraction` y verifica también el rechazo de la centésima inferior.
+
+| Familia | Índices n en orden | Valor exacto → respuesta a centésimas |
+|---|---|---|
+| Bacterias | 5, 8, 12, 16 | 3796,875 → 3796,88 · 1769,625 → 1769,63 · 2909,125 → 2909,13 · 4412,625 → 4412,63 |
+| Bacterias | 18, 20, 22 | 5315,875 → 5315,88 · 6328,125 → 6328,13 · 7455,375 → 7455,38 |
+| Visualizaciones | 3, 9, 13 | 1443,065 → 1443,07 · 2649,455 → 2649,46 · 3684,715 → 3684,72 |
+| Visualizaciones | 17, 21 | 4924,935 → 4924,94 · 6387,395 → 6387,40 |
+
+Se probaron coma y punto, valor exacto, mayor precisión, fracciones, notación científica, intensidades pequeñas y periodos enteros. Las soluciones con base e muestran la expresión que se usa internamente y una aproximación adaptada al idioma.
+
+[Empate con 650 · 1,65²](capturas/R3-empate.png) · [Reconstrucción con base e en inglés](capturas/R4-algas-en.png)
+
+### R4 · Ayudas de Nova
+
+La tabla del vídeo daba la fórmula general sin sustituir sus cifras. En sonido se pedía I₂/I₁ para las filas 4 y 3. La solución de crecimiento natural podía mostrar 796.4143124397409 en español.
+
+La tercera ayuda desarrolla la etapa actual en ES y EN. El vídeo muestra 500/100 = 5, 50000/40000 = 1,25 y log₁₀(500) ≈ 2,699. Sonido identifica las filas mediante I[4] / I[3]. Las ayudas incluyen diferencias, porcentajes restantes, vida media, intensidad, cambios de nivel, posición en ambos tipos de escala y relación entre factor y pendiente. En las transferencias se muestra cómo recuperar el dato inicial cuando se solicita. Por ejemplo, Q(1) = Q₀ · eᵏ implica Q₀ = Q(1) / eᵏ.
+
+Se verificaron los textos de las ayudas por etapa y en los dos idiomas. La conclusión modelo se muestra tras redactar y solicitar la comparación. La orientación general conserva la independencia. La pista específica, la solución o un error matemático convierten la serie en práctica con apoyo.
+
+[Vídeo](capturas/R4-video.png) · [Filas de sonido](capturas/R4-sonido.png) · [Análisis](capturas/14-analisis-video.png)
+
+### Recuperación y dominio
+
+Se mantienen `levelup.logarithms` y v7. El HTML anterior generó una partida de prueba con las 60 investigaciones y 12 redondeos ya acreditados. Se contrastaron datos, etapas, respuestas, reservas, selecciones, ayudas, errores, borradores, autorrevisión, eventos, autonomía y consolidación después de cargar y recargar. Se conserva el crédito de las respuestas aceptadas por el criterio anterior.
+
+Las investigaciones nuevas tienen claves propias. Las seis series con descensos quedan en un archivo de solo lectura con acceso a una actividad corregida, sin trasladar respuestas a otras cifras. Los demás expedientes se reanudan con sus datos. Si Representa ya estaba superada se conserva. Si solo había una letra en el borrador, se solicita completar la lectura sin penalizar esa letra.
+
+[Archivo de una serie incoherente](capturas/R1-historico.png) · [Borrador y autorrevisión v7 recuperados](capturas/R2-recuperacion-v7.png)
+
+### Regresiones de la revisión
+
+Chromium 156.0.8078.79 sin conexión a 1280 × 800 y 1366 × 768. Se comprobaron 372 actividades, 2 164 campos, 49 grupos de opciones, 38 vistas por idioma y tamaño de texto en cada resolución, cinco secuencias de dominio de 6.4 y separación de ampliaciones. Sin errores de página ni solicitudes externas en I5. Los recuentos indican líneas PASS.
+
+| Ejecución | Resultado | Bloques |
+|---|---|---:|
+| `python -u tests/i1.py` | PASS | 20 |
+| `python -u tests/i2a.py` | PASS | 17 |
+| `python -u tests/i2b.py` | PASS | 14 |
+| `python -u tests/i3a.py` | PASS | 19 |
+| `python -u tests/i3b.py` | PASS | 17 |
+| `python -u tests/i4.py` | PASS | 18 |
+| `python -u tests/i5.py --revision-screens validacion/I5/capturas` | PASS | 17 |
+
+La opción `--revision-screens` actualiza solo las ocho capturas afectadas y añade diez evidencias. La reproducción necesita el historial de Git de las dos versiones de partida. La prueba es automatizada con datos simulados. La apertura por `file://` y WebKit se reservan para la auditoría final.
+
 ## Contenido y decisiones
 
 | Destreza | Variantes | Evidencia y exploración |
@@ -20,7 +98,7 @@ Aprender muestra una idea, un ejemplo distinto y orientación. Practicar retira 
 
 ### Precisión y diagnósticos
 
-- Para cantidades y tiempos aproximados se piden dos decimales. Los cálculos de tabla y análisis indican tres cuando procede. Se acepta mayor precisión con un margen de media unidad de la última posición solicitada y compensación de coma flotante. La posición gráfica admite ±2,5 puntos porcentuales.
+- Para cantidades y tiempos aproximados se piden dos decimales. Los cálculos de tabla y análisis indican tres cuando procede. Se acepta mayor precisión con un margen de media unidad de la última posición solicitada y el criterio de empate descrito en R3. La posición gráfica admite ±2,5 puntos porcentuales.
 - Las intensidades y factores de sonido exigen cuatro cifras significativas o más. El margen depende del orden de magnitud. Se comprueba positividad, incluida la de intensidades inferiores a la referencia. Se admiten coma o punto, menos Unicode, fracciones y notaciones como `1e−13`, `1 × 10^−13` y `10⁻¹³`. La referencia habitual es 10⁻¹² W/m². Algunos ejercicios identifican expresamente otra referencia del instrumento.
 - Los periodos completos se comprueban exactamente. Solo se corrige el ruido numérico junto a un entero antes de tomar el techo. Para 2 000 € al 4 % hasta 3 000 €, el cruce continuo es aproximadamente 10,34 años. Tras 10 años hay 2 960,49 € y tras 11 hay 3 078,91 €. Para 500 · 1,4ᵗ = 10 000, el cruce es aproximadamente 8,90 h y la primera lectura horaria válida es la novena.
 - Se reutilizan E08–E10, E17 y E20 para base, despeje y cálculo. E21–E23 cubren factores y regularidad. E24–E27 permanecen en las actividades comunes de inversas, escalas y transformación. I5 aplica E25 en la colocación y enlaza D.6 para la positividad y la precisión interna. E28 distingue intensidad y dB, E29 pérdida y resto, E30 vida media, E31 tiempo y observación, y E32 límites de extrapolación. Hay mensajes propios para unidades, lectura, dominio y temperatura. Un campo vacío o de formato incompleto no se registra como fallo matemático.
@@ -41,7 +119,7 @@ Se mantiene `levelup.logarithms`. La migración explícita de v6 a v7 añade el 
 
 La prueba abrió el HTML real del SHA de partida y generó 12 registros de los espacios anteriores, con cinco finalizaciones y siete borradores de reserva. Contrastó los registros, el orden, la ruta pendiente, las preferencias y los laboratorios tras migrar. También probó recarga, cambio de idioma sin traducir el texto libre, exportación, restauración y siete importaciones incompatibles sin pérdida de la partida existente.
 
-## Ejecución y resultados
+## Ejecución y resultados de la entrega inicial (antes de R1–R4)
 
 Chromium **156.0.8078.79** con Playwright en modo sin conexión. HTML servido desde memoria. Los recuentos de la tabla son líneas PASS de cada ejecución, no cantidades de ejercicios. Para reproducir, ejecutar desde la raíz con el historial Git de las versiones anteriores disponible.
 

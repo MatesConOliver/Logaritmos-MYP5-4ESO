@@ -474,6 +474,16 @@ function plot(points,x,y,fn,from=x.min,o={}){
      dots+=j===2?`<path ${attrs} fill="${ink}" d="M${cx} ${cy-8}l8 8 -8 8 -8 -8Z"/>`:`<circle ${attrs} cx="${cx}" cy="${cy}" r="6" stroke="${ink}" stroke-width="2.5" fill="${j%2?'white':ink}"/>`;
    }
  });
+ // A reading on the frame, separate from observations and the movable cross.
+ if(o.diamond){
+   const {horizontal,value}=o.diamond;
+   const cx=horizontal?X(value):w+24,cy=horizontal?h+36:Y(value);
+   if(!horizontal)dots+=line(`M${w} ${cy}h18`,"#933712");
+   const ticks=(horizontal?x:y).ticks;
+   const description=t('Rombo en la marca principal ','Diamond at major tick ')+(ticks.indexOf(value)+1)+
+     t(' de ',' of ')+ticks.length+(horizontal?t(' desde la izquierda',' from the left'):t(' desde abajo',' from the bottom'));
+   dots+=`<path class="reading6" role="img" aria-label="${description}" pointer-events="none" transform="translate(${cx} ${cy})" fill="#933712" d="M0 -7L7 0 0 7 -7 0Z"/>`;
+ }
  if(o.reference!==undefined){
    const cy=Y(o.reference),cx=X((x.ticks[0]+x.ticks[1])/2);
    dots+=line(`M0 ${cy}H${cx}`,'#933712','stroke-width="2" stroke-dasharray="4 3"')+
@@ -485,10 +495,11 @@ function plot(points,x,y,fn,from=x.min,o={}){
  const top=rail?12:35,left=rail?35:88;
  const name=(o.name?o.name+' · ':'')+(rail?'':title(y)+' / ')+title(x);
  const horizontal=rail||place?.horizontal;
+ const extraHeight=o.diamond?.horizontal?14:0;
  const target=place?`data-place="${place.field}" data-direction="${horizontal?'x':'y'}" data-size="${horizontal?w:h}" data-fixed="${rail?h/2:horizontal?Y(place.y):X(place.x)}"`:'';
- return `<div class="chart" data-chart="${id}"><svg role="group" aria-label="${name}" viewBox="-${left} -${top} ${w+left+35} ${h+top+59}" ${target}>
+ return `<div class="chart" data-chart="${id}"><svg role="group" aria-label="${name}" viewBox="-${left} -${top} ${w+left+35} ${h+top+59+extraHeight}" ${target}>
  <rect width="${w}" height="${h}" fill="#fcfbff"/>
- ${rail?'':`<text y="-14">${title(y)}</text>`}<text x="${w/2}" y="${h+49}" text-anchor="middle">${title(x)}</text>
+ ${rail?'':`<text y="-14">${title(y)}</text>`}<text x="${w/2}" y="${h+49+extraHeight}" text-anchor="middle">${title(x)}</text>
  ${grid(x,true)}${rail?'':grid(y,false)}${axes}
  <svg width="${w}" height="${h}" overflow="hidden">${curves}</svg>${dots}
  ${place?`<path class="marker" stroke="#aa4313" stroke-width="4" fill="none" pointer-events="none" d="M-8 -8L8 8M-8 8L8 -8"/>`:''}</svg>
@@ -3069,23 +3080,43 @@ Object.assign(messages,{
  model6:'Prueba tu modelo en el instante inicial y tras un periodo. ¿Se conserva el factor indicado?|Test your model at the start and after one period. Does it preserve the stated factor?'
 });
 const superscript6=x=>String(x).split('').map(c=>c==='-'?'⁻':'⁰¹²³⁴⁵⁶⁷⁸⁹'[c]).join('');
-function read6(raw){
+function fraction6(raw){
  const s=raw.trim().replaceAll('−','-').replace(/([⁺⁻⁰¹²³⁴⁵⁶⁷⁸⁹]+)$/g,m=>'^'+[...m].map(c=>'+-0123456789'['⁺⁻⁰¹²³⁴⁵⁶⁷⁸⁹'.indexOf(c)]).join(''));
  const sci=s.match(/^(?:([+-]?(?:\d+(?:[.,]\d+)?|[.,]\d+))\s*(?:[eE]|[xX×·*]\s*10\s*\^)|10\s*\^)\s*([+-]?\d+)$/);
- if(!sci)return rational(s)?.value;
- const n=Number((sci[1]||'1').replace(',','.')+'e'+sci[2]);
- if(Number.isFinite(n)&&(n!==0||Number((sci[1]||'1').replace(',','.'))===0))return n;
+ if(!sci)return rational(s);
+ const m=rational(sci[1]||'1'),e=Number(sci[2]);
+ const value=Number((sci[1]||'1').replace(',','.')+'e'+sci[2]);
+ if(!m||Math.abs(e)>400||!Number.isFinite(value)||(!value&&m.n))return;
+ return {value,n:m.n*10n**BigInt(Math.max(0,e)),d:m.d*10n**BigInt(Math.max(0,-e))};
+}
+const read6=raw=>fraction6(raw)?.value;
+// Preserve rational growth all the way to the rounding decision, including ties.
+function amount6(q,percent,t){
+ const n=BigInt(q)*BigInt(percent)**BigInt(t),d=100n**BigInt(t);
+ return {n,d,value:Number(n)/Number(d)};
+}
+function rounded6({n,d},places){
+ const scale=10n**BigInt(places);
+ return Number((n*scale+(n<0n?-1n:1n)*(d/2n))/d)/Number(scale);
 }
 const fmt6=(x,d=2)=>x.toLocaleString(state.lang,{maximumFractionDigits:d,useGrouping:false});
 const sci6=x=>{const [m,e]=x.toExponential(3).split('e');return fmt6(+m,3)+' × 10'+superscript6(+e)};
-function measure6(label,x,code='E20',precision=2,positive=false,signal){
- return {...num(label,x),precision,world:true,evaluate:raw=>{
-   const v=read6(raw);
-   if(v===undefined)return 'invalid';
+function measure6(label,x,code='E20',precision=2,positive=false,signal,exact){
+ const target=exact||fraction6(String(x)),places=precision==='exact'?0:precision;
+ const exponent=precision==='sci'?Math.floor(Math.log10(x)+1e-12):0;
+ const tol=precision==='sci'?0.0005*10**exponent:0.5*10**(-places);
+ const unit=fraction6('5e'+(precision==='sci'?exponent-4:-places-1));
+ return {...num(label,target.value),precision,world:true,rounded:precision==='sci'?null:rounded6(target,places),
+  previouslyAccepted:raw=>precision!=='exact'&&(!(positive||precision==='sci')||read6(raw)>0)&&Math.abs(x-read6(raw))<=tol+Math.abs(x)*2e-15,
+  evaluate:raw=>{
+   const input=fraction6(raw);
+   if(!input)return 'invalid';
+   const v=input.value;
    if((positive||precision==='sci')&&v<=0)return code;
-   if(precision==='exact')return rational(raw)?.key===rational(x).key?'ok':code;
-   const tol=precision==='sci'?0.0005*10**Math.floor(Math.log10(x)+1e-12):0.5*10**(-precision);
-   if(Math.abs(x-v)<=tol+Math.abs(x)*2e-15)return 'ok';
+   const delta=input.n*target.d-target.n*input.d;
+   if(precision==='exact')return delta===0n?'ok':code;
+   const distance=(delta<0n?-delta:delta)*unit.d,bound=unit.n*input.d*target.d;
+   if(distance<bound||distance===bound&&input.n*unit.d%(2n*unit.n*input.d)===0n&&(target.n<0n?delta<0n:delta>0n))return 'ok';
    if(signal&&Math.abs(v-signal[0])<tol)return signal[1];
    if(precision!=='sci'&&Math.abs(v-x)<10*tol)return 'E10';
    return code;
@@ -3094,14 +3125,18 @@ function measure6(label,x,code='E20',precision=2,positive=false,signal){
 // Deterministic permutation independent of language and saved answers.
 function select6(label,key,options,n,code){
  const f=selectField(label,key,options,code);
+ shuffle6(f.options,label+'#'+n);
+ return f;
+}
+function shuffle6(items,key){
  let seed=2166136261;
- for(const c of label+'#'+n)seed=Math.imul(seed^c.charCodeAt(0),16777619);
- for(let i=f.options.length-1;i>0;i--){
+ for(const c of key)seed=Math.imul(seed^c.charCodeAt(0),16777619);
+ for(let i=items.length-1;i>0;i--){
    seed=(Math.imul(seed,1664525)+1013904223)>>>0;
    const j=seed%(i+1);
-   [f.options[i],f.options[j]]=[f.options[j],f.options[i]];
+   [items[i],items[j]]=[items[j],items[i]];
  }
- return f;
+ return items;
 }
 const units6={h:'horas|hours',y:'años|years',d:'días|days',m:'minutos|minutes',g:'g|g',b:'dB|dB',i:'W/m²|W/m²',f:'Sin unidad|Dimensionless',p:'%|%',c:'°C|°C'};
 const unit6=(key,n,keys='hydm')=>select6('Unidad del resultado|Result unit',key,Object.fromEntries([...keys].map(k=>[k,units6[k]])),n,'unit6');
@@ -3127,14 +3162,14 @@ function sound6(kind,n,transfer){
     t('Un sensor registra ','A sensor records ')+'I = '+sci6(base*ratio)+' W/m². '+t('¿Qué nivel le corresponde?','What is the corresponding level?'));
    inputs=[direction(ratio),inDb('Nivel|Level',L,[10*Math.log(ratio),'E08']),unit6('b',n,'bif')];
    clue=()=>t('Compara la intensidad total con la referencia.','Compare total intensity with the reference.')+' I₀ = 10'+superscript6(ref)+' W/m²';
-   detail=()=>'I/I₀ = '+decimal(ratio)+' → L = 10 log₁₀('+decimal(ratio)+') ≈ '+fmt6(L)+' dB';
+   detail=()=>(transfer?'I = '+sci6(base*ratio*.4)+' + '+sci6(base*ratio*.6)+' = '+sci6(base*ratio)+' W/m². ':'')+'I/I₀ = '+decimal(ratio)+' → L = 10 log₁₀('+decimal(ratio)+') ≈ '+fmt6(L)+' dB';
  }else if(kind==='intensity'){
    content=[ref,inv];
    prompt=()=>lab()+'L = '+inv+' dB. '+(transfer?t('Una pantalla deja pasar el 25 % de la intensidad. Esta lectura se ha tomado detrás. Halla la intensidad antes de la pantalla.','A screen transmits 25% of the intensity. This reading was taken behind it. Find the intensity before the screen.'):
     t('¿Qué intensidad recibe el medidor?','What intensity reaches the meter?'));
    inputs=[factor('I del medidor / I₀|Meter I / I₀',I/base),factor(transfer?'I antes de la pantalla|I before screen':'Intensidad I|Intensity I',I*(transfer?4:1)),unit6('i',n,'bif')];
    clue=()=>'log₁₀(I/I₀) = '+decimal(inv/10);
-   detail=()=>'I = 10'+superscript6(ref)+' · 10<sup>'+decimal(inv/10)+'</sup> ≈ '+sci6(I)+' W/m²'+(transfer?' → I / '+decimal(.25)+' = 4I':'');
+   detail=()=>'I/I₀ = 10<sup>'+inv+'/10</sup> → I = 10'+superscript6(ref)+' · 10<sup>'+decimal(inv/10)+'</sup> ≈ '+sci6(I)+' W/m²'+(transfer?' → '+sci6(I)+' / '+decimal(.25)+' ≈ '+sci6(4*I)+' W/m²':'');
  }else if(kind==='factor'){
    const fromIntensity=n%3===1;
    content=[ref,level,delta];
@@ -3144,7 +3179,7 @@ function sound6(kind,n,transfer){
    inputs=[inDb(transfer?'Nivel inicial (dB)|Initial level (dB)':'ΔL (dB)|ΔL (dB)',transfer?level:delta),factor('I₂ / I₁|I₂ / I₁',F),
     select6('¿Qué intensidad es mayor?|Which intensity is greater?',delta>0?'end':'start',{end:'I₂|I₂',start:'I₁|I₁',same:'I₁ = I₂|I₁ = I₂'},n,'E28')];
    clue=()=>fromIntensity?'ΔL = 10 log₁₀(I₂/I₁)　 I₁ = '+intensity(level):'L₂ − L₁ = 10 log₁₀(I₂/I₁)　 L₂ = '+(level+delta)+' dB';
-   detail=()=>fromIntensity?'I₂/I₁ = 10<sup>'+decimal((level+delta)/10+ref)+' − ('+decimal(level/10+ref)+')</sup> → ΔL = 10 log₁₀(I₂/I₁)':'ΔL = '+(level+delta)+' − '+level+' = '+delta+' dB → I₂/I₁ = 10<sup>'+decimal(delta/10)+'</sup>';
+   detail=()=>transfer?'L₁ = L₂ − ΔL = '+(level+delta)+' − ('+delta+') = '+level+' dB. I₂/I₁ = 10<sup>'+decimal(delta/10)+'</sup>':fromIntensity?'I₂/I₁ = 10<sup>'+decimal((level+delta)/10+ref)+' − ('+decimal(level/10+ref)+')</sup> → ΔL = 10 log₁₀(I₂/I₁)':'ΔL = '+(level+delta)+' − '+level+' = '+delta+' dB → I₂/I₁ = 10<sup>'+decimal(delta/10)+'</sup>';
  }else{
    content=[ref,level];
    const gain=10*Math.log10(2);
@@ -3154,7 +3189,7 @@ function sound6(kind,n,transfer){
     factor(transfer?'Iᴮ / Iᴬ|Iᴮ / Iᴬ':'Iᴮ / I inicial|Iᴮ / initial I',10**(level/10)/(transfer?2:1)),
     select6('Mayor intensidad|Greater intensity',level>gain?'B':'A',{A:'A|A',B:'B|B',equal:'Iguales|Equal'},n,'E28')];
    clue=()=>'A → '+level+' + 10 log₁₀(2)　 B → 2 · '+level;
-   detail=()=>'ΔLᴬ ≈ '+fmt6(gain)+' dB. ΔLᴮ = '+level+' dB → Iᴮ/I₁ = 10<sup>'+decimal(level/10)+'</sup>.'+(transfer?' Iᴮ/Iᴬ = (Iᴮ/I₁)/2.':'');
+   detail=()=>'Lᴬ = '+level+' + 10 log₁₀(2) ≈ '+fmt6(level+gain)+' dB. Lᴮ = 2 · '+level+' = '+2*level+' dB.<br>ΔLᴮ = '+level+' dB → Iᴮ/I₁ = 10<sup>'+decimal(level/10)+'</sup>.'+(transfer?' Iᴮ/Iᴬ = 10<sup>'+decimal(level/10)+'</sup> / 2 ≈ '+sci6(10**(level/10)/2)+'.':'');
  }
  return {content,prompt,inputs,clue,detail,theory:soundTheory,guide:()=>t('Localiza I en W/m² y L en dB. ¿Buscas una cantidad, un factor o una diferencia?','Locate I in W/m² and L in dB. Are you looking for a quantity, a factor or a difference?')};
 }
@@ -3191,20 +3226,32 @@ function growth6(kind,n,transfer){
    'Q(0) = '+q)+'. '+t('Objetivo mínimo','Minimum target')+' = '+decimal(target)+'. '+
  t('Supón ritmo relativo constante. Compara el modelo continuo con ','Assume constant relative growth. Compare the continuous model with ')+
  (money?t('intereses aplicados solo al cierre de cada año.','interest applied only at each year end.'):t('lecturas solo al cerrar cada periodo.','readings only at the end of each period.'));
+ const at=period=>natural?undefined:amount6(q,100+rate,period);
  const inputs=[select6('Ecuación para la meta M|Equation for target M',natural?'e':'a',{
    a:'M = Q₀ · (1 + r)ᵗ|M = Q₀ · (1 + r)ᵗ',e:'M = Q₀ · eᵏᵗ|M = Q₀ · eᵏᵗ',linear:'M = Q₀ · (1 + rt)|M = Q₀ · (1 + rt)',rate:'M = Q₀ · rᵗ|M = Q₀ · rᵗ'
  },n,v=>v==='rate'?'E22':v==='linear'?'E21':'model6'),
  transfer?measure6('Q₀|Q₀',q,'E17',2,true):natural?measure6('Factor en un día|One-day factor',a,'model6',2,true):measure6('Factor por periodo|Factor per period',a,'E22',2,true),
  timeField6(time),unit6(unit,n),exact6('Primer periodo completo N|First whole period N',end,'E31'),
- measure6('Q(N − 1)|Q(N − 1)',q*a**(end-1),'model6',2,true),measure6('Q(N)|Q(N)',q*a**end,'model6',2,true)];
+ measure6('Q(N − 1)|Q(N − 1)',q*a**(end-1),'model6',2,true,null,at(end-1)),measure6('Q(N)|Q(N)',q*a**end,'model6',2,true,null,at(end))];
  const claim=n%2===0;
  inputs.push(select6(claim?'¿Queda garantizado ese ritmo fuera del periodo estudiado?|Is this rate guaranteed beyond the study period?':'¿Basta el modelo para calcular dentro de sus supuestos?|Can we calculate within the assumptions of the model?',claim?'no':'yes',{yes:'Sí|Yes',no:'No|No'},n,'E32'));
  return {content:[q,rate,target,transfer],inputs,prompt,theory:growthTheory,
   guide:()=>t('Identifica la cantidad inicial y la unidad de t. Aísla la potencia. ¿Qué observación confirma tu respuesta?','Identify the initial value and time unit. Isolate the power. Which observation confirms your answer?'),
   note:()=>t('r es la tasa por periodo en forma decimal y k el coeficiente de t en el exponente natural. Usa valores sin redondear para comprobar el umbral.','r is the rate per period as a decimal and k the coefficient of t in the natural exponent. Check the threshold with unrounded values.'),
   clue:()=>model()+' → '+(transfer?'Q₀ = Q(1) / '+(natural?'e<sup>'+decimal(rate/100)+'</sup>':decimal(a)):'M / Q₀ = '+decimal(target)+' / '+q),
-  detail:()=>'t = ln('+decimal(target)+' / '+q+') / '+(natural?decimal(rate/100):'ln('+decimal(a)+')')+' ≈ '+fmt6(time,6)+
-   '. Q('+ (end-1)+') < '+decimal(target)+' ≤ Q('+end+'). '+t('La primera lectura válida requiere alcanzar la meta. El ritmo futuro tendría que justificarse.','The first qualifying reading must reach the target. Future growth would need justification.')};
+  detail:()=>{
+    const factor=natural?'e<sup>'+decimal(rate/100)+'</sup>':decimal(a);
+    const origin=natural&&transfer?'('+decimal(initial)+' / '+factor+')':decimal(q);
+    const setup=transfer?'Q(1) = Q₀ · '+factor+' → Q₀ = '+decimal(q*a)+' / '+factor+' ≈ '+fmt6(q)+'<br>':'';
+    const check=(i,j)=>{
+      const v=at(i),tie=v&&2n*(v.n*100n%v.d)===v.d;
+      return 'Q('+i+') = '+origin+' · '+(natural?'e<sup>'+decimal(rate/100)+' · '+i+'</sup>':factor+'<sup>'+i+'</sup>')+
+        (tie?' = '+fmt6(v.value,3)+' → '+answer6(inputs[j])+t(' (el 5 sube la centésima)',' (5 rounds the hundredths up)'):' ≈ '+answer6(inputs[j]));
+    };
+    return setup+'t = ln('+decimal(target)+' / '+origin+') / '+(natural?decimal(rate/100):'ln('+factor+')')+' ≈ '+fmt6(time,6)+'<br>'+
+      check(end-1,5)+'<br>'+check(end,6)+'<br>Q('+(end-1)+') < '+decimal(target)+' ≤ Q('+end+'). '+
+      t('Hay que alcanzar la meta. El ritmo futuro tendría que justificarse.','The target must be reached. Future growth would need justification.');
+  }};
 }
 const halfFormula='Q(t) = Q₀ · (1/2)<sup>t/H</sup>';
 const decayTheory=()=>models6+'　'+halfFormula+'<br>'+t('¿Qué queda tras perder un 18 %? El factor es 0,82. Con e, k es negativo. Para buscar t, divide ln(Q/Q₀) entre ln(a) o entre k. Cada intervalo H reduce a la mitad lo que queda. Con H = 9 h, 44 g pasan a 22 g en 9 h y a 11 g en 18 h.','What remains after an 18% loss? The factor is 0.82. With e, k is negative. To find t, divide ln(Q/Q₀) by ln(a) or by k. Each interval H halves the remainder. For H = 9 h, 44 g becomes 22 g after 9 h and 11 g after 18 h.');
@@ -3226,7 +3273,10 @@ function decay6(kind,n,transfer){
     ...(findLoss?[measure6('Pérdida total (%)|Total loss (%)',100*(1-a**span),'E29'),measure6('Restante (%)|Remaining (%)',100*a**span,'E29')]:
     [mass('Masa en el aire|Airborne mass',final),unit6('g',n,'gph'),exact6('Primer ciclo válido|First qualifying cycle',periods6(Math.log(threshold/100)/Math.log(a)),'E31')])];
    clue=()=>t('Por cada 100 g quedan ','For each 100 g, the amount left is ')+(100-loss)+' g.';
-   detail=()=>'Q('+span+') = '+q+' · '+decimal(a)+'<sup>'+span+'</sup> ≈ '+fmt6(final)+' g. '+t('Pérdida','Loss')+' = 100(1 − '+decimal(a)+'<sup>'+span+'</sup>) %.'+(findLoss?'':' N ≥ ln('+decimal(threshold/100)+') / ln('+decimal(a)+').');
+   detail=()=>'a = '+(findLoss?100-loss+' / 100':'1 − '+loss+' / 100')+' = '+decimal(a)+'. '+
+    (transfer?'Q₀ = Q(1) / a = '+decimal(q*a)+' / '+decimal(a)+' = '+q+' g.<br>':'')+'Q('+span+') = '+q+' · '+decimal(a)+'<sup>'+span+'</sup> ≈ '+fmt6(final)+' g.<br>'+
+    (findLoss?t('Resto','Remaining')+' = 100 · '+decimal(a)+'<sup>'+span+'</sup> ≈ '+fmt6(100*a**span)+' %. '+t('Pérdida','Loss')+' = 100(1 − '+decimal(a)+'<sup>'+span+'</sup>) ≈ '+fmt6(100*(1-a**span))+' %.':
+    'N ≥ ln('+decimal(threshold/100)+') / ln('+decimal(a)+') ≈ '+fmt6(Math.log(threshold/100)/Math.log(a),4)+'. '+t('Toma el primer entero que cumple la desigualdad.','Take the first integer that satisfies the inequality.'));
  }else if(kind==='time'){
    content=[q,k,goal,transfer];
    const time=Math.log(goal/q)/k;
@@ -3234,7 +3284,9 @@ function decay6(kind,n,transfer){
     t('¿Cuándo quedan ','When will ')+decimal(goal)+t(' g?',' g remain?')+(transfer?' '+t('Un sensor mide cada dos horas desde t = 0. ¿En qué hora detecta por primera vez esa masa o menos?','A sensor samples every two hours from t = 0. At what hour will it first detect this mass or less?'):'');
    inputs=[timeField6(time),unit6('h',n),...(transfer?[exact6('Hora de detección|Detection hour',2*periods6(time/2),'E31')]:[mass('Masa tras 1 h (g)|Mass after 1 h (g)',q*Math.exp(k))])];
    clue=()=>'e<sup>'+decimal(k)+'t</sup> = '+decimal(goal)+' / '+q;
-   detail=()=>decimal(k)+'t = ln('+decimal(goal)+' / '+q+'). '+t('Ambos lados son negativos.','Both sides are negative.')+(transfer?' '+t('Comprueba las horas pares.','Check even hours.'):'');
+   detail=()=>'t = ln('+decimal(goal)+' / '+q+') / ('+decimal(k)+') ≈ '+fmt6(time,4)+' h. '+t('Numerador y denominador son negativos.','Numerator and denominator are negative.')+
+    (transfer?' '+t('Primera hora par que alcanza el umbral','First even hour reaching the threshold')+' → '+(2*periods6(time/2)-2)+' < t ≤ '+2*periods6(time/2)+'.':
+    ' Q(1) = '+q+' · e<sup>'+decimal(k)+'</sup> ≈ '+fmt6(q*Math.exp(k))+' g.');
  }else if(kind==='half'){
    const time=h*(1+n%5)/2,target=q*(15+2*n)/100,answer=h*Math.log2(q/target);
    content=[q,h,time,target,transfer];
@@ -3242,7 +3294,7 @@ function decay6(kind,n,transfer){
     (transfer?'Q('+(2*h)+') = '+q/4+' g. '+t('Deduce H.','Infer H.'):'H = '+h+' h.')+' '+t('Estudia la masa en ','Find the mass at ')+'t = '+decimal(time)+' '+t('y el instante en que quedan ','and the time when ')+decimal(target)+t(' g.',' g remains.');
    inputs=[...(transfer?[mass('H (h)|H (h)',h,'E30')]:[]),mass('Vidas medias transcurridas|Half-lives elapsed',time/h,'E30'),mass('Masa (g)|Mass (g)',q*2**(-time/h),'E30'),mass('Instante (h)|Time (h)',answer,'E30')];
    clue=()=>(transfer?t('Una reducción a la cuarta parte son dos vidas medias.','A reduction to one quarter takes two half-lives.'):'t/H = '+decimal(time)+' / '+h);
-   detail=()=>'H = '+h+' h. Q = '+q+' · (1/2)<sup>'+decimal(time/h)+'</sup>. t = '+h+' · ln('+decimal(target/q)+') / ln(1/2).';
+   detail=()=>(transfer?'Q('+2*h+') / Q₀ = '+q/4+' / '+q+' = 1/4 = (1/2)² → H = '+2*h+' / 2 = '+h+' h.<br>':'')+'t/H = '+decimal(time)+' / '+h+' = '+decimal(time/h)+'. Q = '+q+' · (1/2)<sup>'+decimal(time/h)+'</sup>. t = '+h+' · ln('+decimal(target/q)+') / ln(1/2).';
  }else{
    const room=20+n%7,diff=60+n,b=(80+n%13)/100,lo=room+12+n%4,hi=room+36+n%9;
    const when=temp=>Math.log((temp-room)/diff)/Math.log(b);
@@ -3254,7 +3306,8 @@ function decay6(kind,n,transfer){
     ...(transfer?[mass('Fin (min)|End (min)',when(lo),'thermal6'),mass('Duración (min)|Duration (min)',when(lo)-when(hi),'thermal6')]:[])];
    theory=()=>t('El factor actúa sobre el exceso de temperatura respecto al ambiente. Si T = 15 + 50 · 0,7ᵗ, la taza empieza a 65 °C. Para llegar a 40 °C, 0,7ᵗ = (40 − 15)/50.','The factor acts on excess temperature above ambient. For T = 15 + 50 · 0.7ᵗ, the cup starts at 65 °C. To reach 40 °C, solve 0.7ᵗ = (40 − 15)/50.');
    clue=()=>'T − '+room+' = '+diff+' · '+decimal(b)+'<sup>t</sup>';
-   detail=()=>'t = ln((T − '+room+') / '+diff+') / ln('+decimal(b)+'). '+t('Se alcanza antes la temperatura más alta.','The higher temperature is reached first.');
+   detail=()=>'T(0) = '+room+' + '+diff+' = '+(room+diff)+' °C. t = ln((T − '+room+') / '+diff+') / ln('+decimal(b)+'). '+t('Se alcanza antes la temperatura más alta.','The higher temperature is reached first.')+
+    (transfer?' Δt ≈ '+fmt6(when(lo),5)+' − '+fmt6(when(hi),5)+' ≈ '+fmt6(when(lo)-when(hi))+' min.':'');
  }
  return {content,inputs,prompt,theory,clue,detail,guide:()=>t('Separa el valor inicial, lo que cambia y la unidad del tiempo. ¿Qué queda después de un periodo?','Separate the starting value, the changing quantity and the time unit. What remains after one period?')};
 }
@@ -3267,15 +3320,18 @@ const caseNames={
 const phases6=['Comprende|Understand','Calcula|Calculate','Representa|Plot','Analiza|Analyse','Concluye|Conclude'];
 const topics6=Object.keys(caseNames).map(k=>'6.4.'+k);
 topics6.forEach(k=>skills['6.4'].labels[k]=caseNames[k.slice(4)]);
-function series6(kind,n){
+function series6(kind,n,previous=false){
  const b=2+n%3;
  switch(kind){
  case 'cases':{
-   const q=10+2*n,last=q*b**4;
-   return [[0,1,2,4,5,6],[q,q*b,q*b*b,last,last+q*(5+n),last+q*(n%2?40+n:3+n)]];
+   const q=10+2*n,day4=q*b**(!previous&&[1,3,5,8,10].includes(n)?3:4);
+   const day5=day4+q*(5+n);
+   // New counts are increments. The former totals only reconstruct v7 history.
+   const day6=previous?day4+q*(n%2?40+n:3+n):day5+q*[2,35,3,33,16,6,26,5,35,9,10,30][n];
+   return [[0,1,2,4,5,6],[q,q*b,q*b*b,day4,day5,day6]];
  }
  case 'video':{
-   const speed=5-n%3,q=100+20*n,cut=2+(n+1)%3,peak=q*speed**cut;
+   const speed=5-n%3,q=100+20*n,cut=previous?2+(n+1)%3:[3,4,2,4,2,3,2,3,4,3,2,4][n],peak=q*speed**cut;
    return [sequence(cut+4,i=>i),[...sequence(cut+1,i=>q*speed**i),2*peak,peak*(16-n%4)/5,peak*(16-n%4)/4]];
  }
  case 'decay':{
@@ -3284,7 +3340,7 @@ function series6(kind,n){
  }
  case 'micro':{
    const ts=[0,1,2,3,4,5],q=30+10*n;
-   return [ts,ts.map(i=>q*b**i+(i===5&&n%3!==0?(n%2?-1:1)*q*(1+n):0))];
+   return [ts,ts.map(i=>q*b**i+(i===5&&(previous?n%3!==0:![0,4,8,11].includes(n))?(n%2?-1:1)*q*(1+n):0))];
  }
  case 'sound':{
    const levels=[-10,0,3+n,20,25+n,40];
@@ -3292,9 +3348,30 @@ function series6(kind,n){
  }
  }
 }
-function case6(kind,n){
- const [x,y]=series6(kind,n),last=x.length-1,sonic=kind==='sound',half=kind==='decay',cases=kind==='cases',video=kind==='video';
- const unit=cases?'d':half?'y':'h',gap=sonic?2+2*(n%2):1+n%(last-1);
+// Each group of four series per modality covers the four combinations of
+// target scale and panel order. Do not bind the reference to either choice.
+function panelPlan6(kind,n){
+ const slot=Math.floor(n/3),mode=n%3;
+ const seed=Object.keys(caseNames).indexOf(kind)*3+mode;
+ const plans=shuffle6([0,1,2,3],'panel#'+seed);
+ // Early sound series have no resolvable interior value on the linear axis.
+ if((kind==='sound'||kind==='video'&&mode===0)&&plans[0]<2){
+   const i=plans.findIndex(v=>v>=2);
+   [plans[0],plans[i]]=[plans[i],plans[0]];
+ }
+ return {logTarget:plans[slot]>=2,logFirst:!!(plans[slot]%2)};
+}
+function case6(kind,n,transfer=n%3===2,previous=false){
+ const [x,y]=series6(kind,n,previous),last=x.length-1,sonic=kind==='sound',half=kind==='decay',cases=kind==='cases',video=kind==='video';
+ const unit=cases?'d':half?'y':'h',plan=panelPlan6(kind,n);
+ const [lo,hi]=sonic?[-13,-8]:bounds5(y),linearMax=sonic?1e-8:massAxis5(y).max;
+ const values=sonic?x:y,originalGap=sonic?2+2*(n%2):1+n%(last-1);
+ const logTarget=previous?n%3!==1||values[originalGap]/linearMax<.06:plan.logTarget;
+ const logFirst=previous?(n+Object.keys(caseNames).indexOf(kind))%2===0:plan.logFirst;
+ const position=v=>100*(logTarget?(Math.log10(v)-lo)/(hi-lo):v/linearMax);
+ const usable=values.map((_,i)=>i).filter(i=>i>0&&i<last&&position(values[i])>=6&&position(values[i])<=94);
+ const gap=previous?originalGap:usable.includes(originalGap)?originalGap:usable[n%usable.length];
+ const archived=previous&&cases&&y[last]<y[last-1];
  const xLabel=()=>sonic?'I (W/m²)':'t ('+tr(units6[unit])+')';
  const yLabel=()=>tr({cases:'Q · Casos acumulados|Q · Cumulative cases',video:'Q · Vistas acumuladas|Q · Cumulative views',micro:'Q · Bacterias (recuento)|Q · Bacteria (count)',decay:'Q · Restante (%)|Q · Remaining (%)',sound:'L (dB)|L (dB)'}[kind]);
  const question=()=>tr({
@@ -3304,7 +3381,7 @@ function case6(kind,n){
   micro:'¿Encaja un único factor horario en todos los recuentos de población bacteriana?|Does one hourly factor fit every bacterial population count?',
   sound:'¿Cómo cambia el nivel al variar la intensidad? Compara lecturas con la misma referencia e I > 0.|How does level change with intensity? Compare readings with the same reference and I > 0.'
  }[kind]);
- const prompt=()=>t('Serie ','Series ')+(n+1)+' · '+t('datos matemáticos simulados','simulated mathematical data');
+ const prompt=()=>(previous?t('Histórica · ','Historical · '):'')+t('Serie ','Series ')+(n+1)+' · '+t('datos matemáticos simulados','simulated mathematical data');
  const probe=1+n%(last-1);
  const meaning={
   cases:['¿Qué mide la diferencia entre dos totales?|What does the difference between two totals measure?','new',{new:'Casos nuevos del intervalo|New cases during the interval',total:'Total final|Final total',factor:'Factor diario|Daily factor'}],
@@ -3326,7 +3403,7 @@ function case6(kind,n){
  const rates=sonic?[]:x.slice(1).map((_,i)=>daily(x,y,i));
  const firstRate=rates[0],endRate=rates.at(-1),cut=rates.findIndex(v=>Math.abs(v-firstRate)>1e-9);
  const calc=sonic?[
-  ['ΔL (dB)',2,y[2]-y[1],'E28'],['I₂/I₁',4,x[4]/x[3],'E28'],['log₁₀(I/I₀)',2,y[2]/10,'E08']
+  ['L[2] − L[1] (dB)',2,y[2]-y[1],'E28'],['I[4] / I[3]',4,x[4]/x[3],'E28'],['log₁₀(I[2]/I₀)',2,y[2]/10,'E08']
  ]:half?[
   ['Q/Q₀',gap,y[gap]/100,'E29'],['Δt',4,x[4]-x[3],'E30'],['log₁₀(Q)',last,Math.log10(y[last]),'E08']
  ]:[
@@ -3334,47 +3411,110 @@ function case6(kind,n){
   ['×',cases?3:last,rates[cases?2:last-1],'ratio6'],['log₁₀(Q)',gap,Math.log10(y[gap]),'E08']
  ];
  for(const [label,row,value,code] of calc)inputs.push(measure6(label+' · '+row+'|'+label+' · '+row,value,code,3));
- const [lo,hi]=sonic?[-13,-8]:bounds5(y);
- const linearMax=sonic?1e-8:massAxis5(y).max;
- const value=sonic?x[gap]:y[gap];
- // Avoid asking the learner to distinguish tiny fractions of a screen pixel.
- const logTarget=n%3!==1||value/linearMax<.06;
- const pos=100*(logTarget?(Math.log10(value)-lo)/(hi-lo):value/linearMax);
+ const value=values[gap],pos=position(value);
  const mark=position5(sonic?'Posición horizontal (%)|Horizontal position (%)':'Altura (%)|Height (%)',pos);
  mark.lens=true;
- const logFirst=(n+Object.keys(caseNames).indexOf(kind))%2===0;
- inputs.push(mark,select6(sonic?'¿Qué gráfica da igual distancia horizontal a factores iguales?|Which plot spaces equal factors equally on x?':'¿Dónde se ven factores iguales como saltos verticales iguales?|Where are equal factors equal vertical steps?',logFirst?'A':'B',{A:'A|A',B:'B|B'},n,'E25'));
- let evidence,pattern,graph,limit,model;
+ const logPanel=logFirst?'A':'B',ticks=decades5(lo,hi);
+ const seed=y.reduce((h,v)=>Math.imul(h^Math.round(v*100),16777619)>>>0,2166136261);
+ const index=(seed>>>16)%ticks.length,reference=ticks[index];
+ const tickLabel=v=>sonic?'10'+superscript6(Math.round(Math.log10(v)))+' W/m²':decimal(v);
+ const choices={};
+ for(const panel of ['A','B'])ticks.forEach((v,i)=>{choices[panel+i]=()=>panel+' · '+tickLabel(v)});
+ const reading=select6(sonic?'¿Qué panel separa por igual factores iguales de I y qué intensidad indica allí el rombo ◆?|Which panel spaces equal intensity factors equally and what intensity does its ◆ mark?':
+   '¿Qué panel separa por igual factores iguales de Q y qué valor indica allí el rombo ◆?|Which panel spaces equal factors of Q equally and what value does its ◆ mark?',
+   logPanel+index,choices,seed,v=>v[0]===logPanel?'axis6':'E25');
+ // Old drafts can display their previous letter, but still need a real reading.
+ if(previous){
+   reading.options.push(...['A','B'].map(k=>[k,()=>k+t(' · respuesta anterior',' · previous answer')]));
+   reading.evaluate=v=>v.length===1?'missing':v===reading.expected?'ok':reading.mistake(v);
+ }
+ inputs.push(mark,reading);
+ let evidence,pattern,graph,limit,model,reason;
  const more={up:'Mayor|Larger',down:'Menor|Smaller',equal:'Igual|Equal'};
  if(sonic){
    const f=x[gap]/x[gap-1],d=y[gap]-y[gap-1];
+   const threshold=previous?10:[8,12,10,6,14][(seed>>>10)%5];
+   reason=()=> 'ΔL = '+y[gap]+' − '+y[0]+' = '+(y[gap]-y[0])+' dB. '+y[gap]+' − '+y[gap-1]+' = '+d+' dB. '+
+     t('En ','In ')+logPanel+t(' cada década suma 10 dB y los puntos se alinean.',' each decade adds 10 dB, so the points align.');
    evidence=measure6('Cambio de nivel de la fila 0 a la '+gap+' (dB)|Level change from row 0 to '+gap+' (dB)',y[gap]-y[0],'E28',3);
-   pattern=select6('Salto desde la fila anterior a la '+gap+' frente a 10 dB|Step into row '+gap+' from the previous row compared to 10 dB',d>10?'up':d<10?'down':'equal',more,n,'E28');
-   graph=select6('¿En qué gráfica se alinean los puntos?|Which plot has aligned points?',logFirst?'A':'B',{A:'A|A',B:'B|B',both:'Ambas|Both'},n,'axis6');
+   pattern=select6('Salto desde la fila anterior a la '+gap+' frente a '+threshold+' dB|Step into row '+gap+' from the previous row compared to '+threshold+' dB',d>threshold?'up':d<threshold?'down':'equal',more,n,'E28');
+   graph=!previous&&seed%3===0?select6('¿Dónde cambia la separación horizontal al repetir un factor?|Where does horizontal spacing change when repeating a factor?',logFirst?'B':'A',{A:'A|A',B:'B|B',both:'Ambas|Both'},n,'axis6'):
+    select6('¿En qué gráfica se alinean los puntos?|Which plot has aligned points?',logFirst?'A':'B',{A:'A|A',B:'B|B',both:'Ambas|Both'},n,'axis6');
    model=()=>t('Al multiplicar I por ','Multiplying I by ')+fixed5(f)+t(' en la fila ',' at row ')+gap+t(' se suman ',' adds ')+d+' dB. '+t('Con x logarítmico los puntos se alinean. El eje lineal comprime las intensidades pequeñas. Esto no predice la sensación de volumen.','With log x the points align. Linear x compresses small intensities. This does not predict perceived loudness.');
  }else if(half){
    evidence=exact6('Vida media (años)|Half-life (years)',x[1],'E30');
    pattern=measure6('Vidas medias hasta la fila '+gap+'|Half-lives up to row '+gap,x[gap]/x[1],'E30',3);
-   const i=1+n%4,j=(i+2)%5;
+   const i=previous?1+n%4:1+(seed>>>11)%4,j=(i+2)%5;
+   reason=()=>'100 % → 50 %'+t(' en ',' in ')+x[1]+' '+tr(units6.y)+'. t/H = '+x[gap]+' / '+x[1]+' = '+x[gap]/x[1]+'. '+
+     t('La caída logarítmica es proporcional al tiempo. ','The log drop is proportional to time. ')+
+     (x[i+1]-x[i])+' '+tr(units6.y)+' '+t('frente a ','versus ')+(x[j+1]-x[j])+' '+tr(units6.y)+'.';
    graph=select6('Caída vertical en escala logarítmica de '+i+'→'+(i+1)+' frente a '+j+'→'+(j+1)+'|Vertical drop on log y from '+i+'→'+(i+1)+' compared with '+j+'→'+(j+1),
      x[i+1]-x[i]>x[j+1]-x[j]?'up':x[i+1]-x[i]<x[j+1]-x[j]?'down':'equal',more,n,'E30');
    model=()=>t('Cada ','Every ')+x[1]+t(' años queda la mitad. Del 100 % se pasa al 25 % en ',' years the amount halves. It falls from 100% to 25% in ')+x[2]+t(' años. La recta descendente con eje vertical logarítmico refleja ese factor. La conclusión presupone que no se incorpora material.',' years. The descending line on log y reflects that factor. This assumes no material is added.');
  }else{
    const ref=cases?rates.at(-2):firstRate;
+   const reverse=!previous&&!!((seed>>>6)%2);
+   const comparison=endRate>ref?'up':endRate<ref?'down':'equal';
+   reason=()=>(video?y[last]+' − '+y[last-1]+' = '+(y[last]-y[last-1])+'. ':'')+
+     rateStep(last)+'<br>'+rateStep(cases?last-1:1)+'<br>'+
+     t('La pendiente logarítmica se mantiene mientras se repite el factor por unidad de tiempo.','The log slope holds while the factor per time unit repeats.')+
+     ' '+rates.map(fixed5).join(' → ')+'.';
    evidence=video?exact6('Vistas nuevas durante la última hora|New views during the last hour',y[last]-y[last-1],'reading6'):
     measure6(cases?'Factor diario del último tramo|Daily factor over the last interval':'Último factor horario|Last hourly factor',endRate,'ratio6',3,true);
-   pattern=select6(cases?'Último factor diario frente al penúltimo|Last daily factor compared with the previous one':'Último factor frente al inicial|Final factor compared with the first',endRate>ref?'up':endRate<ref?'down':'equal',more,n,'E23');
+   pattern=select6(reverse?(cases?'Penúltimo factor diario frente al último|Previous daily factor compared with the last':'Factor inicial frente al último|First factor compared with the last'):
+     (cases?'Último factor diario frente al penúltimo|Last daily factor compared with the previous one':'Último factor frente al inicial|Final factor compared with the first'),
+     reverse?{up:'down',down:'up',equal:'equal'}[comparison]:comparison,more,n,'E23');
    graph=select6('En la gráfica con eje vertical logarítmico, ¿hasta qué instante se mantiene la pendiente inicial?|On the log y plot, how long does the initial slope last?',String(x[cut<0?last:cut]),Object.fromEntries(x.slice(1).map(v=>[v,v+'|'+v])),n,'E23');
    model=()=>t('El factor por unidad de tiempo es ','The factor per time unit is ')+fixed5(firstRate)+t(' hasta t = ',' through t = ')+x[cut<0?last:cut]+t(' y termina en ',' and ends at ')+fixed5(endRate)+'. '+
     (cases?t('Los nuevos casos del último día son ','New cases on the last day total ')+(y[last]-y[last-1])+'. ':video?t('Las vistas siguen subiendo con menor ritmo relativo. ','Views continue rising at a lower relative rate. '):t('Los recuentos permiten contrastar las pequeñas desviaciones. ','Counts allow us to test for small deviations. '))+
     (cut<0?t('La pendiente semilogarítmica se mantiene en estos datos. ','The semilog slope holds in these data. '):t('Cambia la pendiente semilogarítmica. ','The semilog slope changes. '))+
     (cases?t('Esta simulación no permite realizar pronósticos sanitarios.','This simulation cannot support health forecasts.'):t('Prolongar el patrón exigiría comprobar las condiciones.','Extending the pattern requires checking conditions.'));
  }
- const inside=n%2===1;
+ const inside=previous?n%2===1:!!((seed>>>23)%2);
  limit=select6(inside?(sonic?'¿Sirve la fórmula para I positiva con la misma referencia?|Can the formula be used for positive I with the same reference?':'¿Podemos comparar ritmos dentro de la tabla usando periodos iguales?|Can rates within the table be compared over equal periods?'):
  (sonic?'¿Permite L deducir exactamente cómo se percibe el sonido?|Does L determine exactly how sound is perceived?':'¿Basta el aspecto de una recta para garantizar el mismo modelo en el futuro?|Is a straight-looking plot enough to guarantee the same model in the future?'),inside?'yes':'no',{yes:'Sí|Yes',no:'No|No'},n,'E32');
+ if(!previous&&!sonic){
+   const when=inside?x[1+(seed%last)]:x[last]+1+seed%3;
+   limit=select6('¿Hay una observación en t = '+when+' que permita comprobar el modelo sin extrapolar?|Is there an observation at t = '+when+' to check the model without extrapolation?',inside?'yes':'no',{yes:'Sí|Yes',no:'No|No'},seed,'E32');
+ }
  inputs.push(evidence,pattern,graph,limit);
  const formula=()=>sonic?reference6(-12):half?halfFormula:t('× indica el factor por unidad de tiempo.','× means the factor per time unit.')+' (Q₂/Q₁)<sup>1/Δt</sup>';
+ function rateStep(i){
+   const dt=x[i]-x[i-1],ratio=y[i]/y[i-1];
+   const division=decimal(y[i])+' / '+decimal(y[i-1]);
+   const rate=rates[i-1],result=(Number(rate.toFixed(3))**dt===ratio?' = ':' ≈ ')+fmt6(rate,3);
+   if(dt===1)return division+result;
+   return t('Factor total','Total factor')+' · '+division+' = '+decimal(ratio)+'. '+
+    t('Por unidad de tiempo','Per time unit')+' · ('+division+')<sup>1/('+x[i]+' − '+x[i-1]+')</sup> = '+
+    (dt===2?'√'+decimal(ratio):decimal(ratio)+'<sup>1/'+dt+'</sup>')+result;
+ }
+ function tableSteps(){
+   if(sonic)return 'ΔL = '+y[2]+' − '+y[1]+' = '+(y[2]-y[1])+' dB.<br>'+
+    'I[4] / I[3] = 10<sup>'+decimal(y[4]/10-12)+'</sup> / 10<sup>'+decimal(y[3]/10-12)+'</sup> = 10<sup>'+decimal((y[4]-y[3])/10)+'</sup> ≈ '+fmt6(x[4]/x[3],3)+
+    '<br>log₁₀(I[2]/I₀) = '+y[2]+' / 10 = '+decimal(y[2]/10);
+   const v=y[calc[2][1]];
+   const changes=half?'Q/Q₀ = '+decimal(y[gap])+' / 100 ≈ '+fmt6(y[gap]/100,3)+
+     '. Δt = '+x[4]+' − '+x[3]+' = '+(x[4]-x[3])+' '+tr(units6.y):
+     (cases?'ΔQ = '+y[4]+' − '+y[3]+' = '+(y[4]-y[3]):rateStep(1))+'<br>'+rateStep(cases?3:last);
+   return changes+'<br>log₁₀('+decimal(v)+') ≈ '+fixed5(Math.log10(v));
+ }
+ function plotSteps(){
+   const raw=sonic?'10<sup>'+decimal(y[gap]/10-12)+'</sup>':decimal(value);
+   const ratio=logTarget?'(log₁₀('+raw+') − ('+lo+')) / ('+hi+' − ('+lo+'))':raw+' / '+(sonic?'10⁻⁸':decimal(linearMax));
+   return t('Posición','Position')+' ≈ 100 · '+ratio+' ≈ '+fmt6(pos)+' %.<br>'+
+    t('En ','In ')+logPanel+t(' cada salto principal multiplica por 10. Sigue el rombo hasta la marca ',' each major step multiplies by 10. Trace the diamond to the tick ')+tickLabel(reference)+'.';
+ }
+ function detail(step){
+   if(step===0)return xLabel()+' → '+yLabel()+'. '+(transfer?
+    ({cases:'('+y[3]+' − '+y[2]+') / (4 − 2)',video:y[2]+' / '+y[0]+' · Δt = 2 h',micro:y[3]+' / '+y[1]+' · Δt = 2 h',
+      sound:'ΔL = 10 log₁₀(1/10) = −10 dB',decay:'t/H = '+x[probe]+' / H'}[kind]):
+    ({cases:y[1]+' − '+y[0]+' = '+(y[1]-y[0]),video:y[probe]+' − '+y[0]+' = '+(y[probe]-y[0]),
+      micro:'Q(3) = '+y[3],decay:'100 − '+decimal(y[probe])+' = '+decimal(100-y[probe])+' %',sound:'log₁₀(1) = 0 → I/I₀ = 1'}[kind]));
+   if(step===1)return tableSteps();
+   if(step===2)return plotSteps();
+   return reason()+' '+(sonic?t('El modelo relaciona intensidad y nivel con una referencia fija.','The model relates intensity to level at a fixed reference.'):
+    t('Los datos solo cubren de t = 0 a t = ','The data only cover t = 0 through t = ')+x[last]+'.');
+ }
  const task=step=>[
   question(),
   t('Completa las celdas. Los cambios se miden desde la fila anterior.','Fill in the cells. Measure changes from the previous row.')+' '+precisionNote5(),
@@ -3392,28 +3532,30 @@ function case6(kind,n){
      const Y=sonic?chartAxis5(yLabel(),-10,40,[-10,0,10,20,30,40]):log?
        chartAxis5(yLabel(),power10(lo),power10(hi),decades5(lo,hi),true):{...massAxis5(y),label:yLabel()};
      const points=x.map((v,i)=>[v,y[i],i]).filter(p=>ready||p[2]!==gap);
+     const axis=sonic?X:Y;
+     const diamond=ready?null:{horizontal:sonic,value:log?reference:axis.ticks[(seed>>>8)%axis.ticks.length]};
      const place=!ready&&log===logTarget?{field:5,x:x[gap],horizontal:sonic,y:y[gap]}:null;
-     return '<div class="panel5"><b>'+id+'</b>'+plot(points,X,Y,null,X.min,{id,w:394,h:176,place,selected:r.selected[id]})+'</div>';
+     return '<div class="panel5"><b>'+id+'</b>'+plot(points,X,Y,null,X.min,{id,w:394,h:176,place,diamond,selected:r.selected[id]})+'</div>';
    }));
  }
  const focus={cases:'casos nuevos y acumulados|new and cumulative cases',video:'ritmo y vistas acumuladas|rate and cumulative views',micro:'regularidad por hora|hourly regularity',decay:'vida media y resto|half-life and remainder',sound:'intensidad y nivel|intensity and level'}[kind];
  const review=()=>[t('Distingo ','I distinguish ')+tr(focus),t('Cito valores de ','I quote values of ')+yLabel(),t('Explico la escala logarítmica de ','I explain the log scale for ')+(sonic?xLabel():yLabel()),sonic?t('Considero los límites de L','I consider the limits of L'):t('Indico un límite del modelo temporal','I give one limit of the time model')];
- return {content:[x,y],inputs,steps:[2,5,7,11],case:true,calc,gap,sonic,graphPair,xLabel,yLabel,task,formula,question,model,review,prompt,
+ return {content:[x,y],revision:!previous,archived,logPanel,inputs,steps:[2,5,7,11],case:true,calc,gap,sonic,graphPair,xLabel,yLabel,task,formula,question,model,review,prompt,
    theory:()=>sonic?soundTheory():t('Lee una fila como un par de medidas. Dos valores 8 y 32 separados por dos periodos dan un factor total 4 y un factor 2 por periodo. Una recta aparente se contrasta con cálculos.','Read a row as a pair of measurements. Values 8 and 32 two periods apart give an overall factor of 4 and a factor of 2 per period. Check an apparent straight line with calculations.'),
    guide:()=>formula(),
    clue:step=>[t('Fíjate en la primera medida de cada fila.','Look at the first measurement in each row.')+' '+xLabel(),formula()+' · '+t('Empieza por la fila ','Start with row ')+calc[0][1],
     !logTarget?t('Mide la fracción del recorrido desde cero.','Measure the fraction of the distance from zero.')+' 0 → '+decimal(linearMax):t('En el eje logarítmico calcula qué fracción de las décadas has recorrido.','On the log axis find the fraction of decades covered.')+' '+lo+' → '+hi,
     sonic?t('Compara el salto en dB con el de multiplicar I por diez.','Compare the step in dB with a tenfold increase in I.'):half?'H = '+x[1]:t('Contrasta con el primer factor.','Compare with the first factor.')+' ×'+firstRate][step],
-   detail:step=>[xLabel()+' → '+yLabel(),formula(),!logTarget?'100 · '+decimal(value)+' / '+decimal(linearMax):t('Posición en la escala logarítmica','Position on the log scale')+' = 100 · ('+fmt6(Math.log10(sonic?x[gap]:y[gap]),5)+' − ('+lo+')) / '+(hi-lo),sonic?reference6(-12):t('Factores por unidad de tiempo','Factors per time unit')+' · '+rates.map(fixed5).join(' → ')][step]};
+   detail};
 }
 function answer6(f){
- return f.options?f.options.find(([k])=>k===f.expected)[1]():f.precision==='sci'?sci6(f.expected):fmt6(f.expected,f.precision===3?3:2);
+ return f.options?f.options.find(([k])=>k===f.expected)[1]():f.precision==='sci'?sci6(f.expected):fmt6(f.rounded??f.expected,f.precision===3?3:2);
 }
 function register6(skill,names,make){
  for(const kind of names.split(' ')){
    const extra=kind==='cooling',investigation=skill==='6.4';
-   const build=n=>{
-     const transfer=n%3===2,a=make(kind,n,transfer);
+   const build=(n,previous=false)=>{
+     const transfer=n%3===2,a=make(kind,n,transfer,previous);
      const hints=(_,r)=>{
        const step=r?.step||0,from=a.steps?.[step-1]||0,to=a.steps?.[step]??a.inputs.length;
        if(step===4)return [];
@@ -3423,7 +3565,7 @@ function register6(skill,names,make){
      return {...a,kind,world:true,transfer,steps:a.steps||[],tools:['calculator'],hints};
    };
    family(skill,kind,sequence(6,i=>i),{id:'world.'+kind,tags:extra?'X':skills[skill].tags.replace('X',''),
-     difficulty:extra?4:3,generate:n=>n+3,limit:investigation?8:20,build});
+     difficulty:extra?4:3,generate:n=>n+3,limit:investigation?8:20,build,previous:investigation?n=>build(n,true):null});
  }
 }
 register6('6.1','level intensity factor double',sound6);
@@ -3509,15 +3651,26 @@ function worldWork(a,r,results,next,nextLabel){
  const heading='<div class="between">'+back(6)+'<h1>'+title(s)+'</h1>'+tags(a.tags)+'</div><div class="between">'+btn('skill/'+s.id,t('Ver recorrido','View path'))+
  '<span class="eyebrow">'+tr(stages[r.stage])+' · '+(a.transfer?t('Transferencia','Transfer'):r.stage===0?t('Guiada','Guided'):t('Autónoma','Independent'))+'</span>'+
  (calc?btn('showCalc',t('Calculadora','Calculator')):'<small>'+t('Sin calculadora','No calculator')+'</small>')+'</div>';
+ if(a.archived){
+   const ref=r.reflection;
+   return '<div class="world lens stack">'+heading+'<section class="stack box"><h2>'+title6+' · '+a.prompt()+'</h2>'+
+    '<div class="notice">'+t('Archivo de la versión anterior. Los acumulados de esta serie disminuían por un error. No la uses como modelo. Conservamos tus respuestas y el progreso acreditado.','Archived from the previous version. The cumulative totals decreased in error. Do not use this series as a model. Your answers and earned credit are preserved.')+'</div>'+
+    '<b>'+tr(phases6[step])+' · '+tr(levels[progress(s).level])+'</b>'+
+    (ref.draft?'<p style="white-space:pre-wrap;overflow-wrap:anywhere">'+esc(ref.draft)+'</p>':'')+
+    '<details><summary>'+t('Mis respuestas anteriores','My previous answers')+'</summary><div class="notes">'+a.inputs.map((f,i)=>{
+      const v=r.answers[i];return v?'<span>'+tr(f.label)+' · '+(f.options?f.options.find(([k])=>k===v)[1]():esc(v))+'</span>':'';
+    }).join('')+'</div></details>'+btn('replaceCase',t('Abrir una serie corregida','Open a corrected series'),'primary')+'</section></div>';
+ }
  const theory='<details class="theory" '+(r.stage===0&&step===0?'open':'')+'><summary>'+t('Idea y ejemplo','Idea and example')+'</summary>'+a.theory()+'</details>';
  let body;
  if(phase){
    const table=table6(a,r,results);
    body='<div class="between"><h2>'+title6+'</h2><small>'+a.prompt()+'</small></div><div class="phases">'+phases6.map((v,i)=>'<span class="'+(step===i?'selected':step>i?'good':'')+'">'+(i+1)+' · '+tr(v)+'</span>').join('')+'</div>'+
     (step===0?theory:'')+'<div class="between"><b>'+a.task(step)+'</b></div>'+
+    (step===2&&a.legacy&&/^[AB]$/.test(r.answers[6])?'<small>'+t('Conservamos tu letra. Completa la lectura del rombo para continuar.','We kept your letter. Complete the diamond reading to continue.')+'</small>':'')+
     (a.sonic||step===1||step===0&&r.stage===0?'<div>'+a.formula()+'</div>':'')+
     (final?reflectionPanel6(a,r)+'<details><summary>'+t('Consultar tabla, gráficas y respuestas','View table, plots and answers')+'</summary>'+table+a.graphPair(r)+
-      '<div class="notes">'+a.inputs.map((f,i)=>'<span>'+tr(f.label)+' · '+(f.options?answer6(f):esc(r.answers[i]))+'</span>').join('')+'</div>'+'</details>':
+      '<div class="notes">'+a.inputs.map((f,i)=>'<span>'+tr(f.label)+' · '+(f.options&&r.answers[i]?f.options.find(([k])=>k===r.answers[i])[1]():esc(r.answers[i]))+'</span>').join('')+'</div>'+'</details>':
      step===1?table:(step>=2?a.graphPair(r):'')+'<div class="grid two">'+table+'<div class="stack">'+controls()+'</div></div>');
  }else{
    body='<h2>'+title6+'</h2>'+theory+'<div class="theory">'+a.prompt()+'</div>'+
@@ -3542,7 +3695,7 @@ const bank=new Map();
 function instance(f,params){
  if(f.build){
    const activity=f.build(params);
-   const key=f.id+':'+encodeURIComponent(JSON.stringify(activity.content));
+   const key=f.id+(activity.revision?':r2:':':')+encodeURIComponent(JSON.stringify(activity.content));
    return {...f,...activity,key,params};
  }
   const key=f.key?f.key(params):f.template?identity(f.identity,params.filter(v=>v!=='x'),String(params.indexOf('x'))):
@@ -3560,7 +3713,7 @@ function previousInstance(f,n){
  return instance({...f,build:f.previous,legacy:true},n);
 }
 const previousInitial=new Map();
-for(const f of families.filter(f=>f.previous))for(let n=0;n<(f.skill==='4.4'||f.skill.startsWith('5.')?f.params.length:3);n++){
+for(const f of families.filter(f=>f.previous))for(let n=0;n<(f.skill==='4.4'||f.skill==='6.4'||f.skill.startsWith('5.')?f.params.length:3);n++){
  const a=previousInstance(f,n);
  if(!bank.has(a.key))previousInitial.set(a.key,a);
 }
@@ -3616,6 +3769,10 @@ function validAttempt(results){
 // submissions and drafts always use the stricter rounding rule.
 function reviewResults(a,r,records=state.records){
  const result=assess(a,r.answers);
+ // The old two-letter question is grandfathered only after passing that step.
+ if(a.case&&a.legacy&&r.step>2&&r.answers[6]===a.logPanel)result[6]='ok';
+ // Only already certified work may retain the former symmetric boundary.
+ if(a.world&&r.order)return result.map((code,i)=>code!=='ok'&&a.inputs[i].previouslyAccepted?.(r.answers[i])?'previousPrecision':code);
  // R3: honour the published tolerance only in an already completed review.
  if(a.variants[0]==='5.3.points'&&r.order&&result[1]==='E25'&&
     Math.abs(val(r.answers[1])-a.inputs[1].expected)<=2.5)result[1]='previousPrecision';
@@ -3753,7 +3910,7 @@ function validate(data){
      const [id,n]=r.source,f=families.find(f=>f.id===id&&!f.legacy&&(f.skill[0]==='1'||f.generate));
      requireValid(f&&Number.isInteger(n)&&n>=3&&n<=reserveLimit(f));
      let rebuilt=reserveInstance(f,n);
-     if(rebuilt.key!==r.key&&f.previous)rebuilt={...previousInstance(f,f.skill==='4.4'||f.skill.startsWith('5.')?f.generate(n):n),source:[id,n]};
+     if(rebuilt.key!==r.key&&f.previous)rebuilt={...previousInstance(f,f.skill==='4.4'||f.skill==='6.4'||f.skill.startsWith('5.')?f.generate(n):n),source:[id,n]};
      requireValid(rebuilt.key===r.key&&(!a||a.source?.[0]===id&&a.source[1]===n));
      a=rebuilt;restored.set(a.key,a);
    }else{
@@ -3771,6 +3928,7 @@ function validate(data){
    requireValid([r.open,r.error,r.checked].every(v=>typeof v==='boolean')&&(!r.open||r.help>0));
    validateAnswers(a,r.answers);
    const result=reviewResults(a,r,data.records).map(code=>code==='previousPrecision'?'ok':code);
+   if(a.world&&!r.order&&r.checked&&r.error&&correct(result))r.checked=false;
    // A v5 draft may still carry an E19 for a decimal accepted now.
    // Preserve the answers and error history, and let the learner resubmit.
    if((a.id==='solve.different'||a.legacy&&a.id==='solve.pair')&&r.checked&&!r.order&&r.error&&correct(result)){
@@ -3879,7 +4037,7 @@ function summary(){
  <div>${t('Dominio fundamental','Core mastery')}<strong>${n} / ${core.length}</strong>${t('destrezas autónomas','independent skills')}</div></div>`;
 }
 function recommendation(){
- const last=state.records.findLast(r=>!r.order&&r.help!==3&&bank.get(r.key).tags!=='X'&&!(bank.get(r.key).legacy&&(bank.get(r.key).skill==='4.4'||bank.get(r.key).visual)));
+ const last=state.records.findLast(r=>!r.order&&!bank.get(r.key).archived&&r.help!==3&&bank.get(r.key).tags!=='X'&&!(bank.get(r.key).legacy&&(bank.get(r.key).skill==='4.4'||bank.get(r.key).visual)));
  if(last)return bank.get(last.key);
  for(const s of core){
    const p=progress(s);
@@ -3966,7 +4124,7 @@ function chooseWorld(id,stage,prior,variant){
  if(!prior){
    const draft=state.records.findLast(r=>{
      const a=bank.get(r.key);
-     return !r.order&&r.help<3&&a.skill===id&&(variant?a.variants.includes(variant):a.tags!=='X')&&(a.case||r.stage===stage);
+     return !r.order&&!a.archived&&r.help<3&&a.skill===id&&(variant?a.variants.includes(variant):a.tags!=='X')&&(a.case||r.stage===stage);
    });
    if(draft)return bank.get(draft.key);
  }
@@ -3974,7 +4132,7 @@ function chooseWorld(id,stage,prior,variant){
  const order=variant?[variant]:topics.slice().sort((a,b)=>priority(a)-priority(b));
  for(const k of order){
    const fresh=available(id).filter(a=>a.variants.includes(k)&&!record(a.key));
-   const preferred=fresh.find(a=>a.case?stage===2?a.transfer:!a.transfer:a.params%3===stage);
+   const preferred=fresh.find(a=>a.case?a.transfer===(stage===2):a.params%3===stage);
    if(preferred)return preferred;
    if(stage===2){
      const f=families.find(f=>f.variants[0]===k);
@@ -4343,6 +4501,11 @@ document.addEventListener('click',e=>{
  if(!action)return;
  const [cmd,id,index]=action.split('/'),r=current();
  switch(cmd){
+   case 'replaceCase':{
+     const a=chooseWorld('6.4',r.stage,r,'6.4.cases');
+     if(a)start(a,r.stage);else go('skill/6.4');
+     break;
+   }
    case 'custom5':refresh('#custom5');break;
    case 'reset5':{
      const id=state.route.slice(5),{index,mode}=active5();

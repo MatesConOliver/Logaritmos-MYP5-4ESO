@@ -2,6 +2,8 @@
 from collections import Counter, defaultdict
 from pathlib import Path
 from math import ceil, log, log10, exp, isclose
+from fractions import Fraction as F
+import re
 import argparse
 import json
 import shutil
@@ -11,8 +13,10 @@ from playwright.sync_api import sync_playwright
 root = Path(__file__).resolve().parents[1]
 url = 'https://offline.test/logaritmosMYP5.html'
 base = '074f9d1839dd4871dba347bf0c6a65c992e645db'
+published = '5f86589afe6dc407f59c0f1f104368d87b24f61f'
 parser = argparse.ArgumentParser()
 parser.add_argument('--screens', type=Path)
+parser.add_argument('--revision-screens', type=Path)
 args = parser.parse_args()
 
 
@@ -20,7 +24,11 @@ def compare(a, b):
     return 'up' if a > b else 'down' if a < b else 'equal'
 
 
-def investigation(kind, data, n, gap, letter, linear_max):
+def investigation(row):
+    # Recover the log panel from the axes and the reference from its drawn position.
+    # The task number and target panel are not a proxy for the reading.
+    kind, data, n, gap, letter, linear_max = (row[k] for k in ('kind','data','n','gap','letter','linearMax'))
+    labels = row['labels']
     x, y = data
     last = len(x)-1
     assert all(a < b for a, b in zip(x, x[1:]))
@@ -30,7 +38,11 @@ def investigation(kind, data, n, gap, letter, linear_max):
                    for i, level in zip(x, y))
         start = ['ref', 'i', y[2]-y[1], x[4]/x[3], log10(x[2]*1e12)]
         pos = 20*log10(x[gap]*1e13)
-        end = [y[gap]-y[0], compare(y[gap]-y[gap-1], 10), letter]
+        threshold = int(re.search(r'frente a (\d+) dB', labels[8])[1])
+        aligned = labels[9].startswith('¿En qué gráfica se alinean')
+        end = [y[gap]-y[0], compare(y[gap]-y[gap-1], threshold),
+               letter if aligned else {'A':'B', 'B':'A'}[letter]]
+        low, high = -13, -8
     else:
         from math import floor
         low, high = floor(log10(min(y))), ceil(log10(max(y)))
@@ -41,13 +53,18 @@ def investigation(kind, data, n, gap, letter, linear_max):
             h = x[y.index(y[0]/2)]
             assert all(isclose(q, 100*2**(-t/h)) for t, q in zip(x, y))
             start = ['lost', 'y', y[gap]/y[0], x[4]-x[3], log10(y[last])]
-            i = 1+n%4
-            j = (i+2)%5
+            i, ii, j, jj = map(int, re.findall(r'\d+', labels[9]))
+            assert ii == i+1 and jj == j+1
             end = [h, x[gap]/h, compare(y[i]/y[i+1], y[j]/y[j+1])]
         else:
             change = next((i for i, f in enumerate(rates) if not isclose(f, rates[0])), last)
             if kind == 'cases':
                 assert len(set(b-a for a, b in zip(x, x[1:]))) > 1
+                assert all(isinstance(q, int) and q >= 0 for q in y)
+                assert all(b-a >= 0 for a,b in zip(y,y[1:])), y
+                assert int(re.search(r'último día son (\d+)', row['model'])[1]) == y[-1]-y[-2]
+                if n == 0:
+                    assert y == [10,20,40,160,210,230] and rates[-1] < rates[-2]
                 start = ['new', 'd', y[4]-y[3], rates[2], log10(y[gap])]
                 end = [rates[-1], compare(rates[-1], rates[-2]), x[change]]
             else:
@@ -58,18 +75,27 @@ def investigation(kind, data, n, gap, letter, linear_max):
                     assert all(a > b > 1 for a, b in zip(rates[change-1:], rates[change:]))
                 end = [y[-1]-y[-2] if video else rates[-1],
                        'equal' if isclose(rates[-1], rates[0]) else compare(rates[-1], rates[0]), x[change]]
+    if kind in ('micro','video','cases') and labels[8].startswith(('Penúltimo','Factor inicial')):
+        end[1] = {'up':'down','down':'up','equal':'equal'}[end[1]]
     if n%3 == 2:
         start[0] = dict(cases='mean', video='ratio', micro='ratio', sound='lower', decay='cycles')[kind]
     if linear_max:
         pos = 100*(x[gap] if kind == 'sound' else y[gap])/linear_max
-    return start+[pos, letter]+end+['yes' if n % 2 else 'no']
+    idx = row['fraction']*(high-low)
+    assert isclose(idx,round(idx),abs_tol=1e-8)
+    value = 10**(low+round(idx))
+    displayed = ('10'+str(low+round(idx)).translate(str.maketrans('-0123456789','⁻⁰¹²³⁴⁵⁶⁷⁸⁹'))+' W/m²'
+                 if kind=='sound' else f'{value:g}' if value < 100000 else str(value))
+    reading = row['readings'][letter+' · '+displayed.replace('.',',')]
+    inside = labels[10].startswith('¿Sirve') if kind=='sound' else int(re.search(r't = (\d+)',labels[10])[1]) in x
+    return start+[pos, reading]+end+['yes' if inside else 'no']
 
 
 def solve(row):
     # No answer keys, HTML solution functions, hints or checks are used to solve.
     k, d, n, transfer = (row[i] for i in ('kind', 'data', 'n', 'transfer'))
     if row['skill'] == '6.4':
-        return investigation(k, d, n, row['gap'], row['letter'], row['linearMax'])
+        return investigation(row)
     if k == 'level':
         ref, ratio = d
         value = ratio * 10**ref
@@ -91,7 +117,7 @@ def solve(row):
         q, rate, goal, recover = d
         assert recover == transfer
         natural = k == 'algae'
-        factor = exp(rate/100) if natural else (100+rate)/100
+        factor = exp(rate/100) if natural else F(100+rate,100)
         time = log10(goal/q)/log10(factor)
         periods = 1
         while q*factor**periods < goal and not isclose(q*factor**periods, goal, rel_tol=1e-14):
@@ -131,8 +157,14 @@ def catalogue(js):
           const graph=a.case?a.graphPair({step:2,selected:{}}):'';
           const dom=document.createElement('div');dom.innerHTML=graph;
           const svg=dom.querySelector('[data-place]');
+          const plots=[...dom.querySelectorAll('.chart > svg')];
+          const log=plots.find(el=>el.getAttribute('aria-label').includes('log₁₀'));
+          const matrix=log?.querySelector('.reading6').getAttribute('transform').slice(10,-1).split(' ').map(Number);
           rows.push({key:a.key,kind:a.kind,skill:a.skill,data:a.content,n:a.params,
-            transfer:a.transfer,extra:a.tags==='X',gap:a.gap,letter:[...dom.querySelectorAll('.chart svg')].find(el=>el.getAttribute('aria-label')?.includes('log₁₀'))?.closest('[data-chart]').dataset.chart,
+            transfer:a.transfer,extra:a.tags==='X',gap:a.gap,letter:log?.closest('[data-chart]').dataset.chart,
+            target:svg?.closest('[data-chart]').dataset.chart,labels:a.inputs.map(f=>tr(f.label)),
+            fraction:log?(a.sonic?matrix[0]/394:1-matrix[1]/176):null,
+            model:a.case?a.model():'',readings:a.case?Object.fromEntries(a.inputs[6].options.map(([k,text])=>[text(),k])):null,
             linearMax:!svg||svg.getAttribute('aria-label').includes('log₁₀')?null:a.sonic?1e-8:
               Number([...svg.querySelectorAll('text[text-anchor=end]')].at(-1).textContent),
             options:a.inputs.map(f=>f.options?.map(([v])=>v))});
@@ -142,6 +174,18 @@ def catalogue(js):
     keys, positions, answers = set(), defaultdict(set), {}
     assert len(rows) == 13*24+5*12
     assert {bool(r['linearMax']) for r in rows if r['skill']=='6.4'} == {False, True}
+    for kind in ('cases','video','sound','micro','decay'):
+        series=[r for r in rows if r['kind']==kind]
+        assert len(series)==12 and sum(r['transfer'] for r in series)==4
+        for group in (series,[r for r in series if r['transfer']]):
+            counts=Counter((r['target'],r['letter']) for r in group)
+            assert len(counts)==4 and len(set(counts.values()))==1, (kind,counts)
+        if kind=='cases':
+            totals=[r['data'][1] for r in series]
+            assert {compare(q[-1]*q[-3],q[-2]**2) for q in totals} == {'up','down'}
+        assert len(set(round(r['fraction'],4) for r in series))>=3
+        assert all(len(set(solve(r)[i] for r in series))>=2 for i in (8,9,10))
+    print('PASS R1 12 cumulative series, R2 all 60 panel readings including 20 transfers')
     for row in rows:
         k, n = row['kind'], row['n']
         assert row['key'] not in keys
@@ -151,7 +195,7 @@ def catalogue(js):
         for i, (options, result) in enumerate(zip(row['options'], ans)):
             if options:
                 positions[k, i].add(options.index(str(result)))
-        answers[row['key']] = [str(x) for x in ans]
+        answers[row['key']] = [str(float(x)) if isinstance(x,F) else str(x) for x in ans]
     assert all(len(s) > 1 for s in positions.values()), positions
     js("""answers=>{
       for(const f of families.filter(f=>f.skill[0]==='6')){
@@ -306,6 +350,185 @@ def migration(context, page):
     print('PASS authentic main v6 → v7, 5 events, 7 reserve drafts, settings, labs and pending route')
 
 
+def rounding_cases(js):
+    rows = js("""()=>['bacteria','views','interest'].flatMap(kind=>sequence(24,n=>{
+        const a=growth6(kind,n,n%3===2);
+        return [kind,n,...a.content.slice(0,3)];
+    }))""")
+    ties = []
+    for kind, n, q, rate, goal in rows:
+        f, period = F(100+rate,100), 0
+        while q*f**period < F(str(goal)):
+            period += 1
+        for i, t in [(5,period-1),(6,period)]:
+            v = q*f**t
+            if (v*100).denominator == 2:
+                low = int(v*100)
+                ties.append([kind,n,i,str(low/100),str((low+1)/100),str(v),str(float(v)),str(low+1)+'e-2'])
+    assert [(k,n) for k,n,*_ in ties] == (
+        [('bacteria',i) for i in [5,8,12,16,18,20,22]]+[('views',i) for i in [3,9,13,17,21]])
+    return ties
+
+
+def published_save(context, page):
+    """Reproduce the reviewed defects and exercise the real published v7 format."""
+    old = context.new_page()
+    prior = subprocess.check_output(['git', 'show', published+':logaritmosMYP5.html'], cwd=root)
+    old.route(url, lambda route: route.fulfill(body=prior,content_type='text/html'))
+    old.goto(url)
+    ties = rounding_cases(old.evaluate)
+    assert old.evaluate("""ties=>{
+      state=fresh();const bad=[];let copies=0,transfers=0;
+      const guess=a=>{
+        const [x,y]=a.content,v=a.sonic?x[a.gap]:y[a.gap];
+        const lo=a.sonic?-13:Math.floor(Math.log10(Math.min(...y)));
+        const hi=a.sonic?-8:Math.max(lo+2,Math.ceil(Math.log10(Math.max(...y))));
+        return [String(100*(Math.log10(v)-lo)/(hi-lo)),a.task(2).match(/gráfica (A|B)/)[1]];
+      };
+      for(const kind of Object.keys(caseNames))for(let i=0;i<12;i++){
+        const a=case6(kind,i),y=a.content[1];
+        if(kind==='cases'&&y.at(-1)<y.at(-2))bad.push(i);
+        if(guess(a).every((v,j)=>checkField(a.inputs[5+j],v,[])==='ok')){
+          copies++;if(i%3===2)transfers++;
+        }
+      }
+      for(const [k,n,i,low,high] of ties){
+        const f=growth6(k,n,n%3===2).inputs[i];
+        if([low,high].some(v=>checkField(f,v,[])!=='ok'))throw Error(k+n);
+      }
+      if(!case6('cases',0).model().includes('-20')||case6('video',0).detail(1).includes('500 / 100')||
+         case6('sound',0).calc[1][0]!=='I₂/I₁'||answer6(growth6('bacteria',8,true).inputs[5])!=='1769,62')return false;
+      // Other stages use the old app's solutions solely to build authentic history.
+      state=fresh();
+      for(const level of [1,2,3]){
+        const a=choose('6.4',2);start(a,2);
+        const r=current(),values=a.inputs.map(f=>String(f.expected));
+        values.splice(5,2,...guess(a));
+        a.steps.forEach((end,i)=>{
+          const start=a.steps[i-1]||0;
+          r.answers.splice(start,end-start,...values.slice(start,end));
+          main.querySelector('form').requestSubmit();
+          if(r.step!==i+1)throw Error('old shortcut');
+        });
+        r.reflection.draft='Prueba de la versión anterior';
+        main.querySelector('form').requestSubmit();
+        r.reflection.checks.fill(true);main.querySelector('form').requestSubmit();
+        if(progress(skills['6.4']).level!==level)return false;
+      }
+      return String(bad)==='0,2,4,6,8,10'&&copies===49&&transfers===20;
+    }""", ties)
+    print('PASS reproduced 5f86589 R1–R4, 49/60, 20/20, recommended mastery and 12 ties')
+    profile, events, snapshots = old.evaluate("""ties=>{
+      state=fresh();
+      let order=0;
+      const add=(a,steps,complete)=>{
+        bank.set(a.key,a);
+        const answers=a.inputs.map(f=>String(f.expected)),end=a.case?a.steps[steps-1]||0:answers.length;
+        const r={key:a.key,stage:a.transfer?2:1,step:steps,answers:answers.map((v,i)=>i<end?v:''),
+          checked:complete,order:complete?++order:0,help:0,error:false,open:false,calc:['3','2'],
+          ...(a.source?{source:a.source}:{})};
+        if(a.case){
+          r.reflection=reflection6();r.selected={};
+          if(steps>=2)r.selected={A:'0-0'};
+          if(steps===4)r.reflection={draft:'Mi conclusión · '+a.id,seen:true,checks:[true,true,complete,complete]};
+          if(steps===2){r.answers[5]='12,';r.answers[6]=answers[6];r.help=2;r.open=true;r.error=true}
+          if(steps===1)r.answers[2]='1/';
+        }
+        state.records.push(r);return r;
+      };
+      for(const f of families.filter(f=>f.skill==='6.4'))for(let n=0;n<12;n++){
+        const a=n<6?instance(f,n):reserveInstance(f,n-3);
+        const done=n===0||n===7;
+        add(a,done?4:n===8?2:n%5,done);
+      }
+      for(const [k,n,i,low] of ties){
+        const f=families.find(f=>f.id==='world.'+k);
+        const a=n<6?instance(f,n):reserveInstance(f,n-3);
+        add(a,0,true).answers[i]=low;
+      }
+      const partial=state.records.find(r=>r.key.startsWith('world.video:')&&r.source&&r.step===2);
+      go('work/'+partial.key);
+      validate(structuredClone(state));
+      return [state,events(),state.records.map(r=>bank.get(r.key).content)];
+    }""", ties)
+    old.close()
+    page.reload()
+    js = page.evaluate
+    assert len(profile['records']) == 72 and profile['version']==7
+    assert js('state')==profile and js('events()')==events
+    assert js('state.records.map(r=>bank.get(r.key).content)')==snapshots
+    assert js("""()=>{
+      if(issue||progress(skills['6.4']).level!==3)return false;
+      const copy=structuredClone(state);
+      copy.records=copy.records.filter(r=>r.order>0&&r.order<=3);
+      copy.route='home';state=validate(copy);
+      return progress(skills['6.4']).level===2;
+    }""")
+    page.reload()
+    assert js('state')==profile
+    assert js("current().help===2&&current().error&&current().answers[5]==='12,'")
+    assert js("reviewResults(bank.get(current().key),current())[6]==='missing'")
+    assert 'Completa la lectura del rombo' in page.locator('main').inner_text()
+    assert js("state.records.filter(r=>bank.get(r.key).archived).length===6")
+    assert js("""()=>state.records.filter(r=>r.order&&!bank.get(r.key).case).every(r=>
+      reviewResults(bank.get(r.key),r).includes('previousPrecision')&&work(r).includes('tolerancia anterior'))""")
+    js("go('work/'+state.records.find(r=>bank.get(r.key).archived).key)")
+    assert 'Archivo de la versión anterior' in page.locator('main').inner_text()
+    assert '-20' not in page.locator('main').inner_text() and not page.locator('main form').count()
+    revision_shot(page,'R1-historico')
+    page.locator('[data-action=replaceCase]').click()
+    assert js("!bank.get(current().key).legacy&&current().answers.every(v=>!v)&&progress(skills['6.4']).level===3")
+    js("go('work/'+state.records.find(r=>bank.get(r.key).kind==='video'&&r.step===4&&!r.order).key)")
+    assert js("current().reflection.seen&&current().reflection.checks.join()==='true,true,false,false'")
+    page.reload()
+    assert page.locator('#draft6').input_value() == 'Mi conclusión · world.video'
+    revision_shot(page,'R2-recuperacion-v7')
+    print('PASS v7 history 60 cases + 12 credited ties, drafts, selections, archive, recovery and mastery')
+
+
+def revision_shot(page, name):
+    if args.revision_screens:
+        args.revision_screens.mkdir(parents=True,exist_ok=True)
+        page.screenshot(path=args.revision_screens/(name+'.png'),full_page=True)
+
+
+def precision_and_steps(page):
+    js = page.evaluate
+    ties = rounding_cases(js)
+    assert js("""ties=>{
+      for(const lang of ['es','en']){
+        state.lang=lang;
+        for(const [k,n,i,low,high,fraction,exact,sci] of ties){
+          const a=growth6(k,n,n%3===2),f=a.inputs[i],ok=v=>checkField(f,v,[])==='ok';
+          const correct=lang==='es'?high.replace('.',','):high;
+          if(ok(low)||ok(low.replace('.',','))||!ok(high)||!ok(high.replace('.',','))||
+             !ok(fraction)||!ok(sci)||!ok(exact)||!ok(String(Number(exact)-.001))||
+             ok(String(Number(low)-.001))||answer6(f)!==correct||!a.detail().includes(correct))throw Error(k+n);
+        }
+        for(const f of families.filter(f=>f.skill[0]==='6'))for(let n=0;n<=f.limit+3;n++){
+          const a=instance(f,n);
+          for(let step=0;step<(a.case?4:1);step++){
+            const [general,clue,full]=a.hints(null,{step});
+            const details=a.detail(step);
+            if(!details||!full.includes(details)||/undefined|NaN|Infinity|[.,][0-9]{9}/.test(full))throw Error(a.id+n+full);
+            if(a.case&&(full.includes(a.model())||general.includes(details)||clue.includes(details)))throw Error('leak');
+            if(a.case&&step===1&&!details.includes('log₁₀('))throw Error('table');
+            if(a.case&&step===2&&!details.includes(lang==='es'?'rombo':'diamond'))throw Error('reading');
+            if(a.transfer&&a.skill==='6.2'&&!full.includes('Q₀ = '))throw Error('initial');
+            if(a.transfer&&['amount','loss'].includes(a.kind)&&!full.includes('Q(1) / a'))throw Error('decay');
+            if(a.transfer&&a.kind==='half'&&!full.includes('1/4'))throw Error('half');
+            if(a.kind==='algae'&&lang==='es'&&/[0-9]\\.[0-9]/.test(full))throw Error('locale');
+          }
+        }
+        const video=case6('video',0).detail(1),cases=case6('cases',0).detail(1);
+        if(!video.includes('500 / 100')||!video.includes('50000 / 40000')||!video.includes('log₁₀(500)')||
+           !cases.includes('160 / 40')||!cases.includes('1/(4 − 2)')||!cases.includes('√4'))throw Error(video+cases);
+      }
+      return true;
+    }""",ties)
+    print('PASS R3 12 exact ties, both locales, fractions, scientific and higher precision; R4 all step solutions ES/EN')
+
+
 def geometry(js):
     assert js("""()=>{
       let charts=0,points=0;
@@ -385,6 +608,77 @@ def layouts(page):
         print('PASS 38 activity/phase views × ES/EN × normal/large, SVG labels and contrast', w, h)
 
 
+def revision_graphs(page, answers):
+    for width,height in [(1280,800),(1366,768)]:
+        page.set_viewport_size(dict(width=width,height=height))
+        minimum = page.evaluate("""answers=>{
+          let minimum=Infinity;
+          for(const f of families.filter(f=>f.skill==='6.4'))for(let n=0;n<12;n++){
+            state=fresh();
+            const a=n<6?instance(f,n):reserveInstance(f,n-3);
+            bank.set(a.key,a);start(a,a.transfer?2:1);
+            const r=current(),v=answers[a.key];
+            r.step=2;r.answers.splice(0,5,...v.slice(0,5));render();
+            const svg=main.querySelector('[data-place]'),{size,place,direction,fixed}=svg.dataset;
+            const cross=direction==='x'?new DOMPoint(size*v[5]/100,+fixed):new DOMPoint(+fixed,size*(1-v[5]/100));
+            const p=cross.matrixTransform(svg.getScreenCTM());
+            if(p.x<0||p.x>=innerWidth||p.y<0||p.y>=innerHeight||document.elementFromPoint(p.x,p.y).closest('[data-place]')!==svg)throw Error([a.key,p.x,p.y]);
+            for(const dot of svg.querySelectorAll('[data-point]')){
+              const b=dot.getBoundingClientRect();
+              minimum=Math.min(minimum,Math.hypot(p.x-b.x-b.width/2,p.y-b.y-b.height/2));
+            }
+            const diamonds=main.querySelectorAll('.reading6');
+            if([...diamonds].some(d=>!d.getAttribute('aria-label')||/ 0 de /.test(d.getAttribute('aria-label'))))throw Error('tick description');
+            if(diamonds.length!==2||main.querySelector('[data-field="6"]').value||main.innerText.includes(a.model()))throw Error('leak');
+            for(const d of diamonds){
+              const b=d.getBoundingClientRect();
+              for(const label of d.ownerSVGElement.querySelectorAll('text')){
+                const l=label.getBoundingClientRect();
+                if(b.right>l.left&&b.left<l.right&&b.bottom>l.top&&b.top<l.bottom)throw Error('diamond overlaps '+label.textContent);
+              }
+            }
+            svg.dispatchEvent(new MouseEvent('click',{bubbles:true,clientX:Math.round(p.x),clientY:Math.round(p.y)}));
+            if(reviewResults(a,r)[5]!=='ok')throw Error('placement '+a.key);
+            const guesses=['A','B',...a.inputs[6].options.map(([k])=>k)];
+            if(guesses.filter(k=>checkField(a.inputs[6],k,r.answers)==='ok').join()!==v[6])throw Error('shortcut');
+          }
+          return minimum;
+        }""",answers)
+        assert minimum > 15, minimum
+        print('PASS 60 visible click targets, unique readings, no diamond overlaps',width,height,'min distance',round(minimum,1),'px')
+
+
+def revision_examples(page, answers):
+    if not args.revision_screens:
+        return
+    for name,k,n,step,lang in [
+        ('R2-lineal','cases',2,2,'es'),('R2-log','cases',8,2,'es'),
+        ('R3-empate','bacteria',8,0,'es'),('R4-video','video',0,1,'es'),
+        ('R4-casos','cases',0,1,'es'),('R4-sonido','sound',0,1,'es'),
+        ('R4-algas-en','algae',2,0,'en')]:
+        page.evaluate("""([k,n,step,lang,answers])=>{
+          state=fresh();state.lang=lang;
+          const f=families.find(f=>f.id==='world.'+k),a=n<6?instance(f,n):reserveInstance(f,n-3);
+          bank.set(a.key,a);start(a,a.transfer?2:1);
+          const r=current(),v=answers[a.key];
+          for(let i=0;i<step;i++){
+            const end=a.steps[i];
+            r.answers.splice(0,end,...v.slice(0,end));
+            main.querySelector('form').requestSubmit();
+            if(r.step!==i+1)throw Error('step');
+          }
+        }""",[k,n,step,lang,answers])
+        if name=='R2-lineal':
+            assert 'log₁₀' not in page.locator('[data-place]').get_attribute('aria-label')
+        else:
+            if name=='R2-log':
+                assert 'log₁₀' in page.locator('[data-place]').get_attribute('aria-label')
+            for _ in range(3):
+                page.locator('[data-action=help]').first.click()
+            assert page.evaluate('current().help===3&&current().open')
+        revision_shot(page,name)
+
+
 def interactions(page, answers):
     js, loc = page.evaluate, page.locator
     page.set_viewport_size(dict(width=1280, height=800))
@@ -393,6 +687,8 @@ def interactions(page, answers):
         loc(f'[data-action="{action}"]').first.click()
 
     def shot(name):
+        if args.revision_screens and name[:2] in {'06','10','12','14','16','17','18','23'}:
+            page.screenshot(path=args.revision_screens/(name+'.png'),full_page=True)
         if args.screens:
             args.screens.mkdir(parents=True, exist_ok=True)
             page.screenshot(path=args.screens/(name+'.png'), full_page=True)
@@ -584,6 +880,8 @@ def interactions(page, answers):
         reload_saved()
         loc('#draft6').fill(draft+' '+['Compararía factores diarios.', 'La pendiente cambia en la gráfica semilogarítmica.',
                               'La pendiente semilogarítmica es constante.', 'El factor se mantiene en esta serie.', 'La referencia debe permanecer fija.'][idx])
+        if idx == 0:
+            revision_shot(page,'R1-conclusion')
         if idx == 1:
             shot('19-autorrevision')
         if idx == 3:
@@ -659,11 +957,15 @@ with sync_playwright() as pw:
     page.on('pageerror', lambda error: errors.append(error.stack))
     page.goto(url)
     migration(context, page)
+    published_save(context,page)
+    precision_and_steps(page)
     page.evaluate("state=fresh();go('home')")
     answers = catalogue(page.evaluate)
     diagnostics(page.evaluate)
     geometry(page.evaluate)
     progression(page.evaluate, answers)
+    revision_graphs(page, answers)
+    revision_examples(page, answers)
     layouts(page)
     interactions(page, answers)
     assert not external and not errors, (external, errors)
