@@ -254,6 +254,33 @@ fieldset .row{gap:8px}
 .world .lawWork :disabled{opacity:1;color:var(--ink)}
 .world .grid.two{grid-template-columns:repeat(2,minmax(0,1fr))}
 .world aside .theory{overflow-wrap:anywhere}
+/* Exam preparation, feedback and earned badges */
+.prep6{grid-template-rows:auto auto 1fr auto;align-content:stretch;border-top:6px solid #b69be9}
+.prep6:nth-child(2){border-color:#85d9bd}
+.prep6:nth-child(3){border-color:#ffc89e}
+.prep6 label{justify-content:space-between}
+.prep6 label:has(input){justify-content:start}
+.prep6 button{align-self:end}
+#prepStatus:empty{display:none}
+.run6{margin-bottom:14px}
+.paper6 fieldset{margin:0;padding:0;border:0;min-width:0;width:100%}
+.paper6 legend{margin-bottom:10px;font-weight:650}
+.paper6 label{flex-wrap:wrap;gap:8px;max-width:100%}
+.paper6 label:has(textarea),.paper6 label:has(select){width:100%}
+.paper6 textarea{width:100%;font:inherit;padding:12px;border:1px solid #a798c8;border-radius:12px;min-height:110px}
+.paper6 select{white-space:normal;width:100%;text-overflow:ellipsis}
+.paper6 input[type=text]{width:118px}
+.paper6 input[type=radio]{accent-color:var(--purple)}
+.formula6{font-size:1.2em;text-align:center;padding:20px}
+.formula6 math{font-size:1.5em}
+.index6{gap:10px}
+.index6 .row{gap:6px;margin-top:5px}
+.index6 button{padding:7px 10px}
+.badges6{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;font-size:.9em}
+.badges6 h3{margin:4px 0 8px;font-size:1.1em}
+.answer6{overflow-wrap:anywhere}
+.answer6 .good,.answer6 .notice{padding:5px 10px;font-size:.9em}
+.paper6 .reason6{display:grid;grid-template-columns:auto 1fr;font-weight:500;cursor:pointer}
 </style>
 </head>
 <body>
@@ -3844,30 +3871,538 @@ function mastery(required,events,extra=false,cases=false){
 }
 const achievementIds=['eff_first','eff_explorer','eff_repair','eff_growth','eff_curious',
  'master_exp','master_props','master_paths','master_world','master_all'];
-// Pure local awards. Replaying a save reconstructs exactly the same event IDs.
-function awards(events){
- const first=events.find(e=>e.complete);
- return first?[{achievement:achievementIds[0],id:'levelup.logs.eff_first:'+first.key}]:[];
+// I6. One stable set of parameters per question. Grades are derived, never imported.
+const prepBlank=()=>({draft:null,history:[],run:null,misses:[]});
+const sections6=['Cálculo directo|Direct calculation','Operaciones|Operations','Conversiones|Conversions','Parejas|Pairs','Sonido|Sound'];
+const sectionOf=i=>i<6?0:i<10?1:i<13?2:i===13?3:4;
+const paperName=i=>String(sectionOf(i)+1)+(i<13?'abcdef'[i-[0,6,10][sectionOf(i)]]:'');
+const scoreText=n=>n.toLocaleString(state.lang,{maximumFractionDigits:2});
+const blankOption='Elige…|Choose…';
+const response6=(label,choices=null)=>({label,choices});
+const routeOptions={split:'Valores de cada logaritmo|Values of both logarithms',merge:'Un logaritmo de un producto|One logarithm of a product',divide:'Un logaritmo de un cociente|One logarithm of a quotient'};
+const restrictions6={pos:'x > 0|x > 0',base:'x > 0, x ≠ 1|x > 0, x ≠ 1',any:'Todo real|Any real number',unit:'0 < x < 1|0 < x < 1'};
+const why6={
+ twice:'B duplica la intensidad porque duplica los dB.|B doubles intensity because it doubles dB.',
+ factor:'B aumenta más la intensidad porque su incremento en dB equivale a un factor mayor que 2.|B increases intensity more because its gain in dB corresponds to a factor greater than 2.',
+ loud:'B duplica el volumen percibido porque duplica los dB.|B doubles perceived loudness because it doubles dB.',
+ linear:'A aumenta más la intensidad porque el cambio en dB es lineal en la intensidad.|A increases intensity more because the dB change is linear in intensity.'
+};
+function paperFields(i){
+ const block=sectionOf(i);
+ if(block===0)return [response6('Paso equivalente|Equivalent step'),response6('Resultado|Result')];
+ if(block===1)return [response6('Método|Method',routeOptions),response6('A|A'),response6('B|B'),response6('Resultado|Result')];
+ if(block===2)return [...roleNames.map(v=>response6(v)),...(i===11?[response6('Dominio de x|Domain of x',restrictions6)]:[])];
+ if(block===3)return [1,2,3].flatMap(j=>['x','y'].map(x=>response6(x+' · '+j+'|'+x+' · '+j)));
+ return [response6('A · Aumento del nivel (dB, dos decimales)|A · Level increase (dB, two decimal places)'),
+  response6('B · Nivel final (dB)|B · Final level (dB)'),response6('B · Factor de intensidad respecto a la inicial|B · Intensity factor relative to the starting intensity'),
+  response6('¿Qué conclusión se justifica?|Which conclusion is supported?',why6),
+  response6('Justifica tu respuesta con tus palabras (opcional, sin puntos)|Explain in your own words (optional, ungraded)')];
 }
-function events(){
- return state.records.filter(r=>r.order).sort((a,b)=>a.order-b.order).map(r=>{
-   const a=bank.get(r.key);
-   return {key:r.key,skill:a.skill,variants:a.variants,extra:a.tags==='X',
-     complete:true,independent:!r.error&&r.help<2&&!r.review5};
+const paperKey=(prefix,data)=>prefix+':'+encodeURIComponent(JSON.stringify(data));
+const directKey=(b,a)=>identity('exponent',[b,a]);
+function practiceKey(a){
+ if(a.id==='precision.ten'&&Math.abs(a.params[1])<=15)return directKey(10,nth(10,a.params[1]));
+ if(a.id==='precision.common'||a.id==='precision.reciprocal'){
+   const [u,p,q]=a.params;return directKey(nth(u,p),nth(u,q));
+ }
+ if(a.skill==='2.1'||a.skill==='1.1'||a.id==='solve.exp')return directKey(...(a.content||a.params));
+ return a.key;
+}
+const paperVariants=['2.1.positive','2.1.fraction','2.3.ten','2.1.one','2.1.same','2.1.decimal',
+ '3.4.separate','3.4.simplify','3.4.simplify','3.4.simplify','1.3.logExp','1.3.logBase','1.3.logArg','4.4.different','6.1.double'];
+function paperItem(i,n){
+ const variant=paperVariants[i],skill=variant.slice(0,3);
+ const item=(key,values)=>({i,skill,variant,key,values});
+ const root=2+(n+([4,1,0,5,7,0][i]||0))%17;
+ const u=root===[5,5,null,4,9][i]?19:root;
+ if(i<6){
+   const b=[u,u*u,10,u,u,3+n%8][i];
+   const exponent=[2+(n%2),'1/2',[4,2,5,-2,6,-4,7,-5,8,-6,9,-7,-1,-3][n%14],0,1,-2-Math.floor(n/8)%2][i];
+   const a=i===1?u:nth(b,exponent);
+   return item(directKey(b,a),[b,a,exponent]);
+ }
+ if(i<10){
+   const w=3+n%5;
+   // Keep both exponents small enough for mental calculation.
+   const [b1,b2]=[[3,9],[4,16],[5,25],[2,4],[9,27]][n%5];
+   const [m,k]=[[3,2],[2,1],[1,2],[2,2],[3,1]][Math.floor(n/5)%5];
+   const leftPower=n===11?6:1+n%5,rightPower=1+Math.floor(n/5)%5;
+   const pair=[
+    [b1,b1**m,b2,b2**k,false,m,k],
+    [10,[5,8,2,20,25,4,16,32][n%8],10,0,false],
+    [w,w**(2+Math.floor(n/5)%3),w,w**(n%2),true,2+Math.floor(n/5)%3,n%2],
+    [10,10**leftPower,10,frac(10,rightPower),true,leftPower,-rightPower]
+   ][i-6];
+   let [b,x,c,y,sub,p,q]=pair;
+   if(i===7)y=10**(3+Math.floor(n/8)%2)/x;
+   const data=[sub?'-':'+',...operandKey(b+'.'+rational(x).key,c+'.'+rational(y).key,sub)];
+   return item(paperKey(i===6?'laws.separate':'laws.simplify',data),[b,x,c,y,sub,p,q,i===7?3+Math.floor(n/8)%2:sub?p-q:p+q]);
+ }
+ if(i<13){
+   const role=[2,0,1][i-10],v=3+n%11;
+   const b=v===5?14:v;
+   const data=[[b,b**(2+Math.floor(n/11)%2),'x'],['x',v+3,2+Math.floor(n/11)%3],[v+5,'x',3+Math.floor(n/11)%4]][i-10];
+   return item(identity('convert.log',data.filter(v=>v!=='x'),String(role)),data);
+ }
+ if(i===13){
+   const data=[[3,5,4,7,11,6,8,9][n%8],10,2+Math.floor(n/8)%4];
+   return item(paperKey('solve.different',data),data);
+ }
+ const level=10*(2+n%8);
+ return item(paperKey('world.double',[-12,level]),[level]);
+}
+const paperItems=p=>p.seeds.map((n,i)=>paperItem(i,n));
+function seenMath(){
+ const used=new Set(state.records.map(r=>practiceKey(bank.get(r.key))));
+ for(const h of state.prep.history)for(const q of paperItems(h))used.add(q.key);
+ return used;
+}
+const paperPeriods=[34,17,14,17,17,16,25,16,30,25,22,33,44,32,8];
+function newPaper(){
+ const used=seenMath();
+ const seeds=paperVariants.map((_,i)=>{
+   const period=paperPeriods[i],stride=[7,5,3,7,7,5,7,9,7,7,5,7,9,9,3][i];
+   const initial=(stride*state.prep.history.length+(i===5?2:0))%period;
+   for(let j=0;j<period;j++){
+     const n=(initial+j)%period,k=paperItem(i,n).key;
+     if(!used.has(k)){used.add(k);return n}
+   }
+   // A finite family can recur as practice. Never award a repeated instance.
+   return initial%period;
  });
+ return {seeds,index:0,answers:seeds.map((_,i)=>paperFields(i).map(()=>''))};
 }
+// Both the direct equation and its equivalent inverse construction are valid.
+// Distractors use a different unknown, base or argument, even at 0 and 1.
+function stepsPaper(q){
+ const [b,a]=q.values;
+ const base=atom(b),arg=atom(a),x=atom('x');
+ const eqn=(left,right)=>eq(left,right);
+ const rows=[
+   ['power',powerForm([b,a,'x'])],
+   ['reverse',eqn(pow(b,'−x'),atom(rational(a).d+'/'+rational(a).n))],
+   ['shift',eqn(pow(b,'x + 1'),arg)],
+   ['swap',eqn(pow('x',b),arg)],
+   ['sum',eqn(base+plus+x,arg)],
+   ['product',eqn(base+'<mo>·</mo>'+x,arg)]
+ ];
+ // No distractor may also hold at the solution (e.g. b · 1 = b).
+ const z=val(q.values[2]),target=val(a);
+ const tests={swap:z**b,sum:b+z,product:b*z};
+ const choices=rows.filter(([k])=>!(k in tests)||Math.abs(tests[k]-target)>1e-10);
+ return shuffle6(choices,String(b+q.i));
+}
+function gradeItem(q,ans){
+ const {i,values:v}=q,eqv=(index,n)=>same(rational(ans[index]),n);
+ let parts=[],model='',codes=[],variant=q.variant;
+ if(i<6){
+   parts=[['power','reverse'].includes(ans[0]),eqv(1,v[2])];
+   const [b,a,z]=v;
+   model=powerForm([b,a,'x'])+' → '+(i===1?math(pow(a,2))+' = '+b+' → 2x = 1 → ':'')+powerForm(v)+' → '+eq(atom('x'),atom(z));
+ }else if(i<10){
+   const [b,x,c,y,sub,p,r,z]=v;
+   const target=nth(b,z);
+   const split=ans[0]==='split'&&p!==undefined&&eqv(1,p)&&eqv(2,r);
+   const merge=b===c&&ans[0]===(sub?'divide':'merge')&&eqv(1,b)&&eqv(2,target);
+   if(split)variant='3.4.separate';
+   parts=[split||merge,eqv(3,z)];
+   model=(b!==c||split?powerForm([b,x,p])+' · '+powerForm([c,y,r])+' → '+eq(atom(p)+(sub?minus:plus)+(r<0?grouped(r):atom(r)),atom(z)):
+     math(L(b,atom(x)+(sub?'<mo>÷</mo>':'<mo>·</mo>')+atom(y)))+' → '+logForm([b,target,z]));
+ }else if(i<13){
+   parts=[v.every((n,j)=>n==='x'?ans[j].trim().toLowerCase()==='x':eqv(j,n))&&(i!==11||ans[3]==='base')];
+   model=powerForm(v)+' ⇔ '+logForm(v)+(i===11?' · x > 0, x ≠ 1':'');
+ }else if(i===13){
+   const history=[];
+   for(let j=0;j<6;j+=2){
+     const x=ans[j],y=ans[j+1],code=pathCheck(v,x,y,history);
+     if(code==='ok')history.push([x,y]);
+     codes.push(code);parts.push(code==='ok');
+   }
+   const [b,c,g]=v;
+   model=t('Reparte la suma entre los dos exponentes.','Split the sum between the two exponents.')+' '+
+     math(atom('x')+equals+pow(b,'p'))+', '+math(atom('y')+equals+pow(c,g+' − p'))+' → '+
+     [0,1,2].map(p=>'('+nth(b,p)+', '+nth(c,g-p)+')').join(' · ');
+ }else{
+   const [level]=v,factor=10**(level/10);
+   parts=[eqv(0,'301/100'),eqv(1,2*level),eqv(2,factor),ans[3]==='factor'];
+   model='A · ΔL = 10 log₁₀(2) ≈ '+decimal(3.01)+' dB → '+decimal(level+3.01)+' dB.<br>B · 2 × '+level+' = '+2*level+' dB → ΔL = '+level+' dB → Iᴮ / I₁ = 10<sup>'+level+'/10</sup> = '+factor+'.<br>'+
+    t('B multiplica la intensidad por ','B multiplies intensity by ')+factor+t(', frente al factor 2 de A. El nivel en dB es logarítmico. No podemos deducir cuánto más fuerte se percibe.',', compared with a factor of 2 for A. The dB level is logarithmic. We cannot infer how much louder it sounds.');
+ }
+ const unit=i<10 ? 0.25 : 0.5;
+ return {parts,codes,model,variant,unit,score:parts.filter(Boolean).length*unit,max:parts.length*unit};
+}
+function paperReport(p){
+ const rows=paperItems(p).map(q=>({...q,...gradeItem(q,p.answers[q.i])}));
+ const totals=sections6.map((_,i)=>rows.filter(r=>sectionOf(r.i)===i).reduce((n,r)=>n+r.score,0));
+ return {rows,totals,total:totals.reduce((a,b)=>a+b,0)};
+}
+
+// Merge practice and papers chronologically. A paper is a single point in time,
+// with a separate, deduplicated evidence decision for each question.
+function noteMiss(r){
+ if(!r.error)state.prep.misses.push([r.key,state.records.filter(x=>x.order).length,state.prep.history.length]);
+ r.error=true;
+}
+const markedPapers=new WeakMap();
+function markedRows(p){
+ // Only submitted answers are cached. Review notes never affect marking.
+ if(!markedPapers.has(p))markedPapers.set(p,paperReport(p).rows.map(({model,...row})=>row));
+ return markedPapers.get(p);
+}
+function timeline(){
+ const {history,misses}=state.prep;
+ const rows=[],seen=new Set(),shown=new Set(),pending=new Map(),difficult=new Set(),repaired=new Set();
+ const work=state.records.filter(r=>r.order).sort((a,b)=>a.order-b.order);
+ const firstMiss=new Map(misses.map(([key,n,h])=>[key,n+h]));
+ const failures=new Map();
+ for(const r of state.records)if(r.error){
+   const when=firstMiss.get(r.key)??(r.order?r.order-1:work.length);
+   if(!failures.has(when))failures.set(when,[]);
+   failures.get(when).push(bank.get(r.key));
+ }
+ function miss(a,key){
+   difficult.add(a.skill);
+   for(const v of a.variants)pending.set(v,key);
+ }
+ function push(e,key){
+   if(shown.has(key))e.independent=false;
+   seen.add(key);
+   if(e.independent)for(const v of e.variants){
+     if(pending.has(v)&&pending.get(v)!==key){pending.delete(v);repaired.add(e.key)}
+   }
+   rows.push(e);
+ }
+ let h=0,n=0;
+ while(true){
+   for(const a of failures.get(n+h)||[])miss(a,practiceKey(a));
+   if(h<history.length&&history[h].after===n){
+     const paper=history[h++];
+     for(const q of markedRows(paper)){
+       const ok=q.score===q.max,answered=paper.answers[q.i].slice(0,q.i===14?4:undefined).some(v=>v.trim());
+       const e={key:q.key,skill:q.skill,variants:[q.variant],extra:false,complete:ok,independent:ok};
+       const values=paper.answers[q.i];
+       const numeric=(j)=>!!rational(values[j]);
+       const wrong=q.i<6?values[0]&&!q.parts[0]||numeric(1)&&!q.parts[1]:
+         q.i<10?values[0]&&numeric(1)&&numeric(2)&&!q.parts[0]||numeric(3)&&!q.parts[1]:
+         q.i<13?values.slice(0,3).some((v,j)=>v.trim()&&(numeric(j)||v.trim().toLowerCase()==='x')&&
+           (q.values[j]==='x'?v.trim().toLowerCase()!=='x':!same(rational(v),q.values[j])))||q.i===11&&values[3]&&values[3]!=='base':
+         q.i===13?q.codes.some(code=>!['ok','invalid'].includes(code)):
+         q.parts.some((ok,j)=>!ok&&(j===3?values[j]:numeric(j)));
+       if(!ok&&answered&&wrong)miss(e,q.key);
+       if(ok&&!seen.has(q.key))push(e,q.key);
+       else seen.add(q.key);
+       shown.add(q.key);
+     }
+   }else if(n<work.length){
+     const r=work[n++],a=bank.get(r.key);
+     push({key:r.key,skill:a.skill,variants:a.variants,extra:a.tags==='X',
+       complete:true,independent:!r.error&&r.help<2&&!r.review5},practiceKey(a));
+   }else break;
+ }
+ return {rows,pending,difficult,repaired};
+}
+function events(){return timeline().rows}
+const badges6=[
+ ['Primera huella|First footprint','Completa una actividad.|Complete an activity.'],
+ ['Explorador|Explorer','Completa una actividad en cada espacio.|Complete an activity in every space.'],
+ ['Reparador de errores|Troubleshooter','Supera una dificultad con datos nuevos y sin apoyo.|Overcome a difficulty independently with fresh data.'],
+ ['Superación personal|Personal growth','Alcanza la autonomía en una destreza que te costaba.|Become independent in a skill you struggled with.'],
+ ['Mente curiosa|Curious mind','Completa una investigación y revisa tus conclusiones.|Complete an investigation and review your conclusions.'],
+ ['Maestro del exponente|Exponent master','Domina los espacios 1 y 2.|Master spaces 1 and 2.'],
+ ['Arquitecto de logaritmos|Logarithm architect','Domina el espacio 3.|Master space 3.'],
+ ['Infinitos caminos|Endless paths','Domina las tres fundamentales del espacio 4.|Master the three core skills in space 4.'],
+ ['Más allá de los números|Beyond numbers','Domina los espacios 5 y 6.|Master spaces 5 and 6.'],
+ ['Visión global|Big picture','Alcanza la autonomía en las 23 fundamentales.|Become independent in all 23 core skills.']
+];
+function awards(rows){
+ const earned=[],data=timeline();
+ const add=(i,key)=>{if(key)earned.push({achievement:achievementIds[i],id:'levelup.logs.'+achievementIds[i]+':'+key})};
+ add(0,rows.find(e=>e.complete)?.key);
+ if(new Set(rows.filter(e=>e.complete).map(e=>e.skill[0])).size===6)add(1,'all');
+ add(2,[...data.repaired][0]);
+ const mastered=new Set();
+ for(const s of all){
+   const own=rows.filter(e=>e.skill===s.id&&e.extra===(s.tags==='X'));
+   const measure=es=>mastery(s.required,es,s.tags==='X',s.id==='6.4').level;
+   if(measure(own)<2)continue;
+   if(s.tags!=='X')mastered.add(s.id);
+   if(data.difficult.has(s.id)&&!earned.some(a=>a.achievement==='eff_growth')){
+     const promotion=own.findIndex((e,i)=>measure(own.slice(0,i+1))>=2);
+     if(own.slice(0,promotion+1).some(e=>data.repaired.has(e.key)))add(3,s.id);
+   }
+ }
+ add(4,rows.find(e=>e.complete&&e.skill==='6.4')?.key);
+ [[1,2],[3],[4],[5,6],[1,2,3,4,5,6]].forEach((group,i)=>{
+   if(core.filter(s=>group.includes(s.space)).every(s=>mastered.has(s.id)))add(i+5,'core');
+ });
+ return earned;
+}
+function badgePanel(){
+ const own=new Set(awards(events()).map(a=>a.achievement));
+ return [0,5].map(start=>{
+   const list=achievementIds.slice(start,start+5);
+   return '<section class="box stack"><h2>'+(start?t('Sellos de dominio','Mastery badges'):t('Huellas de esfuerzo','Effort footprints'))+' · '+list.filter(id=>own.has(id)).length+'/5</h2><div class="badges6">'+
+    list.map((id,i)=>{
+      const [name,goal]=badges6[start+i],done=own.has(id);
+      return '<div class="'+(done?'good':'theory')+'"><small>'+(done?t('✓ Conseguido','✓ Earned'):t('Pendiente','Pending'))+'</small><h3>'+tr(name)+'</h3>'+tr(goal)+'</div>';
+    }).join('')+'</div></section>';
+ }).join('');
+}
+
+// Choose the next exercise only when needed. Ending early creates no phantom records.
+const runNames={review:'Repaso inteligente|Smart review',global:'Reto global|Global challenge'};
+const challengeGroups=[['1.4'],['3.1','3.2','3.3','3.4'],['2.4'],['4.2'],['5.2','5.3','5.4'],['6.1','6.2','6.3']];
+const inReview=(a,scope)=>scope==='exam'?a.tags.includes('E')||a.id==='precision.ten':scope==='plus'||a.tags!=='X';
+function reviewPlan(mode,scope,length,focus=''){
+ const {pending,rows}=timeline(),used=seenMath();
+ const candidates=[];
+ for(const f of families){
+   if(f.legacy||!inReview(f,scope))continue;
+   const v=f.variants[0],id=f.skill,p=progress(skills[id],f.tags==='X');
+   const recent=rows.findLastIndex(e=>e.variants.includes(v));
+   const rank=v===focus?-1:pending.has(v)?0:!p.covered.has(v)?1:p.level===1?2:3;
+   candidates.push({v,id,rank,recent,extra:f.tags==='X'});
+ }
+ candidates.sort((a,b)=>a.rank-b.rank||a.recent-b.recent);
+ const plan=[];
+ function take(test){
+   for(const c of candidates){
+     if(!test(c)||plan.includes(c.v))continue;
+     const a=freshReview(c.v,used);
+     if(a){plan.push(c.v);used.add(practiceKey(a));return true}
+   }
+   return false;
+ }
+ if(mode==='global'){
+   for(const group of challengeGroups){
+     if(!take(c=>group.includes(c.id)&&!c.extra&&(c.id!=='2.4'||['2.4.log','2.4.ln'].includes(c.v))))return [];
+   }
+   if(scope==='plus')take(c=>c.extra);
+   return plan;
+ }
+ if(scope==='plus'&&!take(c=>c.extra))return [];
+ for(const rank of [-1,0,1,2,3]){
+   while(plan.length<length&&take(c=>c.rank===rank&&!plan.some(v=>v.startsWith(c.id+'.')))){}
+   while(plan.length<length&&take(c=>c.rank===rank)){}
+ }
+ return plan.sort((v,w)=>candidates.find(c=>c.v===v).rank-candidates.find(c=>c.v===w).rank);
+}
+function freshReview(v,used){
+ const f=families.find(f=>!f.legacy&&f.variants[0]===v);
+ const fresh=a=>!a.legacy&&a.variants.includes(v)&&!record(a.key)&&!used.has(practiceKey(a));
+ const a=available(f.skill).find(fresh);
+ if(a)return a;
+ const limit=Math.min(reserveLimit(f),3+bank.size+used.size*3);
+ for(let n=3;n<=limit;n++){
+   const candidate=reserveInstance(f,n);
+   if(candidate.skill==='1.2'&&candidate.params[0]===candidate.params[2])continue;
+   const known=bank.get(candidate.key);
+   if(known&&known.id!==f.id)continue;
+   if(fresh(known||candidate))return known||candidate;
+ }
+}
+function beginRun(mode,scope,length,focus){
+ const plan=reviewPlan(mode,scope,length,focus);
+ if(plan.length<5||mode==='global'&&plan.length!==length){
+   main.querySelector('#prepStatus').textContent=t('Faltan actividades nuevas para esta selección. Prueba otro filtro o repasa una destreza.','There are too few fresh activities for this selection. Try another filter or review a skill.');return;
+ }
+ state.prep.run={mode,scope,plan,keys:[]};
+ advanceRun();
+}
+function advanceRun(){
+ const run=state.prep.run;
+ if(run.keys.length===run.plan.length)return endRun();
+ const used=seenMath();
+ const a=freshReview(run.plan[run.keys.length],used);
+ if(!a)return endRun();
+ bank.set(a.key,a);
+ run.keys.push(a.key);start(a,run.mode==='global'?2:1);
+}
+function endRun(){
+ const run=state.prep.run,done=run.keys.filter(k=>record(k).order);
+ const independent=events().filter(e=>done.includes(e.key)&&e.independent).length;
+ state.prep.run=null;go('exam');
+ const status=main.querySelector('#prepStatus');
+ status.textContent=tr(runNames[run.mode])+' · '+done.length+' / '+run.plan.length+' '+t('completadas','completed')+' · '+independent+' '+t('sin apoyo. Los borradores se conservan en cada destreza.','independent. Drafts remain in each skill.');
+ status.focus();
+}
+const inRun=r=>r&&state.prep.run?.keys.at(-1)===r.key;
+function runStrip(r){
+ const run=state.prep.run;
+ const v=run.plan[run.keys.length-1],a=bank.get(r.key);
+ const reason=run.mode==='global'||r.order?'':timeline().pending.has(v)?t('Recuperar un error','Revisit a mistake'):
+   progress(skills[a.skill],a.tags==='X').covered.has(v)?t('Afianzar','Keep practising'):t('Variante pendiente','Missing variant');
+ return '<div class="between theory run6"><b>'+tr(runNames[run.mode])+' · '+run.keys.length+' / '+run.plan.length+(reason?' · '+reason:'')+'</b>'+
+ '<div class="row">'+btn('exam',t('Pausar','Pause'))+btn('finishRun',t('Terminar ahora','End now'))+'</div></div>';
+}
+
+const mockLabel=()=>t('Simulacro fiel','Practice exam');
+const practiceNote=()=>t('Resultado orientativo. No es una nota oficial ni predice el examen. La aplicación comprueba pasos breves y no puede valorar todo tu razonamiento escrito.','For guidance only. This is not an official grade or an exam prediction. The app checks short steps and cannot assess your full written reasoning.');
+function prepPage(){
+ const {run,history,draft}=state.prep;
+ const extras=id=>'<label class="small"><input type="checkbox" id="'+id+'">'+tr(tracks.X)+'</label>';
+ const intro=(n,name,body)=>'<article class="box stack prep6"><span class="eyebrow">'+n+'</span><h2>'+name+'</h2>'+body+'</article>';
+ const resume=run?'<div class="good between"><b>'+tr(runNames[run.mode])+' · '+run.keys.length+' / '+run.plan.length+'</b><div class="row">'+btn('resumeRun',t('Reanudar','Resume'),'primary')+btn('finishRun',t('Terminar ahora','End now'))+'</div></div>':'';
+ const blocked=run?'<small>'+t('Termina la sesión actual para iniciar otra.','End the current session to start another.')+'</small>':'';
+ return '<div class="stack"><div>'+back()+'</div><h1>'+tr(pages.exam[1])+'</h1><div id="prepStatus" role="status" tabindex="-1"></div>'+resume+'<div class="grid">'+
+ intro('01 · '+t('Con ayudas','With hints'),tr(runNames.review),
+ '<p>'+t('Empieza por los errores pendientes y las variantes que te faltan. Recibe orientación al instante.','Start with unresolved mistakes and missing variants. Get feedback straight away.')+'</p>'+
+ (blocked||'<label>'+t('Contenido','Content')+'<select id="scope6"><option value="exam">'+t('Examen','Exam')+'</option><option value="core">'+t('Fundamental','Core')+'</option><option value="plus">'+t('Fundamental + Extra','Core + Extra')+'</option></select></label><label>'+t('Actividades','Activities')+'<select id="count6">'+[5,6,7,8,9,10].map(n=>'<option>'+n+'</option>').join('')+'</select></label>'+btn('startReview',t('Empezar repaso','Start review'),'primary')))+
+ intro('02 · '+t('Sin ayudas','Without hints'),mockLabel(),
+ '<p>'+t('Cinco bloques y 10 puntos. Puedes dejar preguntas en blanco, cambiar respuestas y guardar para otro día.','Five sections worth 10 points. Skip questions, edit answers and save for another day.')+'</p><small>'+t('Sin límite de tiempo. Verás la corrección al entregar.','No time limit. Marking appears after submission.')+'</small>'+
+ (draft?btn('mock',t('Reanudar simulacro','Resume exam'),'primary'):btn('newMock',t('Empezar simulacro','Start exam'),'primary')))+
+ intro('03 · '+t('Práctica variada','Mixed practice'),tr(runNames.global),
+ '<p>'+t('Seis desafíos sobre existencia, propiedades, cambio de base, ecuaciones exponenciales, gráficas y aplicaciones.','Six challenges on existence, laws, change of base, exponential equations, graphs and applications.')+'</p><small>'+t('Con corrección inmediata. Añade un séptimo desafío si quieres.','Immediate feedback. Add a seventh challenge if you like.')+'</small>'+
+ (blocked||extras('extra6')+btn('startGlobal',t('Empezar reto','Start challenge'),'primary')))+
+ '</div><section class="stack box"><h2>'+t('Historial de simulacros','Exam history')+'</h2>'+
+ (history.length?history.map((p,j)=>'<div class="between"><b>'+mockLabel()+' '+(j+1)+' · '+scoreText(paperReport(p).total)+' / 10</b>'+btn('report/'+j,t('Revisar entrega','Review submission'))+'</div>').reverse().join(''):'<p>'+t('Aquí encontrarás tus entregas y procedimientos.','Your submissions and worked solutions will appear here.')+'</p>')+
+ '<small>'+practiceNote()+'</small></section></div>';
+}
+function mockHeading(q){
+ const {i,values:v}=q;
+ if(i<6)return math(L(v[0],(i===2||i===5&&[2,4,5,8,10].includes(v[0]))?numeric(val(v[1])):atom(v[1])));
+ if(i===9)return math(L(10,numeric(v[1]))+minus+L(10,numeric(val(v[3]))));
+ if(i<10)return math(logPair(...v));
+ if(i<13)return powerForm(v);
+ if(i===13)return pathPrompt(v);
+ return 'L = 10 log₁₀(I / I₀) · I₀ = 10⁻¹² W/m² · '+t('Nivel inicial','Initial level')+' = '+v[0]+' dB';
+}
+function paperPrompt(q){
+ return [
+  t('Calcula sin aproximar. Si x es el resultado, elige una igualdad equivalente y escribe el valor de x.','Calculate exactly. If x is the result, select an equivalent equation and enter the value of x.'),
+  t('Elige un método y calcula sin aproximar. Si calculas por separado, A y B son los dos valores en orden. Si combinas sin cambiar de base, son la base y el nuevo argumento.','Choose a method and calculate exactly. If working separately, A and B are the two values in order. If combining without changing base, enter the base and the new argument.'),
+  t('Pasa a forma logarítmica sin resolver. Completa log₍base₎(argumento) = exponente. Conserva la x.','Rewrite in logarithmic form without solving. Complete log₍base₎(argument) = exponent. Keep x.'),
+  t('Encuentra tres parejas positivas distintas. Usa fracciones o decimales. Si aproximas, escribe 13 cifras significativas.','Find three different positive pairs. Use fractions or decimals. For approximations give 13 significant figures.'),
+  t('Desde el mismo nivel inicial, A duplica la intensidad y B duplica el número de decibelios. Compara los efectos. Puedes usar log₁₀(2) ≈ 0,30103.','From the same initial level, A doubles intensity and B doubles the number of decibels. Compare the effects. Use log₁₀(2) ≈ 0.30103 if needed.')
+ ][sectionOf(q.i)];
+}
+function mockInputs(q,ans){
+ const i=q.i;
+ const fields=paperFields(i).map(({label,choices},j)=>{
+   const attr='data-paper="'+j+'"',value=ans[j],title=tr(label);
+   if(i<6&&!j)return '<fieldset><legend>'+title+'</legend><div class="row">'+stepsPaper(q).map(([k,expr])=>
+     '<label class="theory"><input type="radio" name="step" '+attr+' value="'+k+'" '+(k===value?'checked':'')+'>'+expr+'</label>').join('')+'</div></fieldset>';
+   if(i===14&&j===3)return '<fieldset><legend>'+title+'</legend><div class="stack">'+shuffle6(Object.entries(choices),q.key).map(([k,name])=>
+     '<label class="theory reason6"><input type="radio" name="reason" '+attr+' value="'+k+'" '+(k===value?'checked':'')+'>'+tr(name)+'</label>').join('')+'</div></fieldset>';
+   if(choices){
+     const options=shuffle6(Object.entries(choices),q.key);
+     return '<label>'+title+'<select '+attr+'><option value="">'+tr(blankOption)+'</option>'+options.map(([k,name])=>'<option value="'+k+'" '+(k===value?'selected':'')+'>'+tr(name)+'</option>').join('')+'</select></label>';
+   }
+   if(i===14&&j===4)return '<label>'+title+'<textarea '+attr+' maxlength="1600">'+esc(value)+'</textarea></label>';
+   return '<label>'+title+'<input type="text" autocomplete="off" maxlength="64" '+attr+' value="'+esc(value)+'"></label>';
+ });
+ if(i===13)return [0,2,4].map(j=>'<div class="row">'+fields.slice(j,j+2).join('')+'</div>').join('');
+ return fields.join('');
+}
+function mockPage(){
+ const p=state.prep.draft,i=p.index,q=paperItem(i,p.seeds[i]);
+ const nav=sections6.map((name,k)=>'<div><b>'+tr(name)+'</b><div class="row">'+p.answers.map((ans,j)=>
+   sectionOf(j)===k?btn('question/'+j,paperName(j)+'<span id="mark'+j+'">'+(ans.some(v=>v.trim())?' •':'')+'</span>',j===i?'selected':'',j===i?'aria-current="step"':''):'').join('')+'</div></div>').join('');
+ return '<div class="stack"><div class="between"><h1>'+mockLabel()+' '+(state.prep.history.length+1)+'</h1><div class="row">'+
+ btn('export',t('Exportar borrador','Export draft'))+btn('exam',t('Pausar y salir','Pause and exit'))+'</div></div>'+
+ '<div class="view"><section class="box stack paper6"><div class="between"><h2>'+paperName(i)+' · '+tr(sections6[sectionOf(i)])+'</h2><b class="pill">'+scoreText(i===13?1.5:i===14?2:.5)+' pt</b></div><p>'+paperPrompt(q)+'</p><div class="theory formula6">'+mockHeading(q)+'</div><div class="row">'+mockInputs(q,p.answers[i])+'</div>'+
+ '<div class="between">'+btn('clearQuestion',t('Dejar en blanco','Clear answers'))+'<div class="row">'+(i?btn('question/'+(i-1),t('Anterior','Previous')):'')+(i<14?btn('question/'+(i+1),t('Siguiente','Next')+' →','primary'):btn('submitMock',t('Entregar','Submit'),'primary'))+'</div></div></section>'+
+ '<aside class="box stack index6">'+nav+'<small>'+t('• Con respuesta parcial o completa. Puedes volver y editarla antes de entregar.','• Partly or fully answered. Return to edit before submitting.')+'</small>'+btn('submitMock',t('Entregar simulacro','Submit exam'))+'</aside></div></div>';
+}
+function confirmPaper(){
+ const empty=state.prep.draft.answers.filter(ans=>!ans.some(v=>v.trim())).length;
+ dialog.innerHTML='<div class="stack"><h2 id="modalTitle">'+t('¿Entregar el simulacro?','Submit the exam?')+'</h2><p>'+t('Preguntas en blanco','Blank questions')+' · '+empty+' / 15. '+t('Se guardará la entrega y ya no podrás editarla.','Your submission will be saved and you cannot edit it afterwards.')+'</p><div class="row">'+btn('cancel',t('Seguir revisando','Keep checking'))+btn('seal',t('Sí, entregar','Yes, submit'),'primary')+'</div></div>';
+ dialog.showModal();
+}
+function submitPaper(){
+ const prep=state.prep,p=prep.draft;
+ if(!p)return;
+ prep.history.push({seeds:p.seeds,answers:p.answers,after:state.records.filter(r=>r.order).length,review:{note:'',checked:false}});
+ prep.draft=null;dialog.close();go('report/'+(prep.history.length-1));
+}
+function reportPage(j){
+ const p=state.prep.history[j],{totals,total,rows}=paperReport(p);
+ const show=q=>{
+   const ans=p.answers[q.i];
+   const response=paperFields(q.i).map(({label,choices},k)=>{
+     const v=ans[k],value=!v.trim()?'—':q.i<6&&!k?stepsPaper(q).find(([key])=>key===v)[1]:choices?tr(choices[v]):esc(v);
+     return '<span>'+tr(label)+' · <b>'+value+'</b></span>';
+   }).join('');
+   const names=q.i<10?[t('Procedimiento','Method'),t('Resultado','Result')]:q.i===13?[1,2,3].map(n=>t('Pareja ','Pair ')+n):q.i===14?[t('Aumento','Increase'),t('Nivel','Level'),t('Factor','Factor'),t('Interpretación','Interpretation')]:[t('Equivalencia','Equivalence')];
+   return '<article class="box stack answer6"><div class="between"><h3>'+paperName(q.i)+' · '+mockHeading(q)+'</h3><b>'+scoreText(q.score)+' / '+scoreText(q.max)+'</b></div><p>'+paperPrompt(q)+'</p><div class="row">'+response+'</div><div class="row">'+q.parts.map((ok,k)=>'<span class="'+(ok?'good':'notice')+'">'+names[k]+' · '+scoreText(ok?q.unit:0)+(q.codes[k]==='repeated'?t(' (repetida)',' (duplicate)'):'')+'</span>').join('')+'</div><div class="theory">'+q.model+'</div>'+
+    (q.score===q.max?'':'<div>'+btn('weak/'+q.variant,t('Practicar','Practise')+' · '+title(skills[q.skill]))+'</div>')+'</article>';
+ };
+ return '<div class="stack"><div>'+btn('exam','← '+tr(pages.exam[1]),'plain')+'</div><div class="hero">'+nova()+'<div class="copy"><span class="eyebrow">'+mockLabel()+' '+(j+1)+' · '+t('Entrega original','Original submission')+'</span><h1>'+scoreText(total)+' / 10</h1><p>'+practiceNote()+'</p></div></div>'+
+ '<div class="badges6">'+sections6.map((name,k)=>btn('jump/'+k,tr(name)+' · '+scoreText(totals[k])+' / '+scoreText([3,2,1.5,1.5,2][k]))).join('')+'</div>'+
+ sections6.map((name,k)=>'<h2 tabindex="-1" id="section'+k+'">'+(k+1)+' · '+tr(name)+'</h2>'+rows.filter(q=>sectionOf(q.i)===k).map(show).join('')).join('')+
+ '<section class="box stack paper6"><h2>'+t('Autorrevisión','Self-review')+'</h2><p>'+t('Compara tu explicación con el modelo. ¿Has distinguido nivel, intensidad y percepción? Esta revisión no cambia tu entrega ni suma puntos.','Compare your explanation with the model. Did you distinguish level, intensity and perception? This review leaves your submission and score unchanged.')+'</p><label>'+t('¿Qué cambiarías?','What would you change?')+'<textarea maxlength="1600" id="reviewNote">'+esc(p.review.note)+'</textarea></label><label><input id="selfCheck" type="checkbox" '+(p.review.checked?'checked':'')+'>'+t('He revisado mi explicación','I have reviewed my explanation')+'</label></section><div>'+btn('exam',tr(pages.exam[1]),'primary')+'</div></div>';
+}
+
+function validatePrep(data,restored,completed){
+ const prep=data.prep;
+ shape(prep,'history draft run misses');
+ const {history,draft,run,misses}=prep;
+ const note=v=>typeof v==='string'&&v.length<=1600&&!/[\0\r]/.test(v);
+ const bound=(x,max)=>Number.isInteger(x)&&x>=0&&x<=max;
+ requireValid(Array.isArray(history)&&Array.isArray(misses));
+ let previous=0;
+ for(const p of [...history,...(draft===null?[]:[draft])]){
+   if(p===draft){
+     shape(p,'seeds answers index');requireValid(bound(p.index,14));
+   }else{
+     shape(p,'seeds answers after review');
+     shape(p.review,'note checked');
+     requireValid(bound(p.after,completed)&&p.after>=previous&&note(p.review.note)&&typeof p.review.checked==='boolean');
+     previous=p.after;
+   }
+   requireValid(Array.isArray(p.seeds)&&p.seeds.length===15&&Array.isArray(p.answers)&&p.answers.length===15);
+   p.seeds.forEach((seed,i)=>{
+     requireValid(bound(seed,paperPeriods[i]-1));
+     const fields=paperFields(i),ans=p.answers[i];
+     requireValid(Array.isArray(ans)&&ans.length===fields.length);
+     ans.forEach((value,j)=>{
+       if(i===14&&j===4)return requireValid(note(value));
+       requireValid(typeof value==='string'&&value.length<=64&&!/[\r\n\0]/.test(value));
+       if(!value)return;
+       if(i<6&&j===0)requireValid(stepsPaper(paperItem(i,seed)).some(([key])=>key===value));
+       if(fields[j].choices)requireValid(Object.hasOwn(fields[j].choices,value));
+     });
+   });
+ }
+ const records=new Map(data.records.map(r=>[r.key,r]));
+ const seen=new Set();
+ for(const entry of misses){
+   requireValid(Array.isArray(entry)&&entry.length===3);
+   const [key,n,h]=entry,r=records.get(key);
+   requireValid(r?.error&&!seen.has(key)&&bound(n,completed)&&bound(h,history.length)&&(!r.order||n<r.order));
+   requireValid((!h||history[h-1].after<=n)&&(h===history.length||history[h].after>=n));seen.add(key);
+ }
+ if(run!==null){
+   shape(run,'mode scope plan keys');
+   const {mode,scope,plan,keys}=run;
+   requireValid(['review','global'].includes(mode)&&['exam','core','plus'].includes(scope)&&Array.isArray(plan)&&Array.isArray(keys));
+   requireValid(plan.length>=5&&plan.length<=10&&new Set(plan).size===plan.length&&keys.length>=1&&keys.length<=plan.length&&new Set(keys).size===keys.length);
+   if(mode==='global')requireValid(scope!=='exam'&&plan.length===(scope==='plus'?7:6));
+   plan.forEach((v,i)=>{
+     const f=families.find(f=>!f.legacy&&f.variants[0]===v);
+     requireValid(f&&inReview(f,scope));
+     if(mode==='global')requireValid(i===6?f.tags==='X':f.tags!=='X'&&challengeGroups[i].includes(f.skill)&&(i!==2||['2.4.log','2.4.ln'].includes(v)));
+     if(i<keys.length){
+       const k=keys[i],a=restored.get(k)||bank.get(k);
+       requireValid(records.has(k)&&a&&!a.legacy&&a.variants.includes(v)&&(i===keys.length-1||records.get(k).order||records.get(k).help===3));
+     }
+   });
+ }
+ return data.route==='mock'&&draft!==null||history.some((_,i)=>data.route==='report/'+i);
+}
+
 function progress(s,extra=s.tags==='X'){
  const required=extra&&s.tags!=='X'?(extraVariants[s.id]||[]).map(k=>s.id+'.'+k):s.required;
  const result=mastery(required,events().filter(e=>e.skill===s.id),extra,s.id==='6.4');
- if(!result.level&&state.records.some(r=>{
+ if(!result.level&&(!extra&&state.prep.history.some(p=>paperItems(p).some(q=>q.skill===s.id&&p.answers[q.i].some(v=>v.trim())))||state.records.some(r=>{
    const a=bank.get(r.key);return a.skill===s.id&&(a.tags==='X')===extra;
- }))result.level=1;
+ })))result.level=1;
  return result;
 }
 const count=(list,threshold=2)=>list.filter(s=>progress(s,false).level>=threshold).length;
-// Save schema v7: bank keys encode exact parameters. Derive credit, coverage and awards, never trust imported totals.
+// Save schema v8: bank keys encode exact parameters. Derive credit, coverage and awards, never trust imported totals.
 const STORAGE='levelup.logarithms';
-const fresh=()=>({version:7,world:newWorld(),perspective:newPerspective(),paths:newPaths(),workshop:newWorkshop(),explore:newExplore(),labs:newLabs(),lang:'es',large:false,route:'home',records:[]});
+const fresh=()=>({version:8,prep:prepBlank(),world:newWorld(),perspective:newPerspective(),paths:newPaths(),workshop:newWorkshop(),explore:newExplore(),labs:newLabs(),lang:'es',large:false,route:'home',records:[]});
 const routes=[...Object.keys(experiments6).map(k=>'worldLab/'+k),...Object.keys(lab5Names).map(id=>'lens/'+id),...Object.keys(pathNames).map(k=>'workshop/'+k),...Object.keys(lab3Names).map(k=>'workshop/'+k),...Object.keys(explorations).map(k=>'explore/'+k),'lab/1.2','lab/1.4','home','progress','exam','tools','settings','save',...spaces.map((_,i)=>'space/'+(i+1)),...all.map(s=>'skill/'+s.id)];
 function requireValid(value){if(!value)throw Error('schema')}
 function shape(obj,keys){
@@ -3904,7 +4439,11 @@ function validate(data){
    shape(data,'version lang large route records labs explore workshop paths perspective');
    data={...data,version:7,world:newWorld()};
  }
- shape(data,'version lang large route records labs explore workshop paths perspective world');
+ if(data?.version===7){
+   shape(data,'version lang large route records labs explore workshop paths perspective world');
+   data={...data,version:8,prep:prepBlank()};
+ }
+ shape(data,'version lang large route records labs explore workshop paths perspective world prep');
  validWorld(data.world);
  validPerspective(data.perspective);
  validatePaths(data.paths);
@@ -3912,7 +4451,7 @@ function validate(data){
  validExplore(data.explore);
  shape(data.labs,'1.2 1.4');
  for(const id of Object.keys(labTitles))validLab(id,data.labs[id]);
- requireValid(data.version===7&&['es','en'].includes(data.lang)&&typeof data.large==='boolean');
+ requireValid(data.version===8&&['es','en'].includes(data.lang)&&typeof data.large==='boolean');
  requireValid(Array.isArray(data.records));
  const restored=new Map();
  const keys=new Set(),orders=[];
@@ -3963,7 +4502,8 @@ function validate(data){
    if(r.order)orders.push(r.order);
  }
  requireValid(orders.sort((a,b)=>a-b).every((n,i)=>n===i+1));
- requireValid(routes.includes(data.route)||[...keys].some(k=>data.route==='work/'+k));
+ const preparation=validatePrep(data,restored,orders.length);
+ requireValid(preparation||routes.includes(data.route)||[...keys].some(k=>data.route==='work/'+k));
  for(const [key,a] of restored)bank.set(key,a);
  // v6: preserve mastery already earned, but a single-base activity from a
  // partial profile cannot replace the new two-base comparison in a later visit.
@@ -4040,6 +4580,7 @@ function header(){
  const languages=['🇪🇸 Español','🇬🇧 English'].map((label,i)=>
    (i===0)===(state.lang==='es')?`<span class="selected">${label}</span>`:btn('language',label)
  ).join('');
+ if(state.route==='mock')return '<div class="brand">Level Up · '+logoText+'</div><div class="languages">'+languages+'</div>';
  return btn('home',`<span><small>${t('Matemáticas · MYP5 / 4.º ESO','Mathematics · MYP5 / 4.º ESO')}</small>Level Up: ${logoText}</span>`,'brand plain',`aria-label="${menu()}"`)+
  `<div class="tools">${Object.entries(pages).slice(0,4).map(([k,[i,label]])=>btn(k,icon(i)+tr(label),state.route===k?'active':'')).join('')}
  ${btn('settings',icon('settings'),'','aria-label="'+tr(pages.settings[1])+'" title="'+tr(pages.settings[1])+'"')}</div>
@@ -4065,12 +4606,13 @@ function recommendation(){
  return [...bank.values()].find(a=>a.tags!=='X'&&!a.legacy&&!record(a.key))||bank.get(state.records.findLast(r=>!r.order&&bank.get(r.key).tags!=='X')?.key);
 }
 function home(){
- const next=recommendation(),r=next&&record(next.key);
+ const session=state.prep.draft?mockLabel():state.prep.run?tr(runNames[state.prep.run.mode]):'';
+ const next=!session&&recommendation(),r=next&&record(next.key);
  return `<section class="hero">${nova()}<div class="copy">
  <span class="eyebrow">${t('Tu guía · Nova','Your guide · Nova')}</span>
- <h1>${next?title(skills[next.skill]):t('Has terminado las actividades disponibles','Available activities complete')}</h1>
- <p>${next?spaceName(skills[next.skill].space)+'　/　'+tr(stages[r?.stage??0]):t('El resto del recorrido está en desarrollo.','The rest of the course is in development.')}</p>
- ${btn(next?'continue':'progress',(next?t('Continuar','Continue'):tr(pages.progress[1]))+icon('arrow'),'primary')}</div>${summary()}</section>
+ <h1>${session?session:next?title(skills[next.skill]):t('Has terminado las actividades disponibles','Available activities complete')}</h1>
+ <p>${session?t('Tienes una sesión pendiente.','You have an unfinished session.'):next?spaceName(skills[next.skill].space)+'　/　'+tr(stages[r?.stage??0]):t('Puedes repasar en cualquier momento.','You can review at any time.')}</p>
+ ${btn(session?(state.prep.draft?'mock':'resumeRun'):next?'continue':'progress',(session||next?t('Continuar','Continue'):tr(pages.progress[1]))+icon('arrow'),'primary')}</div>${summary()}</section>
  <div class="between section"><h2>${t('Espacios de aprendizaje','Learning spaces')}</h2>${btn('exam',icon('exam')+tr(pages.exam[1]))}</div>
  <div class="grid">${spaces.map(([name,desc,tint,accent],i)=>{
    const list=bySpace(i+1,core),n=count(list);
@@ -4121,8 +4663,9 @@ function panel(){
  return `<div class="stack"><div>${back()}</div><h1>${tr(pages.progress[1])}</h1>
  <div class="box between">${summary()}<div><h3>${count(core,3)} / 23 ${t('consolidadas','consolidated')}</h3>
  ${t('Esfuerzo · Actividades completadas','Effort · Completed activities')} · ${events().length}
- <p>${awards(events()).length?t('🐾 Primera huella','🐾 First footprint'):t('Sin huellas aún','No footprints yet')}</p></div>
+ </div>
  <div>${tags('X')}<p>${events().filter(e=>e.extra).length} ${t('actividades completadas','completed activities')}</p></div></div>
+ ${badgePanel()}
  ${spaces.map(([name],i)=>{
  const list=bySpace(i+1,core);
  return `<h2>${spaceName(i+1)} · ${tr(name)} · ${count(list)}/${list.length}</h2><div class="grid two">${list.map(s=>card(s,true)).join('')}</div>`;
@@ -4235,6 +4778,7 @@ function feedback(r,results){
  if(!r.checked)return '';
  if(results.includes('previousPrecision'))return `<div class="notice" role="status">${t('Se conserva el progreso anterior.','Previous progress has been retained.')}</div>`;
  if(r.review5)return '<div class="good" role="status">'+t('Práctica anterior completada.','Previous practice completed.')+'</div>';
+ if(r.order&&!r.error&&r.help<2&&state.prep.history.length&&!events().some(e=>e.key===r.key&&e.independent))return '<div class="good" role="status">'+t('Práctica completada. Ya habías visto estos datos en un simulacro.','Practice completed. You had already seen these data in an exam.')+'</div>';
  if(r.order)return `<div class="good" role="status"><b>${t('¡Correcto!','Correct!')}</b> ${r.error||r.help>=2?
  t('Práctica completada con apoyo. Prueba otra instancia para demostrar autonomía.','Supported practice completed. Try another instance to show independence.'):
  t('Evidencia independiente registrada.','Independent evidence recorded.')}</div>`;
@@ -4254,6 +4798,7 @@ function helpPanel(a,r){
  </aside>`;
 }
 function forward(r){
+ if(inRun(r))return {next:true,nextLabel:state.prep.run.keys.length===state.prep.run.plan.length?t('Terminar sesión','Finish session'):t('Siguiente actividad','Next activity')};
  const a=bank.get(r.key),s=skills[a.skill],stage=Math.min(2,r.stage+1);
  const next=choose(s.id,stage,r);
  const newTopic=s.space!==6&&!(s.space>=4&&r.stage===2)&&next&&next.id!==a.id&&!record(next.key)&&!progress(s).covered.has(next.variants[0]);
@@ -4301,7 +4846,6 @@ function scaleExample(){
 }
 function other(page){
  const details={
- exam:()=>['Repaso inteligente|Smart review','Simulacro fiel|Practice exam','Reto global|Global challenge'].map(v=>`<p>${tr(v)} · ${pending()}</p>`).join(''),
  tools:()=>`<div class="row">${lab5Buttons(['5.2','5.3'])}</div>${lawsTable()}<div class="grid two"><div class="stack"><h3>${t('Ejemplo de eje logarítmico','Logarithmic axis example')}</h3>
  <p>${t('Datos de ejemplo. Cada segundo la masa se multiplica por diez.','Sample data. Mass increases tenfold every second.')}</p>${scaleExample()}</div>
  <div class="stack"><p>${t('La calculadora se activa en 2.4 y en las aproximaciones de 4.2 tras validar el procedimiento.','The calculator opens in 2.4 and for approximations in 4.2 after you set up your method.')}</p><p>${t('En los espacios 5 y 6 se activa para trabajar con aproximaciones y logaritmos.','In spaces 5 and 6 it is available for approximations and logarithms.')}</p></div></div>`,
@@ -4318,8 +4862,8 @@ function render(){
  document.querySelector('nav').innerHTML=header();
  const [page,id]=state.route.split('/');
  const r=record(state.route.slice(5));
- main.innerHTML=page==='home'?home():page==='space'?space(+id):page==='skill'?skillPage(skills[id]):
-  page==='worldLab'?worldLab(id):page==='lens'?lens5(id):page==='workshop'?workshopPage(id):page==='explore'?explorePage(id):page==='lab'?laboratory(id):page==='work'?work(r):page==='progress'?panel():other(page);
+ main.innerHTML=page==='exam'?prepPage():page==='mock'?mockPage():page==='report'?reportPage(+id):page==='home'?home():page==='space'?space(+id):page==='skill'?skillPage(skills[id]):
+  page==='worldLab'?worldLab(id):page==='lens'?lens5(id):page==='workshop'?workshopPage(id):page==='explore'?explorePage(id):page==='lab'?laboratory(id):page==='work'?(inRun(r)?runStrip(r):'')+work(r):page==='progress'?panel():other(page);
  marker5();warn();
 }
 function go(route){
@@ -4339,7 +4883,7 @@ async function importFile(file){
  if(!file)return;
  const status=document.querySelector('#importStatus');
  try{
-   requireValid(file.size<=1024*1024);
+   requireValid(file.size<=8*1024*1024);
    const data=validate(JSON.parse(await file.text()));
    if(!status.isConnected)return;
    candidate=data;
@@ -4382,6 +4926,18 @@ document.addEventListener('change',e=>{
  if(e.target.id==='large'){state.large=e.target.checked;refresh('#large')}
 });
 main.addEventListener('input',e=>{
+ const field=e.target.dataset.paper;
+ if(field!==undefined&&state.route==='mock'){
+   const p=state.prep.draft,ans=p.answers[p.index];
+   ans[+field]=e.target.value;
+   main.querySelector('#mark'+p.index).textContent=ans.some(v=>v.trim())?' •':'';
+   save();return;
+ }
+ if(e.target.id==='reviewNote'||e.target.id==='selfCheck'){
+   const review=state.prep.history[+state.route.split('/')[1]].review;
+   if(e.target.id==='selfCheck')review.checked=e.target.checked;else review.note=e.target.value;
+   save();return;
+ }
  if(e.target.hasAttribute('data-prediction')){
    const w=state.world[state.route.split('/')[1]];
    w.prediction=e.target.value;
@@ -4478,7 +5034,7 @@ main.addEventListener('submit',e=>{
    const part=results.slice(0,a.steps[r.step]);
    r.checked=!correct(part);
    if(!r.checked)r.step++;
-   else if(validAttempt(part))r.error=true;
+   else if(validAttempt(part))noteMiss(r);
    if(a.case&&!r.checked)r.open=false;
    refresh(r.checked?'[aria-invalid=true]':a.case&&r.step===4?'#draft6':'[data-field="'+a.steps[r.step-1]+'"]');
    if(a.case&&!r.checked)document.activeElement?.scrollIntoView({block:'nearest'});
@@ -4487,11 +5043,11 @@ main.addEventListener('submit',e=>{
  }
  r.checked=true;
  if(correct(results)){
-   r.order=events().length+1;
+   r.order=state.records.filter(x=>x.order).length+1;
    if(a.legacy&&a.visual)r.review5=true;
    if(a.steps&&a.skill==='2.4')r.decimals=a.params[2];
  }
- else if(validAttempt(results))r.error=true;
+ else if(validAttempt(results))noteMiss(r);
  refresh(r.order?'[data-action=next]':'[aria-invalid=true]');
  if(a.layout||a.world)document.activeElement?.scrollIntoView({block:'nearest'});
 });
@@ -4515,6 +5071,25 @@ document.addEventListener('click',e=>{
  if(!action)return;
  const [cmd,id,index]=action.split('/'),r=current();
  switch(cmd){
+   case 'startReview':beginRun('review',main.querySelector('#scope6').value,+main.querySelector('#count6').value);break;
+   case 'startGlobal':{
+     const extra=main.querySelector('#extra6').checked;
+     beginRun('global',extra?'plus':'core',extra?7:6);break;
+   }
+   case 'weak':{
+     const used=seenMath();
+     const a=freshReview(id,used);
+     if(a){bank.set(a.key,a);start(a,1)}else go('skill/'+id.slice(0,3));
+     break;
+   }
+   case 'resumeRun':go('work/'+state.prep.run.keys.at(-1));break;
+   case 'finishRun':endRun();break;
+   case 'newMock':state.prep.draft??=newPaper();go('mock');break;
+   case 'question':state.prep.draft.index=+id;go('mock');break;
+   case 'clearQuestion':state.prep.draft.answers[state.prep.draft.index].fill('');refresh('[data-paper]');break;
+   case 'submitMock':confirmPaper();break;
+   case 'seal':submitPaper();break;
+   case 'jump':main.querySelector('#section'+id).focus();break;
    case 'replaceCase':{
      const a=chooseWorld('6.4',r.stage,r,'6.4.cases');
      if(a)start(a,r.stage);else go('skill/6.4');
@@ -4574,6 +5149,7 @@ document.addEventListener('click',e=>{
      break;
    }
    case 'next':{
+     if(inRun(r)){advanceRun();break}
      const {next,stage}=forward(r);
      if(next)start(next,stage);
      break;
