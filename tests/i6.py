@@ -30,7 +30,8 @@ def run(engine):
     loc = page.locator
 
     def click(action):
-        loc(f'[data-action="{action}"]').click()
+        buttons = loc(f'[data-action="{action}"]')
+        (buttons.first if action in ('home', 'exam') else buttons).click()
 
     def screen(name):
         assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
@@ -38,7 +39,20 @@ def run(engine):
             args.screens.mkdir(exist_ok=True, parents=True)
             page.screenshot(full_page=True, path=args.screens / f'{engine.name}-{name}.png')
 
+    click('tools')
+    loc('#calcA').fill('8')
+    loc('#calcB').fill('2')
+    click('calc/3')
+    assert loc('#calculation').inner_text() == '3'
+    screen('calculadora')
     click('exam')
+    loc('#scope6').select_option('plus')
+    loc('#count6').select_option('10')
+    loc('#extra6').check()
+    for _ in range(2):
+        click('language')
+        assert loc('#scope6').input_value() == 'plus'
+        assert loc('#count6').input_value() == '10' and loc('#extra6').is_checked()
     screen('preparacion')
     click('newMock')
     for i in range(15):
@@ -84,6 +98,12 @@ def run(engine):
     page.reload()
     click('resumeRun')
     assert page.evaluate('current().help === 2')
+    key = page.evaluate('current().key')
+    click('help')
+    screen('repaso-solucion')
+    click('similar')
+    assert page.evaluate('key=>current().key!==key&&record(key).help===3&&current().help===0', key)
+    assert page.evaluate('state.prep.run.keys.length===1')
     click('finishRun')
     loc('#extra6').check()
     click('startGlobal')
@@ -104,7 +124,7 @@ def run(engine):
     page.keyboard.press('Tab')
     assert page.evaluate('document.activeElement.matches(":focus-visible")')
     assert not errors and not unexpected, (errors, unexpected)
-    print('PASS', engine.name, browser.version, 'I6 offline DOM')
+    print('PASS', engine.name, browser.version, 'I6 + F2 offline DOM')
     browser.close()
 
 

@@ -10,6 +10,7 @@ import json
 import shutil
 import subprocess
 from playwright.sync_api import sync_playwright
+from migration_expectations import migrated_prep
 
 root = Path(__file__).resolve().parents[1]
 url = 'https://offline.test/logaritmosMYP5.html'
@@ -347,9 +348,9 @@ def migration(context, page):
     old.close()
     assert saved['version'] == 6 and len(saved['records']) == 12 and len(events) == 5
     page.reload()
-    assert page.evaluate('state') == {**saved, 'version': 8, 'prep': page.evaluate('prepBlank()'), 'world': page.evaluate('newWorld()')}
+    assert page.evaluate('state') == {**saved, 'version': 9, 'prep': migrated_prep(saved), 'world': page.evaluate('newWorld()')}
     assert page.evaluate('events()') == events
-    print('PASS authentic main v6 → v8, 5 events, 7 reserve drafts, settings, labs and pending route')
+    print('PASS authentic main v6 → v9, 5 events, 7 reserve drafts, settings, labs and pending route')
 
 
 def rounding_cases(js):
@@ -458,7 +459,7 @@ def published_save(context, page):
     page.reload()
     js = page.evaluate
     assert len(profile['records']) == 72 and profile['version']==7
-    profile.update(version=8, prep=js('prepBlank()'))
+    profile.update(version=9, prep=migrated_prep(profile))
     assert js('state')==profile and js('events()')==events
     assert js('state.records.map(r=>bank.get(r.key).content)')==snapshots
     assert js("""()=>{
@@ -579,7 +580,7 @@ def archive_controls(page, profile):
     page.reload()
     # Navigation moves each viewed draft to the end of the list.
     assert js("keys=>keys.map(key=>record(key))", [r['key'] for r in profile['records']])==profile['records']
-    assert js("state.version===8&&!issue&&progress(skills['6.4']).level===3")
+    assert js("state.version===9&&!issue&&progress(skills['6.4']).level===3")
     for step in (1,2,3):
         js("""s=>go('work/'+state.records.find(r=>bank.get(r.key).kind==='video'&&r.step===s).key)""",step)
         page.locator('[data-action=showCalc]').click()

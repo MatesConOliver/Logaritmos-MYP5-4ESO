@@ -10,6 +10,7 @@ import subprocess
 import xml.etree.ElementTree as ET
 
 from playwright.sync_api import sync_playwright
+from migration_expectations import migrated_prep
 
 parser = argparse.ArgumentParser()
 parser.add_argument('--screens', type=Path)
@@ -503,8 +504,8 @@ def run(browser):
     old.close()
     page.reload()
     new = js('state')
-    assert previous['version'] == 3 and new['version'] == 8
-    assert {**previous, 'version': 8, 'prep': js('prepBlank()'), 'world': js('newWorld()'), 'perspective': js('newPerspective()'), 'paths': js('newPaths()'), 'workshop': js('newWorkshop()')} == new
+    assert previous['version'] == 3 and new['version'] == 9
+    assert {**previous, 'version': 9, 'prep': migrated_prep(previous), 'world': js('newWorld()'), 'perspective': js('newPerspective()'), 'paths': js('newPaths()'), 'workshop': js('newWorkshop()')} == new
     assert js("reviewResults(bank.get(state.records[0].key),state.records[0]).includes('previousPrecision')")
     print('PASS export, validated import, corrupt data protection, actual main v3 migration including old precision')
 
@@ -751,7 +752,7 @@ def run(browser):
         go('workshop/errors');
     }""")
     before = old.evaluate(snapshot)
-    before[0].update(version=8, prep=js('prepBlank()'), world=js('newWorld()'), perspective=js('newPerspective()'), paths=js('newPaths()'))
+    before[0].update(version=9, prep=migrated_prep(before[0]), world=js('newWorld()'), perspective=js('newPerspective()'), paths=js('newPaths()'))
     old.close()
     page.reload()
     assert js(snapshot) == before

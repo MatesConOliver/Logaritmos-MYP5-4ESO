@@ -10,6 +10,7 @@ import shutil
 import subprocess
 
 from playwright.sync_api import sync_playwright
+from migration_expectations import migrated_prep
 
 root = Path(__file__).resolve().parents[1]
 base = '94b0613177c317538864ae92477c145d380e1cef'
@@ -363,7 +364,7 @@ def migration(page, context):
     assert saved['version'] == 5
     page.reload()
     js = page.evaluate
-    assert js('state') == {**saved, 'version':8, 'prep': js('prepBlank()'), 'world':js('newWorld()'), 'perspective':js('newPerspective()')}
+    assert js('state') == {**saved, 'version':9, 'prep': migrated_prep(saved), 'world':js('newWorld()'), 'perspective':js('newPerspective()')}
     assert js('events()') == events
     print('PASS real main v5, I3a and I3b reserve drafts, help, settings and credit')
 
@@ -857,7 +858,7 @@ def published_profile(page,context):
     reproduce(old)
     # First load the four independent submissions saved by the published UI.
     certified=old.evaluate('state')
-    certified.update(version=8, prep=page.evaluate('prepBlank()'), world=page.evaluate('newWorld()'))
+    certified.update(version=9, prep=migrated_prep(certified), world=page.evaluate('newWorld()'))
     page.reload()
     assert page.evaluate('state')==certified and page.evaluate("progress(skills['5.2']).level===2&&!issue")
     saved,events,snapshot=old.evaluate("""()=>{
@@ -892,7 +893,7 @@ def published_profile(page,context):
     }""")
     old.close()
     assert saved['version']==6 and len(saved['records'])==264
-    saved.update(version=8, prep=page.evaluate('prepBlank()'), world=page.evaluate('newWorld()'))
+    saved.update(version=9, prep=migrated_prep(saved), world=page.evaluate('newWorld()'))
     page.reload()
     js=page.evaluate
     assert js('state')==saved and js('events()')==events

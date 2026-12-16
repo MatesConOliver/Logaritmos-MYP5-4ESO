@@ -4,7 +4,7 @@ const fs=require('node:fs'),vm=require('node:vm'),path=require('node:path');
 const assert=require('node:assert/strict');
 const source=fs.readFileSync(path.resolve(__dirname,'../logaritmosMYP5.html'),'utf8');
 const script=source.split('<script>')[1].split('</script>')[0];
-function boot(raw=null){
+function doubles(raw=null){
  const handlers={},elements={};
  function node(id){
    return elements[id]??={id,innerHTML:'',value:'',classList:{toggle(){}},dataset:{},
@@ -12,10 +12,13 @@ function boot(raw=null){
      querySelectorAll:()=>[],addEventListener:(k,fn)=>handlers[k]=fn,scrollIntoView(){},
      showModal(){this.open=true},close(){this.open=false},focus(){},hasAttribute:()=>false};
  }
- const ctx=vm.createContext({console,assert,structuredClone,document:Object.assign(node('doc'),{body:node('body'),documentElement:{},activeElement:null}),
+ return {document:Object.assign(node('doc'),{body:node('body'),documentElement:{},activeElement:null}),
    localStorage:{getItem:k=>raw,setItem:(k,v)=>{assert.equal(k,'levelup.logarithms');raw=v}},
-   addEventListener(){},scrollTo(){},handlers,node,readSave:()=>raw});
- vm.runInContext(script,ctx);
+   addEventListener(){},scrollTo(){},handlers,node,readSave:()=>raw};
+}
+function boot(raw=null,code=script){
+ const ctx=vm.createContext({console,assert,structuredClone,...doubles(raw)});
+ vm.runInContext(code,ctx);
  return text=>vm.runInContext(text,ctx);
 }
 function catalogue(){
@@ -208,20 +211,22 @@ function scenarios(){
  }
  reset();
  beginRun('review','exam',5);const first=current();click('help');click('help');click('help');
+ const offered=main.innerHTML.includes('data-action="similar"');
  click('next');const from=bank.get(first.key).variants[0],to=bank.get(current().key).variants[0];
- observe('07',from!==to,from,'->',to);
+ observe('07',!offered&&from!==to,'analogous option',offered,from,'->',to);
  reset();
  const variant='2.3.ten',tags=task(variant).tags;
  observe('08',reviewPlan('review','exam',10).includes(variant)&&!tags.includes('E'),variant,tags);
  reset();go('tools');
- observe('09',!main.innerHTML.includes('data-action="showCalc"'),'Tools actions',Array.from(main.innerHTML.matchAll(/data-action="([^"]+)"/g),m=>m[1]));
+ observe('09',!main.innerHTML.includes('id="calcA"'),'Tools actions',Array.from(main.innerHTML.matchAll(/data-action="([^"]+)"/g),m=>m[1]));
  reset();beginRun('global','core',6);
  for(let i=0;i<5;i++){click('help');click('help');click('help');click('next')}
  const last=bank.get(current().key);
  observe('10',!last.transfer&&main.innerHTML.includes('Demostrar lo que sabes · Autónoma'),last.id,last.params,last.transfer);
 }
 
-if(process.argv[2]==='views'){
+if(require.main!==module)module.exports={boot,script,doubles};
+else if(process.argv[2]==='views'){
  boot()(`for(const lang of ['es','en'])for(const a of bank.values())if(!a.legacy){
    state=fresh();state.lang=lang;start(a,0);
    console.log(JSON.stringify([lang,a.key,main.innerHTML]));

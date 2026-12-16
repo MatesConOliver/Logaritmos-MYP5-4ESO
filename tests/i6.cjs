@@ -125,7 +125,7 @@ function exercise(){
  for(const scope of ['exam','core','plus'])for(let n=5;n<=10;n++){
    const list=reviewPlan('review',scope,n);assert.equal(list.length,n);
    const chosen=list.map(v=>families.find(f=>f.variants[0]===v&&!f.legacy));
-   if(scope==='exam')check(chosen.every(f=>f.tags.includes('E')||f.id==='precision.ten'));
+   if(scope==='exam')check(chosen.every(f=>f.tags.includes('E')));
    assert.equal(chosen.some(f=>f.tags==='X'),scope==='plus');
  }
  console.log('PASS partial 8.25, targeted practice, priority, scope and length 5–10');
@@ -190,11 +190,11 @@ if(process.argv[2]){
  })()`);
  const [old,rows]=JSON.parse(original);assert.equal(old.version,7);assert.equal(old.records.length,72);
  const now=boot(JSON.stringify(old));
- assert(!now('issue'));assert.deepEqual(JSON.parse(now('JSON.stringify(state)')),{...old,version:8,prep:{draft:null,history:[],run:null,misses:[]}});
+ assert(!now('issue'));assert.deepEqual(JSON.parse(now('JSON.stringify(state)')),{...old,version:9,prep:{draft:null,history:[],run:null,misses:[]}});
  assert.deepEqual(JSON.parse(now('JSON.stringify(events())')),rows);
  assert(now("awards(events()).some(a=>a.achievement==='eff_growth')"));
  assert(now("progress(skills['1.1']).level===3&&current().answers[1]==='3,'"));
- console.log('PASS I5 v7 → v8, generated 72-record profile, 49 results, 23 drafts, settings, growth and mastery');
+ console.log('PASS I5 v7 → v9, generated 72-record profile, 49 results, 23 drafts, settings, growth and mastery');
 }
 boot()(`(()=>{
  const used=new Set();
@@ -203,7 +203,7 @@ boot()(`(()=>{
    for(const q of paperItems(p)){
      assert(!used.has(q.key));used.add(q.key);
    }
-   state.prep.history.push({after:0,review:{note:'',checked:false},answers:p.answers,seeds:p.seeds});
+   state.prep.history.push({assisted:[],after:0,review:{note:'',checked:false},answers:p.answers,seeds:p.seeds});
  }
  assert.equal(used.size,120);
  assert.equal(events().length,0);

@@ -117,6 +117,6 @@ if __name__ == '__main__':
         return sum(c*w for c,w in zip(linear,(.2126,.7152,.0722)))
 
     css = (root.parent/'logaritmosMYP5.html').read_text().split('</style>')[0]
-    for color in ('30234c','655b78','6741b5','15806b','a798c8'):
+    for color in ('30234c','655b78','6741b5','15806b','a798c8','817099'):
         if '#'+color in css:
             print('Contrast #' + color, 'on white', round(1.05 / (.05+luminance(color)),2))
