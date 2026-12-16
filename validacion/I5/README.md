@@ -1,0 +1,93 @@
+# I5 · Espacio 6 — Logaritmos en el mundo real
+
+**Entrega para revisión docente** · [HTML autocontenido](../../logaritmosMYP5.html) · [Pruebas I5](../../tests/i5.py) · [Capturas](capturas/)
+
+Rama `chatgpt/i5-logaritmos-mundo-real`, desde `main` en `074f9d1839dd4871dba347bf0c6a65c992e645db`. Se activan las cuatro destrezas del espacio 6. Están disponibles las 23 fundamentales. Se mantienen aparte 4.3 y las ampliaciones de destrezas mixtas. I6 sigue pendiente.
+
+## Contenido y decisiones
+
+| Destreza | Variantes | Evidencia y exploración |
+|---|---|---|
+| 6.1 · Examen y Proyecto | `level`, `intensity`, `factor`, `double` | Nivel, intensidad, factor, diferencia y comparación de dos ajustes. El laboratorio pide predecir el incremento, cambiar el nivel inicial y comparar con la lectura anterior. Sin audio. |
+| 6.2 · Temario y Proyecto | `bacteria`, `views`, `interest`, `algae` | Elegir un modelo, identificar el factor o reconstruir el inicio, calcular el tiempo continuo y comprobar el umbral en dos periodos consecutivos. Modelos con base a y con base e. |
+| 6.3 · Temario y Proyecto | `amount`, `time`, `loss`, `half` | Cantidad, umbral por ciclos, tiempo con e, pérdida y resto, vida media directa e inversa. El laboratorio parte de 100 unidades y admite tiempos intermedios. |
+| 6.3 · Solo Extra | `cooling` | La diferencia respecto del ambiente determina la evolución. Se pide un instante o un intervalo definido por dos temperaturas y su duración. |
+| 6.4 · Temario y Proyecto | `cases`, `video`, `decay`, `micro`, `sound` | Cinco investigaciones con datos matemáticos simulados. Cada una incluye comprensión, tabla editable, construcción gráfica, análisis, conclusión y autorrevisión. |
+
+El banco tiene **108 instancias iniciales y 264 de reserva**. Las 13 variantes de 6.1–6.3, incluido el Extra, tienen 6 iniciales y 18 de reserva cada una. Los cinco expedientes tienen 6 series iniciales y 6 de reserva por tema. La clave incorpora el contenido matemático y la familia. Cambiar de idioma o revisar una solución conserva la identidad de la actividad.
+
+Aprender muestra una idea, un ejemplo distinto y orientación. Practicar retira las indicaciones y permite consultar la teoría. Demostrar prioriza transferencias, como recuperar la cantidad inicial de una lectura posterior, interpretar un sensor que mide cada dos horas o deducir una vida media. Se reutilizan el banco, el evaluador, las tres ayudas de Nova, la calculadora, el motor SVG, la navegación y el registro de evidencias. El espacio enlaza la tarea D.6 de transformación de datos. El explorador, el comparador de escalas y la tabla de propiedades siguen en Herramientas.
+
+### Precisión y diagnósticos
+
+- Para cantidades y tiempos aproximados se piden dos decimales. Los cálculos de tabla y análisis indican tres cuando procede. Se acepta mayor precisión con un margen de media unidad de la última posición solicitada y compensación de coma flotante. La posición gráfica admite ±2,5 puntos porcentuales.
+- Las intensidades y factores de sonido exigen cuatro cifras significativas o más. El margen depende del orden de magnitud. Se comprueba positividad, incluida la de intensidades inferiores a la referencia. Se admiten coma o punto, menos Unicode, fracciones y notaciones como `1e−13`, `1 × 10^−13` y `10⁻¹³`. La referencia habitual es 10⁻¹² W/m². Algunos ejercicios identifican expresamente otra referencia del instrumento.
+- Los periodos completos se comprueban exactamente. Solo se corrige el ruido numérico junto a un entero antes de tomar el techo. Para 2 000 € al 4 % hasta 3 000 €, el cruce continuo es aproximadamente 10,34 años. Tras 10 años hay 2 960,49 € y tras 11 hay 3 078,91 €. Para 500 · 1,4ᵗ = 10 000, el cruce es aproximadamente 8,90 h y la primera lectura horaria válida es la novena.
+- Se reutilizan E08–E10, E17 y E20 para base, despeje y cálculo. E21–E23 cubren factores y regularidad. E24–E27 permanecen en las actividades comunes de inversas, escalas y transformación. I5 aplica E25 en la colocación y enlaza D.6 para la positividad y la precisión interna. E28 distingue intensidad y dB, E29 pérdida y resto, E30 vida media, E31 tiempo y observación, y E32 límites de extrapolación. Hay mensajes propios para unidades, lectura, dominio y temperatura. Un campo vacío o de formato incompleto no se registra como fallo matemático.
+
+### Expedientes y dominio
+
+La tabla y los gráficos parten de los mismos datos. En los cuatro primeros temas se compara el eje vertical lineal con el logarítmico. Los tiempos se sitúan por su valor numérico. Con duraciones distintas se usa el factor por unidad de tiempo (Q₂/Q₁) elevado a 1/Δt. En sonido se cambia la escala de la intensidad horizontal y se mantienen lineales los dB, incluidos el cero y los negativos. El alumno coloca un punto que falta mediante ratón o porcentaje y puede explorar puntos con Tab e Intro. Las etiquetas redondeadas no alimentan la geometría.
+
+Se registra un expediente al completar los cuatro pasos objetivos, redactar, comparar con el ejemplo y autorrevisar cuatro aspectos. El borrador sigue editable durante la revisión. El ejemplo de conclusión no modifica las ayudas. Los criterios A, C y D orientan el trabajo y no se asigna nota MYP ni se evalúa semánticamente el texto.
+
+En `mastery()` se distinguen la clave de la serie y el tema. La autonomía requiere dos temas terminados y al menos uno independiente. En ese momento se fija la pareja acreditada en la reconstrucción cronológica. La consolidación exige una resolución independiente posterior de otro tema. Si todos se terminaron con apoyo, una serie nueva permite acreditar independencia y después otra de un tema ajeno a la pareja permite consolidar. Repetir una clave no añade crédito. Los errores posteriores no degradan el estado.
+
+Se probaron dos temas con apoyo, uno independiente y otro con apoyo, dos independientes, tercero con apoyo e independiente, repetición, varios intentos con ayuda, los cinco con apoyo y recuperación posterior. Una orientación general conserva la independencia. Una pista específica, la solución o un fallo matemático la anulan en esa serie.
+
+### Persistencia
+
+Se mantiene `levelup.logarithms`. La migración explícita de v6 a v7 añade el estado de ambos laboratorios. Los nuevos registros de investigación guardan la clave de datos, el origen de reserva cuando procede, la etapa, respuestas, posición y selecciones gráficas, calculadora, ayudas, error, borrador, lectura del modelo y comprobaciones de autorrevisión. Al cargar se reconstruyen los datos y se comprueban clave, respuestas, etapa y orden de finalización. Las evidencias se derivan de los registros.
+
+La prueba abrió el HTML real del SHA de partida y generó 12 registros de los espacios anteriores, con cinco finalizaciones y siete borradores de reserva. Contrastó los registros, el orden, la ruta pendiente, las preferencias y los laboratorios tras migrar. También probó recarga, cambio de idioma sin traducir el texto libre, exportación, restauración y siete importaciones incompatibles sin pérdida de la partida existente.
+
+## Ejecución y resultados
+
+Chromium **156.0.8078.79** con Playwright en modo sin conexión. HTML servido desde memoria. Los recuentos de la tabla son líneas PASS de cada ejecución, no cantidades de ejercicios. Para reproducir, ejecutar desde la raíz con el historial Git de las versiones anteriores disponible.
+
+| Comando | Resultado | Bloques PASS |
+|---|---|---:|
+| `python -u tests/i1.py` | PASS | 20 |
+| `python -u tests/i2a.py` | PASS | 17 |
+| `python -u tests/i2b.py` | PASS | 14 |
+| `python -u tests/i3a.py` | PASS | 19 |
+| `python -u tests/i3b.py` | PASS | 17 |
+| `python -u tests/i4.py` | PASS | 18 |
+| `python -u tests/i5.py --screens validacion/I5/capturas` | PASS | 11 |
+
+El oráculo de Python calculó respuestas a partir de los datos de las **372 instancias** y contrastó **2 164 campos**. Se comprobaron entradas erróneas y vacías, y variación de la posición correcta en 49 grupos de selección. Se verificaron 240 SVG de las etapas de construcción y análisis, con coordenadas reales, puntos ausentes y ejes. Los cinco expedientes se recorrieron de principio a fin. Se revisaron 38 vistas de actividad o etapa en ES y EN, con tamaño normal y ampliado, en 1280 × 800 y 1366 × 768. Se comprobaron etiquetas, desbordamiento, contraste de combinaciones de colores, foco, ratón y teclado. Sin errores de página ni solicitudes externas en la ejecución final.
+
+Se corrigieron durante la validación la desaparición de un punto en el extremo de la escala por coma flotante, la proximidad de etiquetas junto al origen y la distinción entre tema e instancia al calcular dominio. La regresión de dominio de I1 se conservó.
+
+**Ajustes de regresión.** I1 comprueba las entradas activas del espacio 6. I2a, I3a e I3b esperan el esquema v7 y, cuando comparan estados completos, los nuevos laboratorios iniciales. I4 espera 23 destrezas activas y añade los laboratorios a las comparaciones de migración, conservando el control de versión de los originales. I2b se ejecutó sin cambios.
+
+## Revisión pedagógica simulada
+
+Estos recorridos se simularon sobre el HTML. No participaron estudiantes reales.
+
+| Perfil | Recorrido y observación |
+|---|---|
+| Empieza desde cero | Predijo el cambio de nivel y repitió el factor con otro nivel inicial. La lectura anterior permite comparar ambos incrementos. |
+| Conoce fórmulas pero duda al elegir | Comparó dos duplicaciones y ensayó la selección de modelo. La orientación distingue dato, incógnita y unidad. Se añadieron tareas de reconstrucción desde una lectura posterior. |
+| Confunde factores y porcentajes | Introdujo 0,75 como factor al perder el 75 %. E29 dirige la atención al complemento y permite corregir y practicar con datos nuevos. |
+| Intenta terminar sin interpretar | Probó avanzar sin completar la gráfica, la reflexión y la revisión. La evidencia objetiva es obligatoria. Se variaron la gráfica de colocación y las preguntas sobre los intervalos. |
+| Necesita ayudas frecuentes | Completó temas con apoyo, repitió con nuevas series y recuperó autonomía y consolidación. Ver el ejemplo tras redactar conserva el crédito matemático. |
+
+## Fuentes y límites
+
+Se consultaron los dos documentos aprobados de Diseño, en especial P1c, las fichas de aplicaciones, el examen formativo, el mini-proyecto, el proyecto, las rúbricas docentes ES/EN y la coevaluación. Los originales de MathBits y de los saberes de Aragón no figuraban en las referencias disponibles. Se utilizó la síntesis curricular aprobada. No se modificaron Diseño ni Referencias.
+
+Las series son finitas. Los modelos son hipótesis matemáticas y no se realizan pronósticos sanitarios. El guardado depende del navegador y del origen. Quedan para la auditoría final WebKit y la apertura directa mediante `file://`. La entrega se limita a I5, sin simulacros, repaso inteligente ni logros completos.
+
+## Capturas de Chromium
+
+Las capturas son de página completa con ancho de portátil. Algunas incluyen el contenido que se ve al desplazarse verticalmente.
+
+| Recorrido | Evidencias |
+|---|---|
+| Navegación y sonido | [01 Espacio 6](capturas/01-espacio.png) · [02 Laboratorio](capturas/02-sonido.png) · [03 Error y ayuda](capturas/03-error-duplicacion.png) · [04 Duplicaciones](capturas/04-duplicacion.png) |
+| Crecimiento | [05 Interés](capturas/05-interes.png) · [06 Periodos](capturas/06-periodos.png) · [07 Transferencia EN](capturas/07-transfer-en.png) |
+| Decrecimiento | [08 Pérdida](capturas/08-perdida.png) · [09 Vida media](capturas/09-vida-media.png) · [10 Enfriamiento Extra](capturas/10-enfriamiento.png) |
+| Investigación | [11 Selector](capturas/11-expedientes.png) · [12 Casos](capturas/12-casos.png) · [13 Tabla recuperada EN](capturas/13-tabla-recuperada-en.png) · [14 Análisis del vídeo](capturas/14-analisis-video.png) |
+| Construcción y reflexión | [15 Borrador previo](capturas/15-borrador.png) · [16 Desintegración](capturas/16-desintegracion.png) · [17 Recuentos](capturas/17-recuentos.png) · [18 Eje de intensidad](capturas/18-eje-sonido.png) |
+| Revisión y progreso | [19 Autorrevisión](capturas/19-autorrevision.png) · [20 Autonomía](capturas/20-autonomia.png) · [21 Revisión EN](capturas/21-review-en.png) · [22 Consolidación](capturas/22-consolidacion.png) · [23 Reanudación](capturas/23-reanudacion.png) |

@@ -61,10 +61,10 @@ def run(browser):
         for k in range(1, 5):
             click(f'skill/{n}.{k}')
             assert loc('h1').inner_text().startswith(f'{n}.{k}')
-            if n in (3, 4, 5):
+            if n in (3, 4, 5, 6):
                 assert loc('#variant').is_visible()
             if n > 5:
-                assert 'Pendiente de implementación' in loc('main').inner_text()
+                assert loc('[data-action^="begin/"]').count() == 3 and 'Pendiente de implementación' not in loc('main').inner_text()
             click(f'space/{n}')
         click('home')
     for section in ['exam', 'progress', 'tools']:
