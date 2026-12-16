@@ -158,7 +158,7 @@ function exercise(){
  state=fresh();
  const simulated=core.flatMap(s=>(s.id==='6.4'?topics6.slice(0,2):s.required).map((v,i)=>({key:v+':test',skill:s.id,variants:[v],extra:false,independent:true,complete:true})));
  const earned=awards(simulated).map(a=>a.achievement);
- for(const id of ['eff_first','eff_explorer','eff_curious',...achievementIds.slice(5)])check(earned.includes(id),id);
+ for(const id of ['eff_first','eff_explorer','eff_curious',...achievementIds.filter(id=>id.startsWith('master_'))])check(earned.includes(id),id);
  check(!awards(simulated.filter(e=>e.skill!=='6.4')).some(a=>a.achievement==='master_all'));
  const sample=simulated.filter(e=>e.skill==='1.3');
  assert.equal(mastery(skills['1.3'].required,sample).level,2);
@@ -192,9 +192,9 @@ if(process.argv[2]){
  const now=boot(JSON.stringify(old));
  assert(!now('issue'));assert.deepEqual(JSON.parse(now('JSON.stringify(state)')),{...old,version:9,prep:{draft:null,history:[],run:null,misses:[]}});
  assert.deepEqual(JSON.parse(now('JSON.stringify(events())')),rows);
- assert(now("awards(events()).some(a=>a.achievement==='eff_growth')"));
+ assert(!now("awards(events()).some(a=>a.achievement==='eff_growth')"));
  assert(now("progress(skills['1.1']).level===3&&current().answers[1]==='3,'"));
- console.log('PASS I5 v7 → v9, generated 72-record profile, 49 results, 23 drafts, settings, growth and mastery');
+ console.log('PASS I5 v7 → v9, generated 72-record profile, 49 results, 23 drafts, settings, mastery, below growth threshold');
 }
 boot()(`(()=>{
  const used=new Set();

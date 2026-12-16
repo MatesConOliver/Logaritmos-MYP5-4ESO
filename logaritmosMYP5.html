@@ -294,6 +294,34 @@ fieldset .row{gap:8px}
 .badgeReward h3{margin:0}
 .badgeReward button{margin-top:auto;padding:8px 12px}
 @media(max-width:1090px){.badges6{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.badges6.goals{grid-template-columns:repeat(3,minmax(0,1fr));font-size:.96em;gap:15px}
+.goals .badgeReward{display:grid;grid-template-rows:auto auto auto auto 1fr auto;align-content:stretch;gap:9px;padding:17px}
+.goals .badgeReward .between{gap:4px;flex-wrap:wrap}
+.goals .badgeReward button{grid-row:6;justify-self:start;max-width:100%;text-align:left}
+.goals meter{height:9px;margin:0}
+.goals .good meter::-webkit-meter-optimum-value{background:#167257}
+.goals .good meter::-moz-meter-bar{background:#167257}
+.goals .badgeReward small{font-size:.9em}
+.goals .badgeReward[data-badge=master_all]{grid-column:1/-1;background:linear-gradient(112deg,#fff1d2,#f4eaff);color:var(--ink)}
+.goals .badgeReward[data-badge=master_all].good{background:linear-gradient(112deg,#d9f7ec,#fff1d2)}
+.caseInvite{margin:18px 0;background:linear-gradient(114deg,#352553,#593693);color:white;gap:18px}
+.caseInvite .eyebrow{color:#a6f4df}
+.caseInvite .primary{background:#c2f6e5;color:#2c2049;box-shadow:0 3px 0 #65c6aa;flex-shrink:0}
+.caseInvite p{margin:4px 0}
+.caseNumbers{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:7px}
+.caseNumbers button{padding:7px 3px}
+.detective .grid{align-items:start}
+.detective .problem{font-size:1.55em;display:flex;justify-content:center;align-items:center;gap:12px;flex-wrap:wrap}
+.detective .selected{background:var(--purple);color:white}
+.detective fieldset{margin:0;padding:0;border:0;min-width:0}
+.detective legend{font-weight:750;font-size:1.16em;margin-bottom:12px}
+.caseLine{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:10px 12px;border:1px solid #d5caea;border-radius:12px;font-size:1.04em}
+label.caseLine{display:grid;grid-template-columns:auto 1fr;font-weight:500;cursor:pointer}
+label.caseLine:has(b){grid-template-columns:auto auto 1fr}
+label.caseLine:has(:checked){background:var(--lav);border-color:var(--purple)}
+.caseLine input{accent-color:var(--purple);width:18px;height:18px}
+.caseLine b{color:var(--deep)}
+.caseLine math,.detective .theory math{font-size:1.22em}
 </style>
 </head>
 <body>
@@ -3900,8 +3928,8 @@ function mastery(required,events,extra=false,cases=false){
  }
  return {level,independent,covered,completed:cases?themes.size:seen.size,...(cases?{themes,pair}: {})};
 }
-const achievementIds=['eff_first','eff_explorer','eff_repair','eff_growth','eff_curious',
- 'master_exp','master_props','master_paths','master_world','master_all'];
+const achievementIds=['eff_first','eff_explorer','eff_repair','eff_growth','eff_curious','eff_extra',
+ 'master_discover','master_exp','master_props','master_paths','master_scales','master_world','master_all'];
 // I6. One stable set of parameters per question. Grades are derived, never imported.
 const prepBlank=()=>({draft:null,history:[],run:null,misses:[]});
 const sections6=['Cálculo directo|Direct calculation','Operaciones|Operations','Conversiones|Conversions','Parejas|Pairs','Sonido|Sound'];
@@ -4080,13 +4108,13 @@ function markedRows(p){
  if(!markedPapers.has(p))markedPapers.set(p,paperReport(p).rows.map(({model,...row})=>row));
  return markedPapers.get(p);
 }
-function timeline(){
- const {history,misses}=state.prep;
+function timeline(profile=state){
+ const {history,misses}=profile.prep;
  const rows=[],seen=new Set(),shown=new Set(),pending=new Map(),difficult=new Set(),repaired=new Set();
- const work=state.records.filter(r=>r.order).sort((a,b)=>a.order-b.order);
+ const work=profile.records.filter(r=>r.order).sort((a,b)=>a.order-b.order);
  const firstMiss=new Map(misses.map(([key,n,h])=>[key,n+h]));
  const failures=new Map();
- for(const r of state.records)if(r.error){
+ for(const r of profile.records)if(r.error){
    const when=firstMiss.get(r.key)??(r.order?r.order-1:work.length);
    if(!failures.has(when))failures.set(when,[]);
    failures.get(when).push(bank.get(r.key));
@@ -4134,45 +4162,74 @@ function timeline(){
 }
 function events(){return timeline().rows}
 const badges6=[
- ['Primera huella|First footprint','Completa una actividad.|Complete an activity.'],
- ['Explorador|Explorer','Completa una actividad en cada espacio.|Complete an activity in every space.'],
- ['Reparador de errores|Troubleshooter','Supera una dificultad con datos nuevos y sin apoyo.|Overcome a difficulty independently with fresh data.'],
- ['Superación personal|Personal growth','Alcanza la autonomía en una destreza que te costaba.|Become independent in a skill you struggled with.'],
- ['Mente curiosa|Curious mind','Completa una investigación y revisa tus conclusiones.|Complete an investigation and review your conclusions.'],
- ['Maestro del exponente|Exponent master','Domina los espacios 1 y 2.|Master spaces 1 and 2.'],
- ['Arquitecto de logaritmos|Logarithm architect','Domina el espacio 3.|Master space 3.'],
+ ['Primera huella|First footprint','Completa una actividad, incluso con ayuda.|Complete one activity, with or without help.'],
+ ['Explorador|Explorer','Completa una actividad en cada espacio.|Complete one activity in each space.'],
+ ['Reparador de errores|Troubleshooter','Tras un error, resuelve el mismo tipo de ejercicio con datos nuevos y sin apoyo.|After a mistake, solve a fresh problem of the same kind independently.'],
+ ['Superación personal|Personal growth','Consolida 12 destrezas o combina las consolidadas con las que has llegado a dominar tras corregir errores. Cada una cuenta una vez.|Consolidate 12 skills or combine consolidated skills with those mastered after correcting mistakes. Each counts once.'],
+ ['Mente curiosa|Curious mind','Completa un expediente de 6.4 con reflexión y autorrevisión.|Complete a case in 6.4, including reflection and self-review.'],
+ ['Más allá del reto|Beyond the challenge','Completa 3 extras distintos en al menos 2 destrezas. Resuelve uno sin apoyo.|Complete 3 different extras across at least 2 skills. Solve one independently.'],
+ ['Descubridor de logaritmos|Logarithm explorer','Alcanza la autonomía en el espacio 1.|Become independent in space 1.'],
+ ['Maestro del exponente|Exponent master','Alcanza la autonomía en el espacio 2.|Become independent in space 2.'],
+ ['Arquitecto de logaritmos|Logarithm architect','Alcanza la autonomía en el espacio 3.|Become independent in space 3.'],
  ['Infinitos caminos|Endless paths','Domina las tres fundamentales del espacio 4.|Master the three core skills in space 4.'],
- ['Más allá de los números|Beyond numbers','Domina los espacios 5 y 6.|Master spaces 5 and 6.'],
+ ['Domador de escalas|Scale tamer','Alcanza la autonomía en el espacio 5.|Become independent in space 5.'],
+ ['Más allá de los números|Beyond numbers','Alcanza la autonomía en el espacio 6.|Become independent in space 6.'],
  ['Visión global|Big picture','Alcanza la autonomía en las 23 fundamentales.|Become independent in all 23 core skills.']
 ];
-function awards(rows){
- const earned=[],data=timeline();
- const add=(i,key)=>{if(key)earned.push({achievement:achievementIds[i],id:'levelup.logs.'+achievementIds[i]+':'+key})};
- add(0,rows.find(e=>e.complete)?.key);
- if(new Set(rows.filter(e=>e.complete).map(e=>e.skill[0])).size===6)add(1,'all');
- add(2,[...data.repaired][0]);
- const mastered=new Set();
- for(const s of all){
-   const own=rows.filter(e=>e.skill===s.id&&e.extra===(s.tags==='X'));
-   const measure=es=>mastery(s.required,es,s.tags==='X',s.id==='6.4').level;
-   if(measure(own)<2)continue;
-   if(s.tags!=='X')mastered.add(s.id);
-   if(data.difficult.has(s.id)&&!earned.some(a=>a.achievement==='eff_growth')){
-     const promotion=own.findIndex((e,i)=>measure(own.slice(0,i+1))>=2);
-     if(own.slice(0,promotion+1).some(e=>data.repaired.has(e.key)))add(3,s.id);
-   }
+// One calculation feeds the progress cards, the unlock and the reward codes.
+function milestones(rows,data=timeline(),desk=state.detective){
+ const closed=rows.filter(e=>e.complete);
+ const visited=new Set(closed.map(e=>Number(e.skill[0])));
+ const extras=[...new Map(closed.filter(e=>e.extra).map(e=>[e.key,e])).values()];
+ const topics=new Set(extras.map(e=>e.skill)),solo=extras.some(e=>e.independent);
+ const levelsById=new Map(),recoveredIds=new Set();
+ let solid=0,recovered=0;
+ for(const s of core){
+   const own=rows.filter(e=>e.skill===s.id&&!e.extra);
+   const measure=list=>mastery(s.required,list,false,s.id==='6.4').level;
+   const level=measure(own);
+   levelsById.set(s.id,level);
+   if(level===3)solid++;
+   else if(level===2&&own.some((e,i)=>e.independent&&data.repaired.has(e.key)&&measure(own.slice(0,i))<2)){recovered++;recoveredIds.add(s.id)}
  }
- add(4,rows.find(e=>e.complete&&e.skill==='6.4')?.key);
- [[1,2],[3],[4],[5,6],[1,2,3,4,5,6]].forEach((group,i)=>{
-   if(core.filter(s=>group.includes(s.space)).every(s=>mastered.has(s.id)))add(i+5,'core');
- });
- return earned;
+ const todo=core.filter(s=>levelsById.get(s.id)<2);
+ const unlocked=!todo.length;
+ const solved=unlocked&&desk?.items.some(item=>item.proof);
+ const repair=[...data.repaired][0]||(solved?'detective':'');
+ const investigation=closed.find(e=>e.skill==='6.4');
+ const progressList=[];
+ function add(now,max,proof){
+   const achievement=achievementIds[progressList.length];
+   progressList.push({achievement,now,max,award:proof?{achievement,id:'levelup.logs.'+achievement+':'+proof}:null});
+ }
+ add(closed.length?1:0,1,closed[0]?.key);
+ add(visited.size,6,visited.size===6&&'all');
+ add(repair?1:0,1,repair);
+ add(solid+recovered,12,solid+recovered>=12&&'core');
+ add(investigation?1:0,1,investigation?.key);
+ add(Number(extras.length>=3)+Number(topics.size>=2)+Number(solo),3,extras.length>=3&&topics.size>=2&&solo&&'extra');
+ for(let i=1;i<=7;i++){
+   const list=i===7?core:core.filter(s=>s.space===i);
+   const missing=list.filter(s=>levelsById.get(s.id)<2);
+   add(list.length-missing.length,list.length,!missing.length&&'core');
+   progressList.at(-1).next=missing[0];
+ }
+ return {progressList,unlocked,todo,levelsById,recoveredIds,solid,recovered,visited,topics,extras,solo,repair,solved};
 }
+function awards(rows){
+ return milestones(rows).progressList.map(item=>item.award).filter(Boolean);
+}
+function coreFinished(profile=state){
+ const data=timeline(profile);
+ return milestones(data.rows,data,profile.detective||null).unlocked;
+}
+
 // Pokemáticos v1. Keep the catalogue identifiers stable even if labels change.
 // The public ID is session-only. Neither it nor a reward code belongs in state.
 const rewardSource='LOGM5';
 const rewardIds=new Map([
- ['eff_first','H01'],['eff_explorer','H02'],['eff_repair','H03'],['eff_growth','H04'],['eff_curious','H05'],
+ ['eff_first','H01'],['eff_explorer','H02'],['eff_repair','H03'],['eff_growth','H04'],['eff_curious','H05'],['eff_extra','H06'],
+ ['master_discover','S06'],['master_scales','S07'],
  ['master_exp','S01'],['master_props','S02'],['master_paths','S03'],['master_world','S04'],['master_all','S05']
 ]);
 let publicId='',rewardTarget='';
@@ -4198,8 +4255,8 @@ function rewardCode(id){
  return digits.match(/.{4}/g).join('-');
 }
 function rewardBar(){
- const intro=t('Usa tu ID público para obtener un código por cada logro conseguido. Puedes estudiar y guardar tu progreso sin ID.',
-   'Use your public ID to get a code for each earned badge. You can study and save your progress without an ID.');
+ const intro=t('Cumple el objetivo de la tarjeta y pulsa «Ver código». Solo necesitas tu ID público para generar el código.',
+   'Meet the goal on the card and choose “View code”. You only need your public ID to generate a code.');
  return '<section class="box between rewards"><div><h2>Pokemáticos · '+t('Opcional','Optional')+'</h2><p>'+
   (publicId?t('ID en uso en esta pestaña','ID in use in this tab')+' · '+maskedId()+' · '+t('Elige un logro conseguido.','Choose an earned badge.'):intro)+'</p></div>'+
   '<div class="row">'+btn('setPublicId',publicId?t('Cambiar ID','Change ID'):t('Introducir ID público','Enter public ID'))+
@@ -4264,17 +4321,66 @@ async function copyReward(){
  }
 }
 function badgePanel(){
- const own=new Set(awards(events()).map(a=>a.achievement));
- return rewardBar()+[0,5].map(start=>{
-   const list=achievementIds.slice(start,start+5);
-   return '<section class="box stack"><h2>'+(start?t('Sellos de dominio','Mastery badges'):t('Huellas de esfuerzo','Effort footprints'))+' · '+list.filter(id=>own.has(id)).length+'/5</h2><div class="badges6">'+
-    list.map((id,i)=>{
-      const [name,goal]=badges6[start+i],done=own.has(id);
-      const action=t('Ver código','View code');
-      return '<div class="badgeReward '+(done?'good':'theory')+'"><small>'+(done?t('✓ Conseguido','✓ Earned'):t('Pendiente','Pending'))+'</small><h3>'+tr(name)+'</h3><span>'+tr(goal)+'</span>'+
-        (done?btn('reward/'+id,action,'','aria-label="'+esc(action+' · '+tr(name))+'"'):'')+'</div>';
-    }).join('')+'</div></section>';
- }).join('');
+ const data=timeline(),m=milestones(data.rows,data),{progressList,visited,topics,extras,solo,unlocked}=m;
+ const nextSkill=s=>s?'goal/'+s.id:'';
+ const firstMissing=m.todo[0];
+ const needs=core.find(s=>m.levelsById.get(s.id)===2&&!m.recoveredIds.has(s.id))||firstMissing;
+ const openMistake=[...data.pending.keys()].find(v=>families.some(f=>!f.legacy&&f.variants[0]===v));
+ const extraTarget=Object.keys(extraVariants).find(id=>!topics.has(id))||'2.2';
+ function guidance(item){
+   const id=item.achievement;
+   if(id==='eff_growth'){
+     const breakdown=m.solid+t(' consolidadas + ',' consolidated + ')+m.recovered+
+       t(' autónomas tras superar un error.',' independent after correcting a mistake.');
+     const prompt=needs&&m.levelsById.get(needs.id)===2?t('Consolida ','Consolidate '):t('Practica ','Practise ');
+     return [breakdown,item.award?'':nextSkill(needs),needs&&prompt+title(needs)];
+   }
+   if(id==='eff_extra'){
+     const details=Math.min(3,extras.length)+t('/3 actividades · ','/3 activities · ')+Math.min(2,topics.size)+t('/2 destrezas · ','/2 skills · ')+Number(solo)+t('/1 sin apoyo','/1 independent');
+     return [details,item.award?'':'bonus/'+extraTarget,t('Practicar extra · ','Try an extra · ')+extraTarget];
+   }
+   if(item.award)return [id==='eff_repair'&&m.repair==='detective'?t('Has resuelto un caso en Detectives de errores.','You solved a case in Error detectives.'):''];
+   if(id==='eff_first')return [t('Empieza con una potencia.','Start with a power.'),'goal/1.1',title(skills['1.1'])];
+   if(id==='eff_explorer'){
+     const missing=[1,2,3,4,5,6].filter(n=>!visited.has(n));
+     return [(missing.length===1?t('Te falta el espacio ','Space left · '):t('Te faltan los espacios ','Spaces left · '))+missing.join(', '),'visit/'+missing[0],spaceName(missing[0])];
+   }
+   if(id==='eff_repair'){
+     if(unlocked)return [t('También puedes corregir un caso en Detectives de errores.','You can also correct one case in Error detectives.'),'detective',t('Resolver un caso','Solve a case')];
+     if(openMistake)return [t('Vuelve a intentarlo en ','Try again in ')+openMistake.slice(0,3)+'.','weak/'+openMistake,t('Practicar con otros datos','Try new data')];
+     return [t('No hace falta fallar. También podrás conseguirla al completar las 23 destrezas.','You don’t need to make mistakes. You can also earn it after mastering all 23 skills.'),nextSkill(firstMissing),firstMissing&&title(firstMissing)];
+   }
+   if(id==='eff_curious'){
+     const active=state.records.filter(r=>!r.order&&bank.get(r.key).skill==='6.4'&&!bank.get(r.key).archived).sort((a,b)=>b.step-a.step)[0];
+     return [active?t('Etapa ','Stage ')+(active.step+1)+' / 5':t('Elige el tema que más te interese.','Pick the topic you like most.'),
+       active?'work/'+active.key:'goal/6.4',active?t('Continuar expediente','Resume case'):title(skills['6.4'])];
+   }
+   const s=item.next;
+   const skillProgress=progress(s);
+   const detail=s.id==='6.4'?t('Completa dos expedientes distintos, al menos uno sin apoyo.','Complete two different cases, at least one independently.'):
+     t('Próxima destreza · ','Next skill · ')+skillProgress.covered.size+' / '+s.required.length+t(' variantes demostradas',' variants demonstrated');
+   return [detail,nextSkill(s),title(s)];
+ }
+ function card(item,i){
+   const [label,goal]=badges6[i],name=tr(label),done=!!item.award;
+   const [note,action,link]=guidance(item);
+   const text=t('Ver código','View code');
+   const max=item.max,value=Math.min(item.now,max);
+   const readout=value+' / '+max+(i===5?t(' requisitos',' requirements'):'');
+   return '<div class="badgeReward '+(done?'good':'theory')+'" data-badge="'+item.achievement+'">'+
+     '<div class="between"><b>'+readout+'</b><small>'+(done?t('✓ Conseguido','✓ Earned'):t('Pendiente','Pending'))+'</small></div>'+
+     '<meter min="0" max="'+max+'" value="'+value+'" aria-label="'+esc(name+' · '+readout)+'"></meter>'+
+     '<h3>'+name+'</h3><span>'+tr(goal)+'</span>'+(note?'<small>'+esc(note)+'</small>':'')+
+     (done?btn('reward/'+item.achievement,text,'','aria-label="'+esc(text+' · '+name)+'"'):action?btn(action,esc(link)):'')+'</div>';
+ }
+ function section(start,end,name){
+   const group=progressList.slice(start,end);
+   return '<section class="box stack"><h2>'+name+' · '+group.filter(x=>x.award).length+' / '+group.length+'</h2>'+
+     (start?t('<p>Cuenta cada destreza autónoma o consolidada. Resuelve sin errores ni pistas específicas al menos dos ejercicios nuevos y cubre todas las variantes fundamentales. En 6.4 completa dos expedientes distintos, al menos uno sin apoyo.</p>','<p>Independent and consolidated skills count. Solve at least two fresh problems without mistakes or specific hints and cover all core variants. In 6.4, complete two different cases, at least one independently.</p>'):t('<p>«Sin apoyo» significa acertar sin errores, pistas específicas ni soluciones. Puedes consultar la teoría y la orientación general.</p>','<p>“Independently” means getting it right without mistakes, specific hints or solutions. You may use theory and general guidance.</p>'))+
+     '<div class="badges6 goals">'+group.map((item,j)=>card(item,start+j)).join('')+'</div></section>';
+ }
+ return (unlocked?detectiveInvitation():'')+rewardBar()+
+   section(0,6,t('Huellas de esfuerzo','Effort footprints'))+section(6,13,t('Sellos de dominio','Mastery badges'));
 }
 
 // Choose the next exercise only when needed. Ending early creates no phantom records.
@@ -4541,6 +4647,165 @@ function validatePrep(data,restored,completed){
  return data.route==='mock'&&draft!==null||history.some((_,i)=>data.route==='report/'+i);
 }
 
+// Optional practice after all 23 core skills. No additional event, skill or badge.
+const caseCount=24;
+const detectiveName=()=>t('Detectives de errores','Error detectives');
+const blankFile=()=>({step:0,values:['','','',''],wrong:false,proof:null});
+const newDesk=()=>({index:0,items:Array.from({length:caseCount},blankFile)});
+const solvedCases=d=>d?d.items.filter(item=>item.proof).length:0;
+function detectiveInvitation(){
+ const n=solvedCases(state.detective);
+ return '<section class="between caseInvite box"><div><span class="eyebrow">'+t('23 de 23 · Espacio desbloqueado','23 of 23 · Space unlocked')+
+   '</span><h2>'+detectiveName()+'</h2><p>'+t('Nova necesita una segunda opinión. Encuentra el primer paso falso y corrígelo.','Nova needs a second opinion. Find the first incorrect step and fix it.')+
+   '</p><b>'+n+' / '+caseCount+t(' casos resueltos',' cases solved')+'</b></div>'+
+   btn('detective',state.detective?t('Volver a los casos','Return to cases'):t('Abrir el primer caso','Open the first case'),'primary')+'</section>';
+}
+function mystery(index){
+ const n=Math.floor(index/6),b=n+2,k=3+n%2,x=atom('x'),num=atom,P=b**k;
+ const lx=log(b,'x'),X=rhs=>eq(x,rhs),E=(lhs,rhs)=>eq(lhs,num(rhs));
+ const result=(q,lines,bad,why,answer,test,check,model)=>{
+   // Some files include a correct domain check before the faulty deduction.
+   if(n%2&&index%6!==5){
+     const bound=index%6===0?minus+num(b):num(0);
+     lines.unshift(index%6===1?math(num(b**(k+1))+op('>')+num(0)):math(x+op('>')+bound));
+     bad++;
+   }
+   const at=(index+Math.floor(index/3)+2*n)%3;
+   const options=why.slice(1);options.splice(at,0,why[0]);
+   return {q,lines,options,expected:[String(bad),String(at),String(answer),String(check)],test,model};
+ };
+ switch(index%6){
+   case 0:{
+     const sum=x+plus+num(b);
+     return result(E(L(b,sum),k),[E(lx+plus+log(b,b),k),E(lx+plus+num(1),k),E(lx,k-1),X(num(b**(k-1)))],1,[
+       'Se separa una suma como si fuera un producto.|A sum is split as if it were a product.',
+       'Se ha tomado el logaritmo de la base como 1 en vez de 0.|The logarithm of the base was taken as 1 instead of 0.',
+       'Se ha restado 1 en vez de sumarlo.|One was subtracted instead of added.'
+     ],P-b,math(sum),P,[eq(sum,pow(b,k)),E(sum,P),X(num(P-b)),E(log(b,P),k)]);
+   }
+   case 1:{
+     const val=b**(k+1);
+     return result(X(log(b,val)),[eq(pow(b,'x'),num(val)),X(ratio(num(val),num(b))),X(num(P))],2,[
+       'Se divide entre la base para despejar un exponente.|Division by the base is used to find an exponent.',
+       'El exponente y la base deben intercambiarse.|The exponent and base must swap places.',
+       'El argumento debe ser menor que la base.|The argument must be smaller than the base.'
+     ],k+1,math(pow(b,'x')),val,[eq(pow(b,'x'),num(val)),eq(pow(b,'x'),pow(b,k+1)),X(num(k+1)),E(pow(b,k+1),val)]);
+   }
+   case 2:{
+     const d=b*b,quot=ratio(x,num(d)),v=2*k;
+     return result(E(L(b,quot),k),[E(ratio(lx,log(b,d)),k),E(ratio(lx,num(2)),k),E(lx,v),X(num(b**v))],1,[
+       'El logaritmo de un cociente es una diferencia, no un cociente de logaritmos.|The logarithm of a quotient is a difference, not a ratio of logarithms.',
+       'Se han usado bases distintas en los dos logaritmos.|The two logarithms use different bases.',
+       'Para eliminar el denominador hay que dividir de nuevo por 2.|Removing the denominator requires dividing by 2 again.'
+     ],d*P,math(quot),P,[E(lx+minus+log(b,d),k),E(lx,k+2),X(num(d*P)),E(log(b,P),k)]);
+   }
+   case 3:{
+     const a=2*k;
+     return result(E(L(b,pow('x',2)),a)+'　'+math(x+op('>')+num(0)),
+       [E(num(2)+times+lx,a),E(lx,a-2),X(num(b**(a-2)))],2,[
+       'El 2 multiplica al logaritmo. Hay que dividir ambos lados entre 2.|The 2 multiplies the logarithm. Divide both sides by 2.',
+       'El exponente debe colocarse como base del logaritmo.|The exponent must become the base of the logarithm.',
+       'Al quitar el cuadrado solo se admite el valor negativo.|Only the negative value is allowed when removing the square.'
+     ],P,math(pow('x',2)),P*P,[E(num(2)+times+lx,a),E(lx,k),X(num(P)),E(log(b,P*P),a)]);
+   }
+   case 4:{
+     const d=b*b;
+     return result(E(lx,-2),[X(pow(b,-2)),X(minus+pow(b,2)),X(num(-d))],2,[
+       'Un exponente negativo indica el recíproco de la potencia.|A negative exponent means the reciprocal of the power.',
+       'Un logaritmo real nunca puede ser negativo.|A real logarithm can never be negative.',
+       'Al pasar a potencia hay que cambiar la base por el argumento.|Converting to a power requires swapping the base and the argument.'
+     ],'1/'+d,math(ratio(num(1),x)),d,[X(pow(b,-2)),X(num('1/'+d)),E(log(b,'1/'+d),-2)]);
+   }
+   default:{
+     const a=n+1,m=a+3,c=m*m-a*a,left=x+minus+num(a),right=x+plus+num(a);
+     return result(E(L(c,left)+plus+L(c,right),1),[E(brackets(left)+times+brackets(right),c),E(pow('x',2),m*m),t('Candidatos · ','Candidates · ')+X(op('±')+num(m)),X(num(-m))+t(' también es válida.',' is also valid.')],4,[
+       'Se acepta una raíz sin comprobar que los dos argumentos sean positivos.|A root is accepted without checking that both arguments are positive.',
+       'Una suma de logaritmos exige dividir sus argumentos.|Adding logarithms requires dividing their arguments.',
+       'Al multiplicar los paréntesis debería quedar una suma de cuadrados.|Multiplying the brackets should give a sum of squares.'
+     ],m,math(brackets(left)+times+brackets(right)),c,[math(x+op('>')+num(a)),E(pow('x',2),m*m),X(num(m)),E(log(c,c),1)]);
+   }
+ }
+}
+function fileCorrect(task,i,value){
+ return i<2?value===task.expected[i]:same(rational(value),task.expected[i]);
+}
+function validateDesk(d){
+ shape(d,'index items');
+ requireValid(Number.isInteger(d.index)&&d.index>=0&&d.index<caseCount&&Array.isArray(d.items)&&d.items.length===caseCount);
+ d.items.forEach((f,i)=>{
+   shape(f,'step values wrong proof');
+   const q=mystery(i);
+   requireValid(Number.isInteger(f.step)&&f.step>=0&&f.step<=4&&typeof f.wrong==='boolean');
+   function valid(list,step){
+     requireValid(Array.isArray(list)&&list.length===4);
+     list.forEach((v,j)=>{
+       requireValid(typeof v==='string'&&v.length<=64&&!/[\r\n\0]/.test(v));
+       if(j<step)requireValid(fileCorrect(q,j,v));
+       else if(j>step)requireValid(v==='');
+       else if(v&&j<2)requireValid(j===0?q.lines.some((_,k)=>String(k+1)===v):['0','1','2'].includes(v));
+     });
+   }
+   valid(f.values,f.step);
+   if(f.proof!==null)valid(f.proof,4);
+   if(f.step===4)requireValid(!f.wrong&&f.proof!==null);
+   if(f.wrong)requireValid(f.step<4&&!fileCorrect(q,f.step,f.values[f.step]));
+ });
+}
+function enterDesk(index){
+ if(state.route==='mock'||!coreFinished())return;
+ if(!state.detective){state.version=10;state.detective=newDesk()}
+ if(Number.isInteger(index)&&index>=0&&index<caseCount)state.detective.index=index;
+ go('detective');
+}
+function detectiveCheck(){
+ const d=state.detective,f=d.items[d.index],q=mystery(d.index);
+ if(f.step===4)return;
+ f.wrong=!fileCorrect(q,f.step,f.values[f.step]);
+ if(!f.wrong){
+   f.step++;
+   if(f.step===4)f.proof=f.values.slice();
+ }
+ refresh(f.wrong?'#caseError':'#caseStage');
+}
+function detectivePage(){
+ const d=state.detective,i=d.index,f=d.items[i],q=mystery(i);
+ const count=solvedCases(d),stage=f.step,finished=stage===4;
+ const headings=['Localiza el primer paso incorrecto|Find the first incorrect step','¿Qué falla en ese paso?|What went wrong in that step?','Resuelve la ecuación original|Solve the original equation','Comprueba tu resultado|Check your answer'];
+ const labels=['Localiza|Locate','Explica|Explain','Resuelve|Solve','Comprueba|Check'];
+ const steps=q.lines.map((line,n)=>{
+   const marked=stage>0&&n+1===+q.expected[0],active=stage===0;
+   const content='<b>'+ (n+1) +'</b><span>'+line+'</span>'+(marked?'<small>'+t('Primer error','First error')+'</small>':'');
+   return active?'<label class="caseLine"><input type="radio" name="line" data-case value="'+(n+1)+'" '+(f.values[0]===String(n+1)?'checked':'')+'>'+content+'</label>':
+     '<div class="caseLine '+(marked?'error':'')+'">'+content+'</div>';
+ }).join('');
+ const solving=stage===1?q.options.map((reason,n)=>'<label class="caseLine"><input type="radio" name="reason" data-case value="'+n+'" '+(f.values[1]===String(n)?'checked':'')+'>'+tr(reason)+'</label>').join(''):
+   stage>=2&&!finished?'<p>'+tr(q.options[+q.expected[1]])+'</p>'+
+   (stage===3?'<p>'+t('Sustituye','Substitute')+' '+eq(atom('x'),atom(f.values[2]))+'.</p>':'')+
+   '<label>'+(stage===2?'x':q.test)+' = <input type="text" data-case maxlength="64" autocomplete="off" aria-label="'+t('Resultado exacto','Exact result')+'" value="'+esc(f.values[stage])+'"></label><small>'+t('Usa un entero, una fracción o un decimal exacto.','Enter an integer, fraction or exact decimal.')+'</small>':'';
+ let next=(i+1)%caseCount;
+ if(count!==caseCount)while(d.items[next].proof)next=(next+1)%caseCount;
+ const fromPractice=finished&&timeline().repaired.size>0;
+ const status=finished?'<div class="stack"><h2 id="caseStage" tabindex="-1">'+t('¡Caso resuelto!','Case solved!')+'</h2><p>'+tr(q.options[+q.expected[1]])+'</p>'+
+   '<div class="stack theory">'+q.model.join('')+'</div><p>'+t('Comprobación','Check')+' · '+q.test+' = '+math(atom(q.expected[3]))+'</p>'+
+   '<p class="good">'+(fromPractice?t('Conservas tu huella Reparador de errores. Puedes seguir practicando.','You keep your Troubleshooter badge. Keep practising!'):t('✓ Reparador de errores · En Mi progreso puedes ver tu código.','✓ Troubleshooter · Find your code in My progress.'))+'</p>'+
+   '<div class="row">'+btn('caseIndex/'+next,t('Siguiente caso','Next case'),'primary')+btn('caseRepeat',t('Volver a practicar','Practise again'))+btn('progress',tr(pages.progress[1]))+'</div></div>':
+   '<form id="caseForm" class="stack"><fieldset class="stack"><legend id="caseStage" tabindex="-1">'+tr(headings[stage])+'</legend>'+
+   (stage===0?t('Selecciona el primer paso que deja de ser válido.','Select the earliest step that is no longer valid.')+steps:solving)+
+   (f.wrong?'<p id="caseError" tabindex="-1" role="alert" class="notice">'+tr([
+    'Empieza por la primera línea y compara cada paso con el anterior.|Start at the top and compare each step with the one before it.',
+    'Identifica la regla que se ha usado y revisa sus condiciones.|Identify the rule used and check its conditions.',
+    'Vuelve al enunciado original. Revisa las potencias y el dominio.|Return to the original question. Check the powers and domain.',
+    'Sustituye tu valor de x en la expresión de comprobación.|Substitute your x into the check expression.'
+   ][stage])+'</p>':'')+'</fieldset><button type="submit" class="primary">'+t('Comprobar','Check')+'</button></form>';
+ return '<div class="stack detective"><div class="between">'+back()+btn('progress',tr(pages.progress[1]))+'</div>'+
+  '<div class="between"><h1>'+detectiveName()+'</h1><b>'+count+' / '+caseCount+t(' resueltos',' solved')+'</b></div>'+
+  '<div class="caseNumbers">'+d.items.map((a,j)=>btn('caseIndex/'+j,(a.proof?'✓ ':'')+(j+1),i===j?'selected':'','aria-label="'+t('Caso ','Case ')+(j+1)+(a.proof?t(' resuelto',' solved'):'')+'"'+(i===j?' aria-current="step"':''))).join('')+'</div>'+
+  '<div class="row">'+labels.map((v,j)=>'<span class="pill '+(j===stage?'selected':'')+'">'+(j<stage?'✓ ':'')+tr(v)+'</span>').join('')+'</div>'+
+  '<div class="grid two"><section class="box stack"><h2>'+t('Caso ','Case ')+(i+1)+' · '+t('El profesor también se equivoca','Teachers make mistakes too')+'</h2>'+
+  '<div class="problem">'+q.q+'</div>'+(stage?steps:'<p>'+t('La resolución contiene un error. Los pasos posteriores pueden arrastrarlo.','The solution contains a mistake. Later steps may carry it forward.')+'</p>')+
+  '</section><section class="box">'+status+'</section></div></div>';
+}
+
 function progress(s,extra=s.tags==='X'){
  const required=extra&&s.tags!=='X'?(extraVariants[s.id]||[]).map(k=>s.id+'.'+k):s.required;
  const result=mastery(required,events().filter(e=>e.skill===s.id),extra,s.id==='6.4');
@@ -4550,7 +4815,7 @@ function progress(s,extra=s.tags==='X'){
  return result;
 }
 const count=(list,threshold=2)=>list.filter(s=>progress(s,false).level>=threshold).length;
-// Save schema v9: bank keys encode exact parameters. Derive credit, coverage and awards, never trust imported totals.
+// Use v9 until first entering the optional desk. Then v10 stores the case drafts and checked answers.
 const STORAGE='levelup.logarithms';
 const fresh=()=>({version:9,prep:prepBlank(),world:newWorld(),perspective:newPerspective(),paths:newPaths(),workshop:newWorkshop(),explore:newExplore(),labs:newLabs(),lang:'es',large:false,route:'home',records:[]});
 const routes=[...Object.keys(experiments6).map(k=>'worldLab/'+k),...Object.keys(lab5Names).map(id=>'lens/'+id),...Object.keys(pathNames).map(k=>'workshop/'+k),...Object.keys(lab3Names).map(k=>'workshop/'+k),...Object.keys(explorations).map(k=>'explore/'+k),'lab/1.2','lab/1.4','home','progress','exam','tools','settings','save',...spaces.map((_,i)=>'space/'+(i+1)),...all.map(s=>'skill/'+s.id)];
@@ -4593,7 +4858,9 @@ function validate(data){
    shape(data,'version lang large route records labs explore workshop paths perspective world');
    data={...data,version:8,prep:prepBlank()};
  }
- shape(data,'version lang large route records labs explore workshop paths perspective world prep');
+ const hasDesk=data.version===10;
+ shape(data,'version lang large route records labs explore workshop paths perspective world prep'+(hasDesk?' detective':''));
+ if(hasDesk)validateDesk(data.detective);
  validWorld(data.world);
  validPerspective(data.perspective);
  validatePaths(data.paths);
@@ -4611,7 +4878,7 @@ function validate(data){
      return {...p,assisted:[]};
    })}};
  }
- requireValid(data.version===9&&['es','en'].includes(data.lang)&&typeof data.large==='boolean');
+ requireValid((data.version===9||hasDesk)&&['es','en'].includes(data.lang)&&typeof data.large==='boolean');
  requireValid(Array.isArray(data.records));
  const restored=new Map();
  const keys=new Set(),orders=[];
@@ -4669,7 +4936,7 @@ function validate(data){
      data.prep.misses.push([r.key,orders.length,data.prep.history.length]);
  }
  const preparation=validatePrep(data,restored,orders.length);
- requireValid(preparation||routes.includes(data.route)||[...keys].some(k=>data.route==='work/'+k));
+ requireValid(preparation||hasDesk&&data.route==='detective'||routes.includes(data.route)||[...keys].some(k=>data.route==='work/'+k));
  for(const [key,a] of restored)bank.set(key,a);
  // v6: preserve mastery already earned, but a single-base activity from a
  // partial profile cannot replace the new two-base comparison in a later visit.
@@ -4681,6 +4948,7 @@ function validate(data){
      if(a.legacy&&a.variants[0]==='5.2.growth')r.review5=true;
    }
  }
+ if(hasDesk)requireValid(coreFinished(data));
  return data;
 }
 let state=fresh(),snapshot=null,issue='';
@@ -4781,6 +5049,7 @@ function home(){
  <h1>${session?session:next?title(skills[next.skill]):t('Has terminado las actividades disponibles','Available activities complete')}</h1>
  <p>${session?t('Tienes una sesión pendiente.','You have an unfinished session.'):next?spaceName(skills[next.skill].space)+'　/　'+tr(stages[r?.stage??0]):t('Puedes repasar en cualquier momento.','You can review at any time.')}</p>
  ${btn(session?(state.prep.draft?'mock':'resumeRun'):next?'continue':'progress',(session||next?t('Continuar','Continue'):tr(pages.progress[1]))+icon('arrow'),'primary')}</div>${summary()}</section>
+ ${coreFinished()?detectiveInvitation():''}
  <div class="between section"><h2>${t('Espacios de aprendizaje','Learning spaces')}</h2>${btn('exam',icon('exam')+tr(pages.exam[1]))}</div>
  <div class="grid">${spaces.map(([name,desc,tint,accent],i)=>{
    const list=bySpace(i+1,core),n=count(list);
@@ -5046,11 +5315,13 @@ function render(){
  document.querySelector('nav').innerHTML=header();
  const [page,id]=state.route.split('/');
  const r=record(state.route.slice(5));
- main.innerHTML=page==='exam'?prepPage():page==='mock'?mockPage():page==='report'?reportPage(+id):page==='home'?home():page==='space'?space(+id):page==='skill'?skillPage(skills[id]):
+ main.innerHTML=page==='detective'?detectivePage():page==='exam'?prepPage():page==='mock'?mockPage():page==='report'?reportPage(+id):page==='home'?home():page==='space'?space(+id):page==='skill'?skillPage(skills[id]):
   page==='worldLab'?worldLab(id):page==='lens'?lens5(id):page==='workshop'?workshopPage(id):page==='explore'?explorePage(id):page==='lab'?laboratory(id):page==='work'?(inRun(r)?runStrip(r):'')+work(r):page==='progress'?panel():other(page);
+ if((page==='work'&&r?.order||page==='report')&&coreFinished())main.insertAdjacentHTML?.('beforeend',detectiveInvitation());
  marker5();warn();
 }
 function go(route){
+ if(route==='detective'&&(state.route==='mock'||!state.detective||!coreFinished()))return;
  state.route=route;
  // Keep the most recently visited draft last, independent of evidence order.
  const draft=current();
@@ -5116,6 +5387,12 @@ document.addEventListener('change',e=>{
  if(e.target.id==='large'){state.large=e.target.checked;refresh('#large')}
 });
 main.addEventListener('input',e=>{
+ if(state.route==='detective'&&e.target.dataset.case!==undefined){
+   const d=state.detective,f=d.items[d.index];
+   if(f.step===4)return;
+   f.values[f.step]=e.target.value;f.wrong=false;
+   main.querySelector('#caseError')?.remove?.();save();return;
+ }
  const field=e.target.dataset.paper;
  if(field!==undefined&&state.route==='mock'){
    const p=state.prep.draft,ans=p.answers[p.index];
@@ -5203,6 +5480,7 @@ main.addEventListener('input',e=>{
 });
 main.addEventListener('submit',e=>{
  e.preventDefault();
+ if(state.route==='detective'&&e.target.id==='caseForm')return detectiveCheck();
  if(e.target.id==='trial6'){
    const w=state.world[state.route.split('/')[1]];
    if(!rational(w.prediction)){main.querySelector('[role=alert]').textContent=tr(messages.invalid);return}
@@ -5261,6 +5539,23 @@ document.addEventListener('click',e=>{
  if(!action)return;
  const [cmd,id,index]=action.split('/'),r=current();
  switch(cmd){
+   case 'goal':go('skill/'+id);break;
+   case 'visit':go('space/'+id);break;
+   case 'bonus':{
+     const variant=extraVariants[id]?.[0];
+     if(!variant)break;
+     const a=freshReview(id+'.'+variant,seenMath());
+     if(a){bank.set(a.key,a);start(a,1)}else go('skill/'+id);
+     break;
+   }
+   case 'detective':enterDesk();break;
+   case 'caseIndex':enterDesk(+id);break;
+   case 'caseRepeat':{
+     if(state.route!=='detective')break;
+     const d=state.detective,f=d.items[d.index];
+     if(f.step===4){d.items[d.index]={...blankFile(),proof:f.proof};go('detective')}
+     break;
+   }
    case 'setPublicId':showReward();break;
    case 'reward':showReward(id);break;
    case 'closeReward':closeReward();break;

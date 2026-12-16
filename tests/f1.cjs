@@ -122,10 +122,10 @@ function audit(){
    state=validate(structuredClone(state));
  }
  assert.equal(count(core,3),23);
- assert.equal(awards(events()).filter(a=>a.achievement.startsWith('master_')).length,5);
+ assert.equal(awards(events()).filter(a=>a.achievement.startsWith('master_')).length,7);
  assert.equal(progress(skills['4.3']).level,0);
  for(const id of ['eff_first','eff_explorer','eff_curious'])assert(awards(events()).some(a=>a.achievement===id));
- console.log('Full core',state.records.length,'completed, 23 consolidated, all five badges, no extras');
+ console.log('Full core',state.records.length,'completed, 23 consolidated, all seven seals, no extras');
  for(const s of all.filter(s=>s.tags==='X'||extraVariants[s.id])){
    const list=available(s.id).filter(a=>!a.source&&a.tags==='X');
    for(const a of list)finish(a);

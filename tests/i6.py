@@ -110,7 +110,7 @@ def run(engine):
     assert page.evaluate('state.prep.run.plan.length === 7')
     click('finishRun')
     click('progress')
-    assert loc('.badges6 > div').count() == 10
+    assert loc('.badges6 > div').count() == 13
     page.set_viewport_size({'width': 1280, 'height': 800})
     screen('progreso')
     click('save')

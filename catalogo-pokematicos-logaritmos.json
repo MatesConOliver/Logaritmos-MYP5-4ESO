@@ -3,7 +3,7 @@
     "sourceId": "LOGM5",
     "activityId": "H01",
     "name": "Logaritmos · Primera huella",
-    "description": "Completa una actividad.",
+    "description": "Completa una actividad, incluso con ayuda.",
     "pointsAwarded": 10,
     "rewardType": "points",
     "isActive": true
@@ -21,7 +21,7 @@
     "sourceId": "LOGM5",
     "activityId": "H03",
     "name": "Logaritmos · Reparador de errores",
-    "description": "Supera una dificultad con datos nuevos y sin apoyo.",
+    "description": "Tras un error, resuelve el mismo tipo de ejercicio con datos nuevos y sin apoyo.",
     "pointsAwarded": 10,
     "rewardType": "points",
     "isActive": true
@@ -30,7 +30,7 @@
     "sourceId": "LOGM5",
     "activityId": "H04",
     "name": "Logaritmos · Superación personal",
-    "description": "Alcanza la autonomía en una destreza que te costaba.",
+    "description": "Consolida 12 destrezas o combina las consolidadas con las que has llegado a dominar tras corregir errores. Cada una cuenta una vez.",
     "pointsAwarded": 10,
     "rewardType": "points",
     "isActive": true
@@ -39,7 +39,25 @@
     "sourceId": "LOGM5",
     "activityId": "H05",
     "name": "Logaritmos · Mente curiosa",
-    "description": "Completa una investigación y revisa tus conclusiones.",
+    "description": "Completa un expediente de 6.4 con reflexión y autorrevisión.",
+    "pointsAwarded": 10,
+    "rewardType": "points",
+    "isActive": true
+  },
+  {
+    "sourceId": "LOGM5",
+    "activityId": "H06",
+    "name": "Logaritmos · Más allá del reto",
+    "description": "Completa 3 extras distintos en al menos 2 destrezas. Resuelve uno sin apoyo.",
+    "pointsAwarded": 10,
+    "rewardType": "points",
+    "isActive": true
+  },
+  {
+    "sourceId": "LOGM5",
+    "activityId": "S06",
+    "name": "Logaritmos · Descubridor de logaritmos",
+    "description": "Alcanza la autonomía en el espacio 1.",
     "pointsAwarded": 10,
     "rewardType": "points",
     "isActive": true
@@ -48,7 +66,7 @@
     "sourceId": "LOGM5",
     "activityId": "S01",
     "name": "Logaritmos · Maestro del exponente",
-    "description": "Domina los espacios 1 y 2.",
+    "description": "Alcanza la autonomía en el espacio 2.",
     "pointsAwarded": 10,
     "rewardType": "points",
     "isActive": true
@@ -57,7 +75,7 @@
     "sourceId": "LOGM5",
     "activityId": "S02",
     "name": "Logaritmos · Arquitecto de logaritmos",
-    "description": "Domina el espacio 3.",
+    "description": "Alcanza la autonomía en el espacio 3.",
     "pointsAwarded": 10,
     "rewardType": "points",
     "isActive": true
@@ -73,9 +91,18 @@
   },
   {
     "sourceId": "LOGM5",
+    "activityId": "S07",
+    "name": "Logaritmos · Domador de escalas",
+    "description": "Alcanza la autonomía en el espacio 5.",
+    "pointsAwarded": 10,
+    "rewardType": "points",
+    "isActive": true
+  },
+  {
+    "sourceId": "LOGM5",
     "activityId": "S04",
     "name": "Logaritmos · Más allá de los números",
-    "description": "Domina los espacios 5 y 6.",
+    "description": "Alcanza la autonomía en el espacio 6.",
     "pointsAwarded": 10,
     "rewardType": "points",
     "isActive": true

@@ -32,7 +32,7 @@ with sync_playwright() as pw:
         loc(f'[data-action="{action}"]').first.click()
 
     click('progress')
-    assert loc('.badgeReward').count() == 10
+    assert loc('.badgeReward').count() == 13
     assert not loc('[data-action^="reward/"]').count()
     click('home')
     click('continue')

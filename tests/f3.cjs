@@ -15,13 +15,12 @@ from f1 import solve
 from fractions import Fraction
 rows=json.loads(subprocess.check_output(['node','f1.cjs','catalogue']))
 print(json.dumps({row['key']:[str(float(v)) if row['skill'][0]=='6' and isinstance(v,Fraction) else str(v)
-                             for v in solve(row)] for row in rows if row['initial'] and not row['extra']}))
+                             for v in solve(row)] for row in rows if row['initial']}))
 `],{cwd:__dirname,encoding:'utf8',maxBuffer:4e6});
-function profile(){
+function complete(a,help=0){
  const submit=()=>handlers.submit({preventDefault(){},target:node('form')});
- function finish(a){
    start(a,2);
-   const r=current(),v=answers[a.key];
+   const r=current(),v=answers[a.key];r.help=help;
    for(const [i,end] of (a.steps||[]).entries()){
      const from=a.steps[i-1]||0;
      r.answers.splice(from,end-from,...v.slice(from,end));
@@ -32,17 +31,27 @@ function profile(){
    }else r.answers=v.slice();
    submit();assert(r.order);
  }
- start(available('1.1')[0],2);current().answers=['999'];submit();assert(current().error);
+function profile(perfect=false){
+ const submit=()=>handlers.submit({preventDefault(){},target:node('form')});
+ if(!perfect){ start(available('1.1')[0],2);current().answers=['999'];submit();assert(current().error)}
  for(const s of core){
    const list=available(s.id).filter(a=>!a.source&&a.tags!=='X');
    const variants=s.id==='6.4'?topics6.slice(0,2):s.required;
-   for(const v of variants)finish(list.find(a=>!record(a.key)&&a.variants.includes(v)));
+   for(const v of variants)complete(list.find(a=>!record(a.key)&&a.variants.includes(v)));
    assert.equal(progress(s).level,2);
  }
- go('progress');assert.equal(awards(events()).length,10);assert.equal(count(core,2),23);
+ go('progress');assert.equal(awards(events()).length,perfect?8:10);assert.equal(count(core,2),23);
  return JSON.stringify(validate(JSON.parse(readSave())));
 }
-const raw=f2('const answers='+oracle+';('+profile.toString()+')()');
+const init='const answers='+oracle+';'+complete.toString()+';'+profile.toString()+';';
+const raw=f2(init+'profile()');
+function allRewards(){
+ assert.equal(awards(events()).length,11);
+ assert(!awards(events()).some(x=>x.achievement==='eff_growth'));
+ for(const s of core.slice(0,12))complete(available(s.id).find(a=>a.tags!=='X'&&!record(a.key)));
+ for(const s of ['2.2','2.3','2.4'])complete(available(s).find(a=>a.tags==='X'));
+ go('progress');assert.equal(awards(events()).length,13);
+}
 const testId='stu_Sample-02';
 async function ui(){
  const click=action=>handlers.click({target:{hasAttribute:()=>false,closest:s=>s==='button'?{dataset:{action}}:null}});
@@ -51,8 +60,8 @@ async function ui(){
    dialog.onsubmit({target:{id:'rewardForm'},preventDefault(){}});
  };
  assert.equal(state.version,9);assert.equal(document.documentElement.lang,'es');
- assert.equal(awards(events()).length,10);
- assert.equal((main.innerHTML.match(/data-action="reward\//g)||[]).length,10);
+ assert.equal(awards(events()).length,13);
+ assert.equal((main.innerHTML.match(/data-action="reward\//g)||[]).length,13);
  const before=JSON.stringify(state);
  click('reward/eff_first');assert(dialog.open&&dialog.innerHTML.includes('rewardForm'));
  for(const invalid of [' ','Name Surname','a@b.c','<x>','x'.repeat(129)]){
@@ -72,7 +81,7 @@ async function ui(){
  click('closeReward');click('setPublicId');enter(testId);
  assert(!dialog.open&&rewardCode('eff_first')===first);
  const codes=achievementIds.map((id,i)=>({id,activity:rewardIds.get(id),code:rewardCode(id),name:tr(badges6[i][0])}));
- assert.equal(new Set(codes.map(c=>c.code)).size,10);
+ assert.equal(new Set(codes.map(c=>c.code)).size,13);
  for(const lang of ['es','en']){
    if(state.lang!==lang)click('language');
    for(const {id,code} of codes){
@@ -112,7 +121,7 @@ async function checkPokematicos(codes){
  const redeem=(codeString,studentId=testId)=>redeemRewardCode({db,classId,studentId,codeString,allCards:[]});
  const first=codes[0].code;
  assert.match((await redeem(first)).message,/not registered/);
- assert.equal((await bulkAddActivitiesToCatalogue({db,classId,activities:rows})).count,10);
+ assert.equal((await bulkAddActivitiesToCatalogue({db,classId,activities:rows})).count,13);
  const row=db.get('classes/DEMO/activityCatalogue/'+rows[0].sourceId+'_'+rows[0].activityId);
  row.isActive=false;assert.match((await redeem(first)).message,/no longer available/);row.isActive=true;
  assert.match((await redeem(first,'stu_Other')).message,/another student/);
@@ -129,16 +138,18 @@ async function checkPokematicos(codes){
    assert.equal(result.achievement.pointsAwarded,pointsAwarded);
    assert.match((await redeem(code)).message,/already completed/);
  }
- assert.equal(db.get(student).rewardsHistory.length,10);
+ assert.equal(db.get(student).rewardsHistory.length,13);
  assert.equal(db.get(student).currentPoints,rows.reduce((n,r)=>n+r.pointsAwarded,0));
- console.log('PASS Pokematicos generator + decoder 10/10, bulk import and redemptions in memory with x1 multiplier');
- console.log('PASS 10 duplicate attempts blocked, wrong student, missing entry, inactive activity, altered code');
+ console.log('PASS Pokematicos generator + decoder 13/13, bulk import and redemptions in memory with x1 multiplier');
+ console.log('PASS 13 duplicate attempts blocked, wrong student, missing entry, inactive activity, altered code');
  console.log('Simulated points',db.get(student).currentPoints);
 }
-(async()=>{
+module.exports={init,raw,allRewards};
+if(require.main===module)(async()=>{
  const current=boot(raw);assert(!current('issue'));assert.equal(current('JSON.stringify(state)'),raw);
+ current(init+'('+allRewards.toString()+')()');
  const {codes,source}=await current('const testId='+JSON.stringify(testId)+';('+ui.toString()+')()');
- assert.equal(rows.length,10);
+ assert.equal(rows.length,13);
  for(const [i,{activity,code,name}] of codes.entries()){
    assert.match(code,/^[A-Z0-9]{4}(-[A-Z0-9]{4}){6}$/);
    assert.equal(rows[i].sourceId,source);assert.equal(rows[i].activityId,activity);
@@ -146,7 +157,7 @@ async function checkPokematicos(codes){
  }
  assert(!boot(raw)('publicId'));
  console.log('PASS F2 v9 profile (23 independent skills, ten achievements), identical progress, no ID on reload or import');
- console.log('PASS locked badges, first award, ten codes ES/EN, ID changes, copy and manual fallback, catalogue');
+ console.log('PASS locked badges, first award, 13 codes ES/EN, ID changes, copy and manual fallback, catalogue');
  if(utilsPath&&servicePath)await checkPokematicos(codes);
  else console.log('SKIP Pokematicos interoperability: supply official utility and service paths');
 })().catch(err=>{console.error(err);process.exitCode=1});
