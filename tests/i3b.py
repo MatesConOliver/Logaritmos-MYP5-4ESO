@@ -236,8 +236,9 @@ def published_profile(context):
 
 def check_published(page,profile,rejected):
     js = page.evaluate
-    assert js('state.version') == 5
+    assert js('state.version') == 6
     saved,events,prompts = profile
+    saved.update(version=6, perspective=js('newPerspective()'))
     # An obsolete E19 must not turn into a completion or invalidate the save.
     saved['records'][2]['checked'] = False
     assert js('state') == saved
@@ -890,7 +891,7 @@ def run(browser):
     old.close()
     page.reload()
     assert original[0]['version']==4
-    assert js('state') == {**original[0], 'version':5, 'paths':js('newPaths()')}
+    assert js('state') == {**original[0], 'version':6, 'perspective':js('newPerspective()'), 'paths':js('newPaths()')}
     assert js('events()') == original[1]
     assert not errors, errors
     print('PASS export/import, corrupt saves, real v4 main draft, old core and extra reserves')

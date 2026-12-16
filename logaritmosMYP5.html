@@ -194,6 +194,42 @@ fieldset .row{gap:8px}
 .lawWork .lawFields option{font-size:1em}
 .lawWork fieldset .transfer:empty{display:none}
 .lawWork select:disabled{opacity:1;color:var(--muted)}
+.chart{min-width:0;text-align:center;font-size:15px;line-height:1.3}
+.chart>svg{display:block;width:100%;margin:auto;fill:var(--ink);font-weight:550}
+.chart [data-point]{cursor:pointer}
+.chart [data-point]:focus-visible{outline:3px solid #aa4313}
+.chart [data-place]{cursor:crosshair}
+.chart output{display:block;min-height:1.3em;font-weight:650;color:var(--deep)}
+.marker{visibility:hidden}
+.lens{gap:10px}
+.lens h1{font-size:1.48em}
+.lens .box{padding:14px 18px}
+.lens .pairs{font-size:.92em;line-height:1.3;font-variant-numeric:tabular-nums}
+.lens .pairs :is(th,td){padding:5px}
+.lens .pairs th:first-child{width:15%}
+.lens .chart{font-size:16px}
+.lens .grid{gap:10px;align-items:start}
+.lens .grid .chart{font-size:17px}
+.lens .chart>svg{max-width:760px}
+.lens [data-chart=scale]:has([data-place])>svg{max-width:1080px;font-size:13px}
+.lens .square>div>svg{max-width:425px}
+.lens .panel5{padding:8px 10px;background:#faf8ff;border-radius:12px}
+.lens .panel5 b{font-size:.9em;color:var(--deep)}
+.lens .panel5:has([data-place]){box-shadow:inset 0 0 0 2px var(--purple)}
+.lens .lawFields select{white-space:normal}
+.lens .lawFields>div{align-content:end}
+.lens .lawFields:has([aria-invalid=true])>div{align-content:start}
+.lens .lawFields small{line-height:1.25}
+.lens .row button{padding:6px 12px}
+.lens .chart output:empty{min-height:0}
+.lens .stack{gap:10px}
+.lens .square{align-self:start}
+.lens .scale5 .chart{font-size:16px}
+.lens .lawFields label{font-size:.94em}
+.lens .notes{display:flex;flex-wrap:wrap;gap:8px}
+.lens .notes span{background:var(--mint);border-radius:8px;padding:4px 10px}
+.lens .theory{padding:10px 14px}
+.lens .lawWork .lawFields select{font-size:1em}
 </style>
 </head>
 <body>
@@ -309,6 +345,7 @@ function checkField(field,raw,answers){
    if(!raw.endsWith(field.unit))return 'unit';
    raw=raw.slice(0,-field.unit.length);
  }
+ if(field.lens&&!raw.trim())return 'empty5';
  const v=rational(raw);
  if(!v)return 'invalid';
  if(field.evaluate)return field.evaluate(raw,answers);
@@ -353,30 +390,84 @@ const pow=(b,e)=>`<msup>${rational(b)?.d>1n?grouped(b):atom(b)}${atom(e)}</msup>
 const log=(b,a)=>`<msub><mi>log</mi>${atom(b)}</msub>${String(a).startsWith('-')||String(a).includes('/')?grouped(a):atom(a)}`;
 const eq=(left,right)=>math(left+'<mo>=</mo>'+right);
 const decimal=v=>v.toLocaleString(state.lang,{maximumSignificantDigits:10,useGrouping:false});
-// Real-coordinate SVG axes shared by future plots. No implicit filtering or index spacing.
-function plot(points,x,y,fn,from=x.min){
- const axis=(a,size)=>{
-   const transform=v=>{
-     if(!Number.isFinite(v)||(a.log&&v<=0))throw RangeError(t('Valor incompatible con la escala','Value incompatible with scale'));
-     return a.log?Math.log10(v):v;
-   };
-   const low=transform(a.min),span=transform(a.max)-low;
-   if(!(span>0))throw RangeError('axis');
-   return v=>size*(transform(v)-low)/span;
+// SVG units are shared by the grid, curves, observations and placement controls.
+function axisScale(a,size){
+ const transform=v=>{
+   if(!Number.isFinite(v))throw RangeError(t('Valor no finito','Non-finite value'));
+   if(a.log&&v<=0)throw RangeError(t('Solo cantidades positivas en un eje logarítmico.','A logarithmic axis requires positive quantities.'));
+   return a.log?Math.log10(v):v;
  };
- const X=axis(x,400),Y=axis(y,160);
- const line=fn?Array.from({length:201},(_,i)=>{
-   const v=x.log?x.min*(x.max/x.min)**(i/200):from+(x.max-from)*i/200;
-   return X(v)+','+(160-Y(fn(v)));
- }).join(' '):'';
+ const low=transform(a.min),span=transform(a.max)-low;
+ if(!(span>0))throw RangeError('axis');
+ return v=>size*(transform(v)-low)/span;
+}
+function plot(points,x,y,fn,from=x.min,o={}){
+ const {w=400,h=160,id='',series=[{points,fn,from}],rail=false,place}=o;
+ const X=axisScale(x,w),scaleY=axisScale(y,h),Y=v=>h-scaleY(v);
  const title=a=>esc(a.label)+' · '+(a.log?'log₁₀':t('lineal','linear'));
- return `<svg viewBox="-70 -38 510 265" style="width:100%" fill="currentColor">
- <text y="-15">${title(y)}</text><text x="200" y="215" text-anchor="middle">${title(x)}</text>
- <path d="M0 0V160H400" stroke="currentColor" fill="none"/>
- ${x.ticks.map(v=>`<text text-anchor="middle" x="${X(v)}" y="181">${decimal(v)}</text>`).join('')}
- ${y.ticks.map(v=>`<path stroke="#ded5f5" d="M0 ${160-Y(v)}h400"/><text text-anchor="end" x="-7" y="${165-Y(v)}">${decimal(v)}</text>`).join('')}
- <polyline stroke="#6741b5" stroke-width="2" fill="none" points="${line}"/>
- ${points.map(([a,b],i)=>`<circle role="button" tabindex="0" data-point="${i}" aria-label="${decimal(a)} ; ${decimal(b)}" cx="${X(a)}" cy="${160-Y(b)}" r="6" fill="#5737ae" style="cursor:pointer"/>`).join('')}</svg>`;
+ const line=(d,stroke='#dcd4ed',extra='')=>`<path d="${d}" stroke="${stroke}" fill="none" ${extra}/>`;
+ const grid=(a,horizontal)=>{
+   const tick=(v,minor)=>{
+     const p=horizontal?X(v):Y(v);
+     const mark=horizontal?line(minor?`M${p} ${h}v-7`:`M${p} 0V${h}`,minor?'#776694':undefined):
+       line(minor?`M0 ${p}h7`:`M0 ${p}H${w}`,minor?'#776694':undefined);
+     const label=a.blank===v?'?':decimal(v);
+     return mark+(minor?'':horizontal?`<text x="${p}" y="${h+20}" text-anchor="middle">${label}</text>`:
+       `<text text-anchor="end" x="-14" y="${p+5}">${label}</text>`);
+   };
+   let result=a.ticks.map(v=>tick(v,false)).join('');
+   if(a.log)for(let k=Math.floor(Math.log10(a.min));k<Math.log10(a.max);k++)for(let m=2;m<10;m++){
+     const v=m*10**k;
+     if(v>a.min&&v<a.max&&!a.ticks.includes(v))result+=tick(v,true);
+   }
+   return result;
+ };
+ let curves='',dots='',outside=false,reading='';
+ const colours=['#5936aa','#00755f','#aa4313'];
+ series.forEach(({points=[],fn,from=x.min,name='',dash,colour},j)=>{
+   const ink=colour||colours[j%3];
+   if(fn){
+     let d='',pen=false;
+     for(let i=0;i<=800;i++){
+       const v=x.log?from*(x.max/from)**(i/800):from+(x.max-from)*i/800;
+       const z=fn(v);
+       if(!Number.isFinite(z)){pen=false;continue}
+       d+=(pen?'L':'M')+X(v)+' '+Y(z);pen=true;
+     }
+     curves+=line(d,ink,`stroke-width="2.5" ${dash?'stroke-dasharray="7 5"':''}`);
+   }
+   for(const [i,[a,b,row=i]] of points.entries()){
+     const cx=X(a),cy=Y(b);
+     if(cx<0||cx>w||cy<0||cy>h){outside=true;continue}
+     const key=j+'-'+row,selected=!o.mask&&o.selected===key;
+     const label=(name?name+' · ':'')+(rail?decimal(a):decimal(a)+' ; '+decimal(b));
+     const attrs=o.mask?'':`role="button" tabindex="0" data-point="${i}" data-key="${key}" aria-label="${esc(label)}" aria-pressed="${selected}"`;
+     if(selected){
+       reading=esc(label);
+       dots+=`<circle cx="${cx}" cy="${cy}" r="10" stroke="#30234c" fill="none" stroke-width="2"/>`;
+     }
+     dots+=j===2?`<path ${attrs} fill="${ink}" d="M${cx} ${cy-8}l8 8 -8 8 -8 -8Z"/>`:`<circle ${attrs} cx="${cx}" cy="${cy}" r="6" stroke="${ink}" stroke-width="2.5" fill="${j%2?'white':ink}"/>`;
+   }
+ });
+ if(o.reference!==undefined){
+   const cy=Y(o.reference),cx=X((x.ticks[0]+x.ticks[1])/2);
+   dots+=line(`M0 ${cy}H${cx}`,'#933712','stroke-width="2" stroke-dasharray="4 3"')+
+     `<path class="reference" pointer-events="none" transform="translate(${cx} ${cy})" fill="#933712" d="M0 -8L8 0 0 8 -8 0Z"/>`;
+ }
+ const baseline=!y.log&&y.min<0&&y.max>0?Y(0):h;
+ const vertical=!x.log&&x.min<0&&x.max>0?X(0):0;
+ const axes=line(`M0 ${baseline}H${w}M${vertical} 0V${h}`,'#524666');
+ const top=rail?12:35,left=rail?35:88;
+ const name=(o.name?o.name+' · ':'')+(rail?'':title(y)+' / ')+title(x);
+ const target=place?`data-place="${place.field}" data-direction="${rail?'x':'y'}" data-size="${rail?w:h}" data-fixed="${rail?h/2:X(place.x)}"`:'';
+ return `<div class="chart" data-chart="${id}"><svg role="group" aria-label="${name}" viewBox="-${left} -${top} ${w+left+35} ${h+top+59}" ${target}>
+ <rect width="${w}" height="${h}" fill="#fcfbff"/>
+ ${rail?'':`<text y="-14">${title(y)}</text>`}<text x="${w/2}" y="${h+49}" text-anchor="middle">${title(x)}</text>
+ ${grid(x,true)}${rail?'':grid(y,false)}${axes}
+ <svg width="${w}" height="${h}" overflow="hidden">${curves}</svg>${dots}
+ ${place?`<path class="marker" stroke="#aa4313" stroke-width="4" fill="none" pointer-events="none" d="M-8 -8L8 8M-8 8L8 -8"/>`:''}</svg>
+ ${outside?'<small>'+tr(messages.window5)+'</small>':''}
+ ${id&&!o.mask?`<output aria-live="polite">${reading}</output>`:''}</div>`;
 }
 // Activity definitions own prompts, fields and explanations. Only the two demo families are active.
 const families=[
@@ -1490,7 +1581,7 @@ function knownLaw(kind,n){
 // overlap across positions. A correct combination may precede the bad step.
 const errorPaths=[[0,2],[1,1],[2,1],[0,2],[1,2],[2,1],
                   [1,2],[0,2],[1,2],[2,1],[0,2],[1,2]];
-const labStart=4,labCount=errorPaths.length;
+const labStart=4,labCount=errorPaths.length+8;
 function repairData(n,free,previous){
  if(previous){
    const sub=n%2===1,delay=n%4>=2,b=free?(sub?2:10):sub?3+Math.floor(n/2):15+5*n;
@@ -1542,6 +1633,8 @@ function repairCase(n,free=false,previous=false){
  eq(pow(b,result),atom(target)))]};
 }
 function labErrorCase(index){
+ const lens=index-labStart-errorPaths.length;
+ if(lens>=0)return lens===7?process5():errorCase5(lens);
  // v4 indices 0–3 still refer to the original four lab drafts.
  return index<labStart?repairCase(index,true,true):repairCase(index-labStart,true);
 }
@@ -1586,10 +1679,10 @@ function structuredFields(a,r,results){
        if(one&&i%3===0)label=t('Exponente','Exponent');
        label=Math.ceil(i/3)+' · '+label;
      }
-     const attrs=(a.steps&&i<a.steps[r.step-1]?'disabled ':'')+'data-field="'+i+'" aria-describedby="msg'+i+'" aria-invalid="'+!!(result&&result!=='ok')+'"';
+     const attrs=(a.steps&&i<a.steps[r.step-1]?'disabled ':'')+'data-field="'+i+'" aria-describedby="msg'+i+'" aria-invalid="'+!!(result&&result!=='ok'&&result!=='previousPrecision')+'"';
      const control=options?'<select '+attrs+'><option value="">…</option>'+options.map(([k,text])=>'<option value="'+k+'" '+(r.answers[i]===k?'selected':'')+'>'+text()+'</option>').join('')+'</select>':
        '<input type="text" maxlength="64" autocomplete="off" '+attrs+' value="'+esc(r.answers[i])+'">';
-     return '<div><label>'+label+control+'</label><small id="msg'+i+'" class="'+(result==='ok'?'ok':'')+'">'+(result?tr(messages[result]):'')+'</small></div>';
+     return '<div><label>'+label+control+'</label><small id="msg'+i+'" class="'+(result==='ok'?'ok':'')+'">'+(result?tr(messages[result==='previousPrecision'&&f.position?'oldMark5':result]):'')+'</small></div>';
    });
    return before+'<div class="lawFields '+(a.algebra&&index?'term':'')+'">'+cells.join('')+'</div>';
  }).join('');
@@ -1668,9 +1761,12 @@ function workshopPage(id){
    const a=(freeCases[id]?.[0]||labErrorCase)(w.index),results=assess(a,w.answers);
    content='<h3>'+a.question()+'</h3><div class="problem">'+a.prompt()+'</div>'+a.instruction()+'<fieldset class="stack freeFields">'+structuredFields(a,w,results)+'</fieldset>'+check+
     (w.checked&&correct(results)?'<div class="good" role="status">'+a.hints()[2]+'</div>'+next:'');
-   aside+='<p>'+tr(messages[id==='plan'?'positivePower':'firstError'])+'</p>';
+   if(id==='errors'){
+     content='<div class="row">'+(state.perspective.errors?btn('error5/back',t('Caso anterior','Previous case')):'')+btn('error5/0',t('Gráficas y cambios','Graphs and change'))+btn('error5/7',t('D.6 · Transformar datos','D.6 · Transform data'))+'</div>'+content;
+   }
+   if(id!=='errors'||w.index!==labStart+labCount-1)aside+='<p>'+tr(messages[id==='plan'?'positivePower':'firstError'])+'</p>';
  }
- return '<div class="stack">'+back(freeCases[id]?4:3)+'<h1>'+tr(lab3Names[id]||pathNames[id])+'</h1><div class="view"><div class="box stack lawWork">'+content+
+ return '<div class="stack">'+back(id==='errors'&&w.index>=labStart+errorPaths.length?5:freeCases[id]?4:3)+'<h1>'+tr(lab3Names[id]||pathNames[id])+'</h1><div class="view"><div class="box stack lawWork">'+content+
  '<small role="alert" id="labError"></small></div><aside class="box stack">'+nova()+aside+'</aside></div></div>';
 }
 function changeWorkshop(key,value){
@@ -1696,7 +1792,8 @@ function tryWorkshop(next){
  if(next){
    const index=id==='strategy'?(w.index+1)%strategy3Cases.length:
      w.index<labStart?labStart:labStart+(w.index-labStart+1)%labCount;
-   state.workshop[id]={...newWorkshop()[id],index};
+   if(id==='errors')changeError5(index);
+   else state.workshop[id]={...newWorkshop()[id],index};
  }
  else if(id==='errors')w.checked=true;
  else if(id==='powers'?rational(w.prediction):w.method&&w.reason)w.shown=true;
@@ -2264,6 +2361,671 @@ function planCase(index){
 const freeCases={solveErrors:[solveErrorCase,error4.length],plan:[planCase,plans.length]};
 
 
+// Space 5. Keep mathematical data independent of display language and precision.
+Object.assign(messages,{
+ E21:'Compara el cambio por día y el factor por día. ¿Cuál se mantiene?|Compare the change per day and the daily factor. Which stays constant?',
+ E22:'El 100 % inicial cuenta. Suma la tasa con su signo y divide entre 100 para obtener el factor.|Include the initial 100%. Add the signed rate and divide by 100 for the factor.',
+ E23:'Que Q suba deprisa no basta. Comprueba los factores por unidad de tiempo en todos los tramos.|Rapid growth alone is inconclusive. Check factors per unit of time across all intervals.',
+ E24:'En la inversa, la salida pasa a ser la entrada. Intercambia las dos coordenadas y comprueba la potencia.|In the inverse, the output becomes the input. Swap both coordinates and check the power.',
+ oldMark5:'Se aceptó con el margen anterior. Compara tu marca con la posición calculada.|Accepted under the earlier tolerance. Compare your mark with the calculated position.',
+ E25:'En un eje logarítmico, distancias iguales representan el mismo factor. Cuenta décadas y usa log₁₀ para las partes de una década.|On a log axis, equal distances mean equal factors. Count decades and use log₁₀ for parts of a decade.',
+ E26:'Para representar directamente Q en un eje logarítmico necesitas Q > 0. También sirven los positivos menores que 1.|To plot Q directly on a log axis you need Q > 0. Positive values below 1 work too.',
+ E27:'Lee la etiqueta vertical. ¿Ves la cantidad Q o el exponente que da Q al elevar 10?|Read the vertical label. Do you see Q or the exponent that gives Q when raising 10?',
+ E32:'Comprueba el periodo observado. Para predecir fuera de él tendrías que justificar que se mantienen las condiciones.|Check the observation period. To predict beyond it you would need to justify unchanged conditions.',
+ window5:'Valor válido fuera de la ventana visible. Revisa los extremos del eje.|Valid value outside the visible window. Check the axis endpoints.',
+ inverse5:'Comprueba el corte con los ejes. En la exponencial, x = 1 da la base. En la logarítmica, y = 1 corresponde a la base.|Check the intercept. On the exponential, x = 1 gives the base. On the logarithm, y = 1 corresponds to the base.',
+ trend5:'Compara dos potencias consecutivas. ¿Multiplicar por la base aumenta o reduce el valor?|Compare consecutive powers. Does multiplying by the base increase or decrease the value?',
+ asym5:'Busca la recta a la que se acerca la curva desplazada. Al intercambiar ejes, una horizontal pasa a vertical.|Find the line approached by the shifted curve. Swapping axes turns a horizontal line into a vertical one.',
+ slope5:'Compara el cambio de log₁₀(Q) con el tiempo transcurrido. Usa el factor por unidad de tiempo.|Compare the change in log₁₀(Q) with elapsed time. Use the factor per time unit.',
+ precision5:'Conserva más cifras en los cálculos intermedios. Redondea solo al final a tres decimales.|Keep more digits during calculations. Round only at the end to three decimal places.',
+ empty5:'Completa este valor.|Fill in this value.',
+ process5:'Primero comprueba el dominio de cada dato. El redondeo solo cambia la presentación.|First check the domain of each value. Rounding only affects the display.'
+});
+// Build finite-decimal observations from exact ratios. No display rounding feeds a plot.
+function growBy5(initial,factor,days){
+ const q=rational(initial),f=rational(factor),d=BigInt(days);
+ return Number(q.n*f.n**d)/Number(q.d*f.d**d);
+}
+const power10=(n,m=1)=>n<0?m/10**(-n):m*10**n;
+const daily=(t,q,i)=>(q[i+1]/q[i])**(1/(t[i+1]-t[i]));
+const fixed5=v=>v.toLocaleString(state.lang,{minimumFractionDigits:3,maximumFractionDigits:3,useGrouping:false});
+const approx5=(label,value,code)=>({...num(label,value),digits:3,evaluate:raw=>{
+ const v=val(raw);
+ if(Math.abs(v-value)<=.000500000001)return 'ok';
+ return [1,10,100].some(k=>Math.abs(v-Math.round(value*k)/k)<1e-10)?'precision5':code;
+}});
+const position5=(label,p,tolerance=2.5)=>({...num(label,p),position:true,evaluate:raw=>{
+ const v=val(raw);
+ return v<0||v>100?'window5':Math.abs(v-p)<=tolerance+1e-12?'ok':'E25';
+}});
+const exact5=(label,v,code)=>num(label,v,()=>code);
+const table5=rows=>'<table class="pairs">'+rows.map(([name,...cells])=>'<tr><th scope="row">'+name+'</th>'+cells.map(c=>'<td>'+c+'</td>').join('')+'</tr>').join('')+'</table>';
+const time5=()=>t('t (días)','t (days)');
+const angle5=v=>v>0?'+'+v:String(v).replace('-','−');
+const times5=n=>[[0,1,2,3,4],[0,1,3,4],[0,2,3,4,5],[0,1,2,4],[0,1,2,3],[0,2,3,5]][n%6];
+const rules5={add:'Aditivo|Additive',grow:'Factor fijo > 1|Fixed factor > 1',decay:'Factor fijo < 1|Fixed factor < 1',both:'Ambos, Q constante|Both, constant Q',irregular:'Ninguno de los dos|Neither'};
+const normalize5=()=>t('Para un tramo de d días, divide la diferencia entre d. El factor diario equivalente es la raíz de índice d del cociente.','Over d days divide the difference by d. The equivalent daily factor is the dth root of the ratio.')+' '+math(exponentialPower(brackets(ratio(atom('Q₂'),atom('Q₁'))),ratio(atom(1),atom('d'))));
+const precisionNote5=()=>t('Usa tres decimales si hace falta. Se admite mayor precisión.','Use three decimal places where needed. More precision is accepted.');
+const chartAxis5=(label,min,max,ticks,log=false)=>({label,min,max,ticks,log});
+function massAxis5(qs){
+ const max=Math.max(...qs),step=10**Math.floor(Math.log10(max/4)),top=Math.ceil(max/(4*step))*4*step;
+ return chartAxis5('Q (g)',0,top,sequence(5,i=>i*top/4));
+}
+function dataPlot5(ts,qs,id,selected,o={}){
+ const y=massAxis5(qs);
+ return plot(ts.map((v,i)=>[v,qs[i]]),chartAxis5(time5(),0,ts.at(-1),ts),y,null,0,{id,selected,...o});
+}
+const twin5=(left,right)=>'<div class="grid two"><div class="stack">'+left+'</div><div class="stack">'+right+'</div></div>';
+function change5(kind,n){
+ const percent=kind==='percent',rate=[15,-20,25,-10,12,-25,40,-15,5,-30,50,-40][n%12];
+ const ts=percent?[0,1,2,3]:times5(n);
+ const start=[80,18,240,100,7][['add','grow','decay','percent','irregular'].indexOf(kind)]+n*4;
+ const mode=kind==='add'&&n%7===4?'both':percent?(rate>0?'grow':'decay'):kind;
+ const factor=percent?(100+rate)/100:kind==='grow'?[3,2,1.5,4][n%4]:[.5,.25,.8,.75][n%4];
+ const delta=[200,30,-5,45,0,9][n%6]||25;
+ const variable=[[5,4,3,2],[2,3,2,4],[3,2,1.5,1.25],[4,2,3,2]][n%4];
+ const qs=[start];
+ for(let i=1;i<ts.length;i++){
+   const k=kind==='irregular'?variable[i-1]:factor;
+   qs.push(mode==='both'?start:kind==='add'?start+ts[i]*delta:growBy5(qs[i-1],k,ts[i]-ts[i-1]));
+ }
+ const last=ts.length-2,at=n%ts.length;
+ const diff=i=>(qs[i+1]-qs[i])/(ts[i+1]-ts[i]);
+ const slice=i=>ts[i]+' → '+ts[i+1];
+ const inputs=percent?[
+   exact5('Factor diario|Daily factor',factor,'E22'),
+   exact5('Tasa con signo (%)|Signed rate (%)',rate,'E22'),
+   exact5('Q ('+ts.at(-1)+') · g|Q ('+ts.at(-1)+') · g',qs.at(-1),'E22')
+ ]:[
+   ...[at%last,last].map(i=>approx5('ΔQ/día · '+slice(i)+'|ΔQ/day · '+slice(i),diff(i),'E21')),
+   ...[0,1,last].map(i=>approx5('Factor diario · '+slice(i)+'|Daily factor · '+slice(i),daily(ts,qs,i),'E21'))];
+ inputs.push(pick('Patrón de toda la tabla|Pattern across the table',mode,rules5,n+Math.floor(n/3),v=>v==='grow'?'E23':'E21'));
+ if(!percent){
+   const f=daily(ts,qs,0),g=daily(ts,qs,last);
+   inputs.push(pick('Factor final frente al inicial|Final versus initial factor',Math.abs(g-f)<1e-10?'equal':g>f?'up':'down',
+    {up:'Mayor|Larger',down:'Menor|Smaller',equal:'Igual|Equal'},n+1,'E23'));
+ }
+ return {content:[ts,qs],inputs,calculator:!percent,layout:percent?[3,1]:[2,3,2],
+  question:()=>t('¿Qué cambia de un día al siguiente?','What changes from day to day?'),
+  prompt:()=>qs.slice(0,3).map(decimal).join(' → ')+' g',
+  theory:()=>t('¿Sumar 200 g cada día es triplicar? Desde 100 g, ambas reglas dan 300 g. Al día siguiente dan 500 y 900 g. En tiempos iguales, sumar conserva las diferencias y multiplicar conserva los cocientes positivos. Si Q no cambia, la diferencia es 0 y el factor es 1.','Is adding 200 g daily the same as tripling? From 100 g both give 300 g. Next they give 500 and 900 g. Over equal times, adding preserves differences and multiplying preserves positive ratios. For constant Q the difference is 0 and the factor is 1.')+' '+
+   (percent?t('Conserva el 100 % inicial. +15 % da ×1,15 y −20 % da ×0,80. Por ejemplo, 60 g al −20 % pasan a 48 g.','Keep the starting 100%. +15% gives ×1.15 and −20% gives ×0.80. For example, 60 g falls to 48 g at −20%.'):normalize5()),
+  guide:()=>percent?t('Divide dos cantidades consecutivas. Resta 1 al factor y pasa a porcentaje.','Divide consecutive quantities. Subtract 1 from the factor and convert to a percentage.'):normalize5(),
+  visual:r=>twin5(table5([[time5(),...ts],['Q (g)',...qs.map((v,i)=>percent&&!r.order&&i===ts.length-1?'?':decimal(v))]])+
+   '<p>'+(percent?t('Se repite la misma variación porcentual diaria. Completa el último día.','The daily percentage change repeats. Complete the last day.'):
+   t('Compara todos los tramos en gramos por día y en factores diarios.','Compare all intervals in grams per day and in daily factors.'))+'</p>',
+   dataPlot5(percent&&!r.order?ts.slice(0,-1):ts,percent&&!r.order?qs.slice(0,-1):qs,'Q',r.selected.Q)),
+  detail:()=>percent?'100 % '+angle5(rate)+' % → ×'+decimal(factor)+' → '+decimal(qs.at(-2))+' × '+decimal(factor)+' = '+decimal(qs.at(-1))+' g':
+   table5([[time5(),...ts.slice(1).map((_,i)=>slice(i))],['ΔQ / Δt',...ts.slice(1).map((_,i)=>fixed5(diff(i)))],[t('Factor/día','Factor/day'),...ts.slice(1).map((_,i)=>fixed5(daily(ts,qs,i)))]])+
+   (kind==='irregular'?t('Q sigue creciendo incluso cuando disminuye el factor.','Q keeps growing even when the factor falls.'):''),
+  clue:()=>percent?decimal(qs[1])+' ÷ '+start:t('Empieza por el tramo ','Start with interval ')+slice(0)+' · '+normalize5()
+ };
+}
+const inverseLesson5=()=>t('¿Cómo deshaces una potencia? Su resultado pasa a ser la entrada del logaritmo. La base a debe ser positiva y distinta de 1.','How do you undo a power? Its output becomes the input of the logarithm. Base a must be positive and different from 1.')+
+ ' '+pair([2,8,3])+' · (3, 8) ↔ (8, 3). '+
+ t('La exponencial admite cualquier x y solo da positivos. La inversa admite positivos y da todos los reales. Pasan por (0, 1) y (1, 0). Con a > 1 ambas suben. Con 0 < a < 1 ambas bajan, porque cada paso multiplica la potencia por una fracción.','The exponential accepts any x and only gives positive values. Its inverse accepts positives and returns all real numbers. They pass through (0, 1) and (1, 0). Both rise for a > 1. Both fall for 0 < a < 1 because each step multiplies the power by a fraction.');
+function inversePlot5(base,e,which,selected,shift=0,hidden=false,mask=false,recognition=false){
+ const b=val(base),z=b**e+shift;
+ const low=recognition&&z>8?-4:Math.min(-3,Math.floor(z)-1,shift-1,e-1);
+ const high=recognition&&z>8?Math.ceil(z/2)*2+2:Math.max(5,Math.ceil(z)+1,shift+3,e+1);
+ const step=high-low>24?4:high-low>12?2:1;
+ const ticks=sequence(high-low+1,i=>i+low).filter(v=>v%step===0);
+ const axis=label=>chartAxis5(label,low,high,ticks);
+ const both=which==='both',series=[];
+ if(which!=='log')series.push({fn:x=>b**x+shift,points:hidden?[]:[[e,z]],name:both?'E':''});
+ if(which!=='exp')series.push({fn:x=>x>shift?Math.log(x-shift)/Math.log(b):NaN,
+   from:shift+Math.min(.00001,b**low,b**high),points:hidden?[]:[[z,e]],name:both?'L':'',dash:both});
+ if(both)series.push({fn:x=>x,colour:'#776694',dash:true});
+ return '<div class="square">'+plot([],axis('x'),axis('y'),null,low,{w:360,h:360,id:'F',selected,series,mask})+'</div>';
+}
+const formula5=(b,which,shift=0)=>eq(atom('y'),which==='exp'?pow(b,'x')+signed(shift):
+ '<msub><mi>log</mi>'+atom(b)+'</msub>'+brackets(atom('x')+signed(-shift)));
+const direction5={up:'Creciente|Increasing',down:'Decreciente|Decreasing'};
+const sets5={all:'Todos los reales|All real numbers',pos:'Solo positivos|Positive only',zero:'Cero y positivos|Zero and positive',neg:'Solo negativos|Negative only'};
+// Recognition uses the same question and controls for both families. The extra
+// power uses a different exponent and is independent of the marked coordinates.
+function recognise5(n){
+ const base=[2,'1/2',3,'1/3',4,'1/4'][n%6],b=val(base);
+ const round=Math.floor(n/6),exp=(n+round)%2===0;
+ const e=(b<1?-1:1)*(round<2?1:2),q=(b<1?1/b:b)**Math.abs(e);
+ const [x,y]=exp?[e,q]:[q,e],family=exp?'exp':'log';
+ const transfers=[[3,-4,-3,4,-4,3],[4,-3,3,-4,-3,4]];
+ const k=transfers[round>>1][n%6];
+ const power=nth(b<1?1/b:b,b<1?-k:k);
+ const inputs=[
+   pick('Familia|Family',family,{exp:'Exponencial|Exponential',log:'Logarítmica|Logarithmic'},Math.abs(k),'inverse5'),
+   exact5('Base a|Base a',base,'inverse5'),
+   exact5('Punto marcado · x|Marked point · x',x,'inverse5'),
+   exact5('Punto marcado · y|Marked point · y',y,'inverse5'),
+   exact5('Con esa base, calcula a elevado a '+k+'|With that base, find a raised to '+k,power,b<1?'E07':'trend5')
+ ];
+ // Describe the grid, not the answers. Distances are counted from the lower left.
+ const grid=()=>{
+   const step=q>8?2:1,low=step===2?-4:-3;
+   const offset=v=>decimal((v-low)/step);
+   return '<details><summary>'+t('Leer la cuadrícula con teclado','Read the grid by keyboard')+'</summary>'+
+    t('Desde la esquina inferior izquierda, cuenta intervalos hacia la derecha y hacia arriba.','From the lower left corner, count intervals to the right and upwards.')+
+    ' '+t('Marca','Marker')+' ('+offset(x)+' ; '+offset(y)+'). '+t('Otro punto de la curva','Another point on the curve')+
+    ' ('+offset(exp?0:1)+' ; '+offset(exp?1:0)+').</details>';
+ };
+ return {inputs,content:[base,family,e,k],layout:[2,2,1],side:true,
+  question:()=>t('¿Qué función representa la curva?','Which function does the curve represent?'),
+  prompt:()=>t('Lee las dos coordenadas del punto.','Read both coordinates of the point.'),
+  theory:inverseLesson5,guide:()=>tr(messages.inverse5),
+  visual:r=>inversePlot5(base,e,family,r.selected.F,0,false,!r.order,true)+grid(),
+  intro:()=>t('Bases posibles 2, 3, 4 y sus recíprocas. ','Possible bases are 2, 3, 4 and their reciprocals. '),
+  detail:()=>formula5(base,family)+' · ('+x+' ; '+y+') · '+pair([base,q,e])+' · '+powerForm([base,power,k]),
+  clue:()=>t('Compara el corte con los ejes con ','Compare the intercept with ')+(exp?'(0, 1)':'(1, 0)')+'. '+tr(messages.inverse5)
+ };
+}
+// Every independent growth task compares both families and both base regimes.
+function compareGrowth5(n){
+ const b=[2,3,4][n%3],d=[3,2,4,2][Math.floor(n/3)%4];
+ const up=(n+Math.floor(n/4))%2===0;
+ const a=up?b:frac(b,1),c=up?frac(d,1):d;
+ const e=[1,-1,2,-2][(Math.floor(n/3)+n%3)%4],q=nth(b,up?e:-e);
+ const z=[-2,2,-1,1][(n+Math.floor(n/6))%4],argument=nth(d,up?-z:z);
+ const expressions=()=>formula5(a,'exp')+'　　 '+formula5(c,'log');
+ const inputs=[
+   pick('Exponencial|Exponential',up?'up':'down',direction5,Math.floor(n/2),up?'trend5':'E07'),
+   pick('Logarítmica|Logarithmic',up?'down':'up',direction5,Math.floor(n/3),up?'E07':'trend5'),
+   exact5('Exponencial · y para x = '+e+'|Exponential · y for x = '+e,q,up?'trend5':'E07'),
+   exact5('Logarítmica · y para x = '+argument+'|Logarithm · y for x = '+argument,z,up?'E07':'trend5')
+ ];
+ return {inputs,content:[a,c,e,argument],layout:[2,2],side:true,
+   question:()=>t('¿Cómo varía cada función?','How does each function change?'),prompt:expressions,
+   theory:inverseLesson5,guide:()=>tr(messages.trend5),
+   intro:()=>t('La gráfica muestra la exponencial. Estudia la segunda función con su propia base. ','The graph shows the exponential. Use the second function’s own base to study it. '),
+   visual:r=>inversePlot5(a,e,'exp',r.selected.F,0,!r.order),
+   detail:()=>powerForm([a,q,e])+' · '+pair([c,argument,z])+' · '+t('Cada base mayor que 1 da crecimiento y cada base entre 0 y 1 da decrecimiento.','Each base above 1 gives growth and each base between 0 and 1 gives decay.'),
+   clue:()=>t('Compara por separado con 1 las bases ','Compare each base with 1 separately, ')+a+' '+t('y','and')+' '+c+'. '+tr(messages.E07)
+ };
+}
+function functions5(kind,n,previous=false){
+ if(!previous&&kind==='graph')return recognise5(n);
+ if(!previous&&kind==='growth')return compareGrowth5(n);
+ // Published single-curve tasks remain reproducible for saved work.
+ const graph=kind==='graph',formal=kind==='formal',swap=kind==='swap',domain=kind==='domain';
+ const base=[2,'1/2',3,'1/3',4,'1/4'][n%6],b=val(base);
+ const exp=(Math.floor(n/2)+n%2)%2===0,which=exp?'exp':'log';
+ const cycle={graph:0,domain:1,swap:2,growth:3,formal:0}[kind];
+ const e=(b<1?-1:1)*[1,-1,2,-2][(Math.floor(n/6)+n%3+cycle)%4];
+ const transfer=e<0?4:-4;
+ const exact=nth(b<1?1/b:b,b<1?-e:e);
+ const shift=formal?((n%2?1:-1)*(1+Math.floor(n/2)%4)):0;
+ const point='('+ (exp?e:exact)+' ; '+(exp?exact:e)+')';
+ const trend=b>1?'up':'down';
+ const inputs=[];
+ if(graph){
+   inputs.push(pick('Familia|Family',which,{exp:'Exponencial|Exponential',log:'Logarítmica|Logarithmic'},n+Math.floor(n/3),'inverse5'),
+    exact5('Base a|Base a',base,'inverse5'),exact5('Punto marcado · y|Marked point · y',exp?exact:e,'inverse5'),
+    exact5(exp?'y cuando x = '+(-e)+'|y when x = '+(-e):'x cuando y = '+(-e)+'|x when y = '+(-e),nth(b<1?1/b:b,b<1?e:-e),'inverse5'));
+ }else if(swap){
+   inputs.push(exact5('Inversa · x|Inverse · x',exp?exact:e,'E24'),exact5('Inversa · y|Inverse · y',exp?e:exact,'E24'),
+   exact5('Otro punto de la inversa · '+(exp?'y = '+transfer+', x':'x = '+transfer+', y')+'|Another inverse point · '+(exp?'y = '+transfer+', x':'x = '+transfer+', y'),nth(b<1?1/b:b,b<1?-transfer:transfer),'inverse5'));
+ }else if(domain){
+   inputs.push(pick('Dominio|Domain',exp?'all':'pos',sets5,n,'E06'),pick('Recorrido|Range',exp?'pos':'all',sets5,n+2,'E06'),
+    exact5(exp?'y cuando x = 0|y when x = 0':'x cuando y = 0|x when y = 0',1,'inverse5'),
+    exact5(exp?'y para x = '+e+'|y for x = '+e:'y para x = '+exact+'|y for x = '+exact,exp?exact:e,'inverse5'));
+ }else if(formal){
+   inputs.push(exact5('Asíntota horizontal · y|Horizontal asymptote · y',shift,'asym5'),
+    exact5('Asíntota de la inversa · x|Inverse asymptote · x',shift,'asym5'),
+    exact5('Inversa · x si y = '+e+'|Inverse · x if y = '+e,plainShift5(exact,shift),'E24'),
+    pick('¿Qué justifica la simetría?|What explains the symmetry?','swap',
+      {swap:'y = aˣ + k ⇔ x = logₐ(y − k)|y = aˣ + k ⇔ x = logₐ(y − k)',neg:'(x, y) → (−x, −y)|(x, y) → (−x, −y)',axis:'(x, y) → (x, −y)|(x, y) → (x, −y)'},n,'E24'));
+ }else{
+   inputs.push(pick('Función indicada|Given function',trend,direction5,n>>1,b<1?'E07':'trend5'),
+    pick('Su inversa|Its inverse',trend,direction5,n>>2,b<1?'E07':'trend5'),
+    exact5('Potencia con exponente '+e+'|Power with exponent '+e,exact,b<1?'E07':'trend5'));
+ }
+ const pairText=()=>pair([base,exact,e]);
+ const formalText=()=>t('Al desplazar la exponencial k unidades hacia arriba (k negativo si baja), se acerca a y = k sin alcanzarla. Reflejar en y = x intercambia ambas coordenadas y convierte esa recta en x = k.','Shifting the exponential up by k (negative for down) makes it approach y = k without reaching it. Reflection in y = x swaps coordinates and turns this line into x = k.');
+ return {inputs,content:[base,which,e,shift],layout:inputs.length===4?[2,2]:[2,1],side:true,
+  question:()=>graph?t('¿Qué función pasa por el punto marcado?','Which function passes through the marked point?'):
+   swap?t('¿Dónde está el punto correspondiente de la inversa?','Where is the corresponding point on the inverse?'):
+   domain?t('¿Qué entradas y salidas son posibles?','Which inputs and outputs are possible?'):
+   formal?t('¿Qué ocurre al desplazar la curva?','What happens when the curve shifts?'):
+   t('¿Cómo varían la función y su inversa?','How do the function and its inverse change?'),
+  prompt:()=>graph?'x = '+(exp?e:exact):formula5(base,formal?'exp':which,shift)+(swap?'　'+point:''),
+  theory:()=>formal?formalText():inverseLesson5(),
+  guide:()=>formal?formalText():graph?tr(messages.inverse5):swap?tr(messages.E24):domain?
+    t('Separa entradas (x) y salidas (y). Piensa en las restricciones de la operación.','Separate inputs (x) and outputs (y). Consider restrictions on the operation.'):tr(messages.trend5),
+  visual:r=>inversePlot5(base,e,formal?'both':which,r.selected.F,shift,!graph&&!swap&&!r.order,graph&&!r.order),
+  intro:()=>graph?t('Puede ser y = aˣ o y = logₐ(x). Bases posibles 2, 3, 4 y sus recíprocas. ','It could be y = aˣ or y = logₐ(x). Possible bases are 2, 3, 4 and their reciprocals. '):
+    formal?t('E en trazo continuo, L en trazo discontinuo. La diagonal es y = x. ','Solid E, dashed L. The diagonal is y = x. '):
+    t('La ventana muestra solo una parte. ','The window shows only part of the curve. '),
+  detail:()=>formal?formalText()+' '+formula5(base,'log',shift):pairText()+' · '+point+' ↔ '+(exp?'('+exact+' ; '+e+')':'('+e+' ; '+exact+')'),
+  clue:()=>formal?'y − ('+shift+') = '+math(pow(base,'x')):graph?(exp?'(0, 1)':'(1, 0)')+' · '+tr(messages.inverse5):
+   math(pow(base,e))+' · '+(swap?tr(messages.E24):tr(messages.trend5))
+ };
+}
+function plainShift5(q,k){
+ const {n,d}=rational(q);
+ return plain((n+BigInt(k)*d)+'/'+d);
+}
+const decades5=(lo,hi)=>sequence(hi-lo+1,i=>power10(lo+i));
+function rail5(lo,hi,values,id,selected,{linear=false,blank,place,mask=false}={}){
+ const ticks=linear?sequence(6,i=>power10(hi,i)/5):decades5(lo,hi);
+ const x={...chartAxis5('Q (g)',ticks[0],ticks.at(-1),ticks,!linear),blank};
+ return plot(values.map(v=>[v,1]),x,chartAxis5('',0,2,[]),null,x.min,{rail:true,h:38,w:680,id,selected,mask,place});
+}
+const scaleLesson5=()=>t('¿Qué número queda a mitad entre 1 y 100? En una escala lineal sería 50,5. En una logarítmica es 10. De 1 a 10 y de 10 a 100 multiplicas por 10. Al tomar log₁₀ sumas 1 en ambos saltos. En una década, 2 está al 30,10 % y 5 al 69,90 %.','What lies halfway between 1 and 100? On a linear scale it would be 50.5. On a log scale it is 10. Both 1 to 10 and 10 to 100 multiply by 10. Taking log₁₀ adds 1 in each step. Within a decade, 2 is at 30.10% and 5 at 69.90%.');
+const fractionHint5=()=>t('Calcula la parte recorrida con (log Q − log mínimo) / (log máximo − log mínimo). Multiplica por 100 para pasar a porcentaje.','Find the fraction covered with (log Q − log minimum) / (log maximum − log minimum). Multiply by 100 for a percentage.');
+function scales5(kind,n){
+ const points=kind==='points',ticks=kind==='ticks',valid=kind==='valid';
+ const lo=-2+n%4,hi=lo+3+(Math.floor(n/4)%2);
+ const unit=power10(lo),mid=power10(lo+1+Math.floor(n/8)%2);
+ const q=power10(lo+n%3,[3,6,4,8,7,9][Math.floor(n/4)]);
+ const read=power10(lo+(n+1)%3,(ticks?[2,5,3,7,4,6]:[5,2,7,3,6,4])[Math.floor(n/4)]);
+ const factor=[2,3,4,5,6,7][Math.floor(n/4)];
+ const second=n%3===0?factor:n%3===1?factor+1:factor-1;
+ const ends=[unit,power10(lo,factor),power10(lo+1),power10(lo+1,second)];
+ const list=[0,-n-1,power10(lo,n+1),(n+1)/50];
+ list.push(...list.splice(0,(n+Math.floor(n/4))%4));
+ // Less than half the distance to the next tick (the closer neighbour).
+ const mantissa=q/10**Math.floor(Math.log10(q));
+ const margin=Math.floor(4600*Math.log10((mantissa+1)/mantissa)/(hi-lo))/100;
+ const inputs=[];
+ const quantity=(label,value)=>num(label,value,v=>v.value<=0?'E26':v.value<unit||v.value>10**hi?'window5':'E25');
+ if(points){
+   inputs.push(quantity('Punto lleno · Q (g)|Filled point · Q (g)',read),
+    position5('Cruz · posición desde la izquierda (%)|Cross · position from left (%)',100*(Math.log10(q)-lo)/(hi-lo),margin));
+ }else if(ticks){
+   inputs.push(quantity('Marca ? (g)|Tick ? (g)',mid),quantity('Punto lleno (g)|Filled point (g)',read),
+    exact5('Factor entre marcas principales consecutivas|Factor between consecutive major ticks',10,'E25'));
+ }else if(valid){
+   list.forEach((v,i)=>inputs.push(pick('Q'+(i+1)+'|Q'+(i+1),v>0?'yes':'no',{yes:'Admisible|Allowed',no:'Imposible|Impossible'},n+i*3+Math.floor(n/3),'E26')));
+   inputs.push(approx5('log₁₀ de la menor Q positiva|log₁₀ of smallest positive Q',Math.log10(Math.min(...list.filter(v=>v>0))),'E27'));
+ }else{
+   inputs.push(exact5('Factor I|Factor I',factor,'E25'),exact5('Factor II|Factor II',second,'E25'),
+    pick('Mayor distancia logarítmica|Longer logarithmic distance',factor===second?'same':factor>second?'one':'two',
+     {same:'Iguales|Equal',one:'I|I',two:'II|II'},n+Math.floor(n/4),'E25'));
+ }
+ const desc=()=>valid?list.map((v,i)=>'Q'+(i+1)+' = '+decimal(v)).join('　'):
+   points?t('Coloca Q = ','Plot Q = ')+decimal(q)+' g':ticks?'? · '+decimal(unit)+' … '+decimal(10**hi):
+   'I　'+ends.slice(0,2).map(decimal).join(' → ')+'　 II　'+ends.slice(2).map(decimal).join(' → ');
+ return {content:valid?list:points?[lo,hi,q,read]:ticks?[lo,hi,mid,read]:ends,inputs,layout:valid?[4,1]:[inputs.length],
+  question:()=>valid?t('¿Qué cantidades caben en un eje logarítmico sin límite de ventana?','Which quantities can go on a log axis with no window restriction?'):
+   points?t('Lee el punto y coloca la cruz en el eje.','Read the point and place the cross on the axis.'):
+   ticks?t('¿Cuánto valen las dos marcas señaladas?','What are the two marked values?'):
+   t('¿Qué salto ocupa más espacio en el eje?','Which jump takes up more space on the axis?'),
+  prompt:desc,calculator:valid||points,
+  theory:()=>scaleLesson5()+' '+(valid?tr(messages.E26):points?fractionHint5():''),
+  guide:()=>valid?tr(messages.E26):points?fractionHint5():ticks?
+   t('Las rayas cortas dividen cada década en múltiplos de 2 a 9 de su primera marca.','Short ticks mark multiples 2 through 9 of the first value in each decade.'):
+   t('Divide el extremo final entre el inicial en cada salto.','Divide the end by the start for each jump.'),
+  visual:r=>valid?(r.order?rail5(-2,3,list.filter(v=>v>0),'valid',r.selected.valid):''):
+    rail5(lo,hi,points||ticks?[read]:ends,'scale',r.selected.scale,{blank:ticks&&!r.order?mid:undefined,mask:!r.order,place:points?{field:1}:null}),
+  intro:()=>points?t(`Clic en el eje o escribe el porcentaje de su longitud total (±${decimal(margin)} puntos porcentuales). Las rayas cortas marcan los múltiplos 2 a 9 de cada década. `,`Click the axis or enter the percentage of its full length (±${decimal(margin)} percentage points). Short ticks mark multiples 2 to 9 in each decade. `):'',
+  detail:()=>valid?tr(messages.E26):points?fractionHint5()+' ('+fixed5(Math.log10(q))+' − ('+lo+')) / '+(hi-lo)+' × 100':ticks?
+   decimal(mid/10)+' × 10 = '+decimal(mid)+' · '+decimal(read)+' = '+decimal(read/10**Math.floor(Math.log10(read)))+' × '+decimal(10**Math.floor(Math.log10(read))):
+   ends[1].toLocaleString(state.lang)+' / '+decimal(ends[0])+' = '+factor+' · '+decimal(ends[3])+' / '+decimal(ends[2])+' = '+second,
+  clue:()=>valid?tr(messages.E26):points?'log₁₀('+decimal(q)+') · '+fractionHint5():ticks?decimal(mid/10)+' × 10 → ?':decimal(ends[1])+' ÷ '+decimal(ends[0])
+ };
+}
+const axisNames5={A:'Q · lineal|Q · linear',B:'Q · logarítmico|Q · logarithmic',C:'log₁₀(Q) · lineal|log₁₀(Q) · linear'};
+function bounds5(qs){
+ const logs=qs.map(Math.log10);
+ let lo=Math.floor(Math.min(...logs)),hi=Math.ceil(Math.max(...logs));
+ if(hi-lo<2)hi++;
+ return [lo,hi];
+}
+// A/B/C inside the renderer mean linear, semilog and transformed respectively.
+// The visible letters, panel order and target are separate task parameters.
+function comparison5(ts,qs,r,missing=-1,target='B',field=1,order='ABC',complete=false,design=null){
+ const logs=qs.map(Math.log10),[lo,hi]=bounds5(qs),ticks=decades5(lo,hi);
+ const rows=[[time5(),...ts],['Q (g)',...qs.map(decimal)],['log₁₀(Q)',...logs.map((v,i)=>!complete&&i===missing?'?':fixed5(v))]];
+ const charts=Array.from(order,id=>{
+   const role=design?'ABC'[design.letters.indexOf(id)]:id;
+   const opts={w:300,h:163,id,selected:r.selected[id],name:id};
+   const values=role==='C'?logs:qs;
+   const y=role==='A'?massAxis5(qs):role==='B'?chartAxis5('Q (g)',ticks[0],ticks.at(-1),ticks,true):
+       chartAxis5('log₁₀(Q)',lo,hi,ticks.map((_,i)=>lo+i));
+   const points=ts.map((t,i)=>[t,values[i],i]).filter((_,i)=>complete||i!==missing||(!design&&role==='A'));
+   if(id===target&&missing>=0&&!complete)opts.place={field,x:ts[missing]};
+   if(design?.focus===id)opts.reference=design.value;
+   const chart=plot(points,chartAxis5(time5(),0,ts.at(-1),ts),y,null,0,opts);
+   return '<div class="panel5"><b>'+id+'</b>'+chart+'</div>';
+ }).join('');
+ return table5(rows)+'<div class="grid">'+charts+'</div>';
+}
+const compareLesson5=(letters='ABC')=>{
+ if(!letters)return t('¿Qué cambia al tomar logaritmos? El eje semilogarítmico conserva las cantidades en gramos. La transformación coloca sus exponentes en un eje lineal. Si coinciden las ventanas, 100 g y log₁₀(100) = 2 quedan a la misma altura. El tiempo sigue siendo la entrada.',
+  'What changes when taking logarithms? A logarithmic scale keeps the quantities in grams. The transformation plots their exponents on a linear scale. In matching windows 100 g and log₁₀(100) = 2 are at the same height. Time is still the input.');
+ const [a,b,c]=letters;
+ return t(`¿Puede cambiar la forma sin cambiar los datos? En ${a} lees gramos en una escala lineal. ${b} conserva los gramos y separa factores iguales por la misma distancia. ${c} transforma cada Q y coloca su exponente en un eje lineal. Por ejemplo, 100 g en ${b} y 2 en ${c} están a la misma altura si las ventanas coinciden. En ambos casos la entrada sigue siendo el tiempo. La función y = log₁₀(x) toma x como entrada.`,
+ `Can the shape change with the same data? ${a} uses a linear gram scale. ${b} keeps grams but gives equal space to equal factors. ${c} transforms each Q and plots its exponent on a linear scale. For example, 100 g in ${b} and 2 in ${c} are at the same height with matching windows. Both use time as input. The function y = log₁₀(x) takes x as input.`);
+};
+const slopeLesson5=(id='C')=>math(atom('Q')+brackets(atom('t'))+equals+atom('Q₀')+times+pow('a','t'))+
+ ' → log₁₀(Q) = log₁₀(Q₀) + log₁₀(aᵗ) = log₁₀(Q₀) + t · log₁₀(a). '+
+ t('Al sumar un día, la ordenada en '+id+' aumenta en log₁₀(a), que es negativa si el modelo decrece.','One more day adds log₁₀(a) to the '+id+' ordinate. This slope is negative for decay.');
+const observations5=()=>t('Los puntos son observaciones discretas. Una recta aparente no garantiza un modelo exacto ni permite predecir el futuro sin justificar las condiciones.','Points are discrete observations. An apparent line does not guarantee an exact model or justify future predictions without checking conditions.');
+const sample5=(kind,n,previous=false)=>{
+ const ts=times5(n),mode=['axes','slope'].includes(kind)?['growth','decay','irregular'][n%(kind==='axes'?3:2)]:kind;
+ const initial=kind==='growth'?(n+1)/10:{decay:64,irregular:3,axes:11,slope:23}[kind]*(n+1);
+ const factors=mode==='decay'?[.5,.25,.8,.75]:[2,3,1.5,4];
+ if(!previous&&mode==='irregular'&&n%3!==0){
+   const f=n%2?2:1.5;
+   const qs=[initial];
+   for(let j=1;j<ts.length;j++)qs.push(growBy5(qs.at(-1),j===2?3:f,ts[j]-ts[j-1]));
+   return [ts,qs];
+ }
+ const qs=[initial];
+ for(let i=1;i<ts.length;i++){
+   const k=mode==='irregular'?[[4,3,2,1.5],[1.5,2,4,3],[2,2,2.1,2.2],[3,2,1.5,1.25]][n%4][i-1]:factors[(n+Math.floor(n/4))%4];
+   qs.push(growBy5(qs.at(-1),k,ts[i]-ts[i-1]));
+ }
+ return [ts,qs];
+};
+const permutations5=['ABC','BCA','CAB','ACB','CBA','BAC'];
+function design5(n,qs,lo,hi){
+ const group=Math.floor(n/6),slot=n%6;
+ const letters=permutations5[(slot+group)%6];
+ // Each block balances all three target letters, axis types and panel positions.
+ const order=permutations5[['453012','051243','320145','013524'][group][slot]];
+ const target=['BACCAB','BAABCC','AABCCB','BCAACB'][group][slot];
+ const focus=['CBAABC','ACCABB','BBCAAC','ABCCBA'][group][slot];
+ const role='ABC'[letters.indexOf(focus)];
+ // An independent scale reference, never an observation from the table.
+ const interval=(n+group)%(role==='A'?4:hi-lo);
+ const multiple=(n+group)%2?2:5;
+ const value=role==='A'?growBy5(massAxis5(qs).max,(2*interval+1)/8,1):
+   role==='B'?power10(lo+interval,multiple):lo+interval+.5;
+ const description=()=>t('Desde abajo, en el intervalo principal ','From the bottom, in major interval ')+(interval+1)+
+   (role==='B'?t(', en la marca menor número ',', at minor tick ')+(multiple-1):t(', justo en la mitad.',', exactly halfway.'));
+ return {letters,order,target,focus,role,value,description,claim:['000111','001101','100101','000111'][group][slot]==='1'};
+}
+function analysis5(kind,n,previous=false){
+ const [ts,qs]=sample5(kind,n,previous);
+ const logs=qs.map(Math.log10),last=ts.length-2,i=1+(n+Math.floor(n/6))%last;
+ const [lo,hi]=bounds5(qs);
+ const rotation=['growth','irregular','decay','axes','slope'].indexOf(kind);
+ const design=previous?null:design5((n+6*rotation)%24,qs,lo,hi);
+ const {letters,order,target,focus,role,claim}=design||{
+   letters:'ABC',order:['ABC','CAB','BCA','ACB','CBA','BAC'][n%6],target:n%2?'C':'B',
+   focus:'ABC'[(n+Math.floor(n/6))%3],role:'ABC'[(n+Math.floor(n/6))%3],claim:n%2===0};
+ const factors=ts.slice(1).map((_,k)=>daily(ts,qs,k));
+ const f=factors[0],g=factors.at(-1),slope=kind==='slope';
+ const pattern=factors.some(v=>Math.abs(v-f)>1e-8)?'irregular':f>1?'grow':'decay';
+ const trend=pattern!=='irregular'?pattern:Math.abs(g-f)<1e-8?'equal':g>f?'more':'less';
+ const linear=target===letters[0],transformed=letters[2];
+ const height=linear?qs[i]/massAxis5(qs).max:(logs[i]-lo)/(hi-lo);
+ const sameShape=letters.slice(1).split('').sort().join('');
+ const changes={grow:'Recta ascendente|Rising line',decay:'Recta descendente|Falling line',
+   more:'Irregular · factor final mayor|Irregular · larger final factor',
+   less:'Irregular · factor final menor|Irregular · smaller final factor',
+   equal:'Irregular · factores extremos iguales|Irregular · equal outer factors'};
+ const inputs=[
+   approx5('log₁₀(Q) · t = '+ts[i]+'|log₁₀(Q) · t = '+ts[i],logs[i],'E27'),
+   position5(target+' · altura (%)|'+target+' · height (%)',previous?100*(logs[i]-lo)/(hi-lo):100*height),
+   pick(focus+' · eje vertical|'+focus+' · vertical axis',role,axisNames5,n>>1,'E27'),
+   ...[0,last].map(k=>approx5('Factor/día · '+ts[k]+' → '+ts[k+1]+'|Factor/day · '+ts[k]+' → '+ts[k+1],factors[k],'E23')),
+   previous?pick('En B y C, los puntos…|In B and C the points…',pattern,{
+    grow:'Recta ascendente|Rising line',decay:'Recta descendente|Falling line',irregular:'Cambian de pendiente|Slope changes'},n+Math.floor(n/3),'E23'):
+    pick('En el par equivalente · ritmo diario|Matching pair · daily pattern',trend,changes,n+Math.floor(n/3),'E23'),
+   pick('Misma geometría|Same geometry',sameShape,{AB:'A + B|A + B',BC:'B + C|B + C',AC:'A + C|A + C'},n+1,'E27'),
+   pick(claim?'¿Está garantizado el factor futuro?|Is the future factor guaranteed?':'¿Haría falta justificar una predicción?|Would a forecast need justification?',claim?'no':'yes',{yes:'Sí|Yes',no:'No|No'},n>>1,'E32'),
+   previous?pick('Q y factor diario final frente al inicial|Final versus initial Q and daily factor',trend,
+    {grow:'Q sube, mismo factor|Q rises, same factor',decay:'Q baja, mismo factor|Q falls, same factor',
+     more:'Q sube, mayor factor|Q rises, larger factor',less:'Q sube, menor factor|Q rises, smaller factor'},n+Math.floor(n/4),'E23'):
+    exact5(focus+' · ordenada de ◆|'+focus+' · ◆ ordinate',design.value,role==='B'?'E25':'E27')
+ ];
+ if(slope)inputs.push(approx5('Pendiente diaria en log₁₀(Q)|Daily slope in log₁₀(Q)',Math.log10(f),'slope5'),
+   pick('En Q₀ · aᵗ, esa pendiente es…|For Q₀ · aᵗ, this slope is…','log',{log:'log₁₀(a)|log₁₀(a)',start:'log₁₀(Q₀)|log₁₀(Q₀)',factor:'a|a'},n,'slope5'));
+ const guide=()=>linear?t('Divide Q entre el máximo de la escala lineal que empieza en cero.','Divide Q by the maximum on the linear scale starting at zero.'):
+   t('Para la altura, calcula qué fracción del intervalo de '+transformed+' queda por debajo de tu logaritmo y pásala a porcentaje.','For height, find the fraction of the '+transformed+' interval below your log value and convert it to a percentage.');
+ return {content:previous?[ts,qs,i,target,focus]:[ts,qs,i,target,focus,letters,design.value,claim],inputs,layout:slope?[3,3,3,2]:[3,3,3],calculator:true,
+  question:()=>t('Completa y compara las tres representaciones.','Complete and compare the three representations.'),
+  prompt:()=>'Q₀ = '+decimal(qs[0])+' g · t = '+ts[i],
+  theory:()=>slope?slopeLesson5(t('el eje de log₁₀(Q)','the log₁₀(Q) graph')):
+    compareLesson5(null),
+  guide:()=>normalize5()+' '+guide(),
+  intro:()=>t('Datos simulados. Coloca en ','Simulated data. Plot in ')+target+' (t = '+ts[i]+'). '+
+    t('Haz clic o indica la altura desde abajo (±2,5 puntos). ','Click or enter height from the bottom (±2.5 points). ')+
+    (design?t('◆ es una referencia aparte. Lee su valor vertical exacto. ','◆ is a separate reference. Read its exact vertical value. '):''),
+  visual:r=>comparison5(ts,qs,r,i,target,1,order,!!r.order,design)+
+    (design?'<details><summary>'+t('Posición de ◆ con teclado','Keyboard description of ◆')+'</summary>'+design.description()+'</details>':'')+
+    (r.stage===0?'<div class="theory">'+normalize5()+'</div>':''),
+  detail:()=>t('Factores diarios por tramo','Daily factors by interval')+' · '+factors.map(fixed5).join(' → ')+'. '+
+    (slope?slopeLesson5(transformed):trend==='equal'?t('Q sube. Aunque coinciden los factores extremos, el intermedio cambia.','Q rises. The outer factors match but a middle one changes.'):
+     t('Cada factor diario constante suma lo mismo a log₁₀(Q) por día. Si varía, cambia la inclinación.','A constant daily factor adds the same amount to log₁₀(Q) each day. A varying factor changes the slope.'))+' '+observations5(),
+  clue:()=>'Q = '+decimal(qs[i])+' g · log₁₀(Q) ∈ ['+lo+', '+hi+']. '+guide()+' '+normalize5()
+ };
+}
+// Six initial tasks and eighteen reserves per family. Locale and display order never form part of the key.
+function register5(skill,names,make){
+ for(const kind of names.split(' ')){
+   const extra=kind==='formal'||kind==='slope';
+   const build=(n,previous=false)=>{
+     const a=make(kind,n,previous);
+     for(const f of a.inputs)f.lens=true;
+     const solution=()=>a.detail()+'<div class="notes">'+a.inputs.map(f=>{
+       const answer=f.options?f.options.find(([k])=>k===f.expected)[1]():f.digits||f.position?fixed5(f.expected):String(f.expected).includes('/')?f.expected:decimal(Number(f.expected));
+       return '<span>'+tr(f.label)+(f.digits||f.position?' ≈ ':' · ')+answer+'</span>';
+     }).join('')+'</div>';
+     return {...a,tools:a.calculator?['calculator']:[],steps:a.calculator?[]:undefined,
+       hints:()=>[t('Lee las unidades y distingue los datos conocidos de lo que buscas.','Read the units and separate known data from what you need to find.'),a.clue(),solution()]};
+   };
+   const revised=skill==='5.4'||skill==='5.2'&&['graph','growth'].includes(kind);
+   family(skill,kind,sequence(6,i=>i),{id:'perspective.'+skill+'.'+kind,tags:extra?'X':skills[skill].tags.replace('X',''),
+    difficulty:extra?4:3,generate:n=>n+3,limit:20,build,previous:revised?n=>build(n,true):null});
+ }
+}
+register5('5.1','add grow decay percent irregular',change5);
+register5('5.2','graph swap domain growth formal',functions5);
+register5('5.3','ticks valid distance points',scales5);
+register5('5.4','axes growth decay irregular slope',analysis5);
+
+// Free investigations. The same routes are used from Tools and from the skills.
+const lab5Names={'5.1':'Tres caminos desde 100|Three paths from 100','5.2':'Explorador de funciones|Function explorer',
+ '5.3':'Comparador de escalas|Scale comparison','5.4':'Una tabla, tres gráficas|One table, three graphs'};
+const lab5Buttons=ids=>ids.map(id=>btn('lens/'+id,tr(lab5Names[id]))).join('');
+const lab5Blank=id=>({mode:0,index:0,answers:Array(id==='5.4'?3:id==='5.2'?2:1).fill(''),shown:false,rule:'',custom:'',selected:{}});
+const newPerspective=()=>({...Object.fromEntries(Object.keys(lab5Names).map(id=>[id,lab5Blank(id)])),errors:null});
+const lap5=[3,-1,2,-2,0,1];
+const bases5=[2,3,'1/2'];
+const scaleSets5=[[.1,1,10,100,1000],[.01,.5,2,5,10],[1,2,5,10,100]];
+function labTask5(id,w){
+ const ts=[0,1,2,3,4],m=w.mode;
+ if(id==='5.1'){
+   const series=[['+100',ts.map(t=>100+100*t)],['×2',ts.map(t=>100*2**t)],['÷2',ts.map(t=>100/2**t)]];
+   const [label,qs]=series[m];
+   return {inputs:[exact5('Q (2) · g|Q (2) · g',qs[2],'E21')],modes:series.map(([s])=>s),
+    question:()=>t('Partimos de 100 g. ¿Cuánto habrá tras dos días?','Start at 100 g. How much will there be after two days?'),
+    before:()=>table5([[time5(),0,1,2],['Q (g)',100,qs[1],'?']]),
+    after:()=>twin5('<b>'+label+' · '+t('por día','per day')+'</b>'+table5([[time5(),...ts],['Q (g)',...qs.map(decimal)],
+      ['ΔQ (g)','—',...qs.slice(1).map((v,i)=>decimal(v-qs[i]))],['× ≈','—',...qs.slice(1).map((v,i)=>fixed5(v/qs[i]))]])+
+      '<p>'+t('Resta para medir cuántos gramos ganas o pierdes. Divide para saber por cuánto se multiplica la cantidad.','Subtract to measure grams gained or lost. Divide to find the factor.')+'</p>',
+      '<b>● +100　 ○ ×2　 ◆ ÷2</b>'+dataPlot5(ts,series[1][1],'paths',w.selected.paths,{series:series.map(([name,values])=>({name,points:ts.map((t,i)=>[t,values[i]])}))})),
+    rule:'fixed',options:{fixed:m?'El cociente|The ratio':'La diferencia|The difference',other:m?'La diferencia|The difference':'El cociente|The ratio'},
+    ask:'¿Qué se conserva en tu tabla?|What stays constant in your table?',
+    conclusion:()=>t('Al sumar 100, ΔQ vale siempre 100. Al duplicar o dividir por dos, los cocientes valen 2 o 0,5 aunque los cambios en gramos varíen.','When adding 100, ΔQ stays at 100. Doubling or halving keeps ratios at 2 or 0.5 even though changes in grams vary.')}
+ }
+ if(id==='5.2'){
+   const b=bases5[m],e=lap5[w.index],q=nth(val(b)<1?2:b,m===2?-e:e);
+   return {inputs:[exact5('L · x|L · x',q,'E24'),exact5('L · y|L · y',e,'E24')],modes:bases5,
+    question:()=>t('Si E eleva la base, ¿qué punto revierte esa operación en L?','If E raises the base to a power, which point reverses that operation on L?'),
+    before:()=>formula5(b,'exp')+'　E ('+e+' ; '+q+')　↔　L (?, ?)',
+    after:()=>twin5('<div>'+inversePlot5(b,e,'both',w.selected.F)+'</div>',
+      '<h3>● E　'+formula5(b,'exp')+'　 ○ L　'+formula5(b,'log')+'</h3>'+
+      '<p>'+t('La diagonal gris marca y = x. Selecciona un punto para leerlo y busca su reflejo.','The grey diagonal marks y = x. Select a point to read it and find its reflection.')+'</p>'+
+      table5([['','E','L'],['x',e,q],['y',q,e]])+'<div>'+pair([b,q,e])+'</div><p>'+inverseLesson5()+'</p>'),
+    rule:m===2?'down':'up',options:direction5,ask:'Al aumentar x, ¿cómo es L?|As x increases, how does L behave?',
+    conclusion:()=>t('Intercambiar entrada y salida conserva el sentido de variación de estas funciones.','Swapping input and output preserves the direction of change for these functions.')}
+ }
+ if(id==='5.3'){
+   const values=scaleSets5[m],lo=[-1,-2,0][m],hi=[3,1,2][m];
+   const [a,b,c]=m===0?[1,10,100]:m===1?[.1,1,10]:[1,10,100];
+   const custom=rational(w.custom)?.value;
+   const warning=!w.custom?'':custom===undefined?'invalid':custom<=0?'E26':custom<10**lo||custom>10**hi?'window5':'';
+   const data=w.custom&&!warning?[...new Set([...values,custom])]:values;
+   return {inputs:[exact5('Punto medio logarítmico (g)|Logarithmic midpoint (g)',b,'E25')],modes:scaleSets5.map(row=>String(row[0])+' … '+row.at(-1)),
+    question:()=>t('¿Qué valor queda a mitad de camino en el eje logarítmico?','Which value is halfway along the log axis?'),
+    before:()=>decimal(a)+' g　↔　?　↔　'+decimal(c)+' g',
+    after:()=>'<div class="scale5 stack"><b>Q (g)　'+data.map(decimal).join('　·　')+'</b>'+
+     rail5(lo,hi,data,'linear',w.selected.linear,{linear:true})+rail5(lo,hi,data,'log',w.selected.log)+
+     '<div class="row"><label>'+t('Prueba otra Q (g)','Try another Q (g)')+'<input type="text" maxlength="64" id="custom5" value="'+esc(w.custom)+'"></label>'+
+     btn('custom5',t('Representar','Plot'))+'<small role="alert">'+(warning?tr(messages[warning]):'')+'</small></div></div>'+
+     '<p>'+t('En el eje lineal las cantidades pequeñas pueden solaparse. Usa Tab e Intro para leerlas.','Small quantities can overlap on the linear axis. Use Tab and Enter to read them.')+'</p>',
+    rule:'ratio',options:{diff:'Diferencias iguales|Equal differences',ratio:'Factores iguales|Equal factors'},
+    ask:'¿Qué indican saltos iguales en el eje logarítmico?|What do equal steps on the log axis mean?',conclusion:scaleLesson5}
+ }
+ const qs=ts.map(i=>10**(i+1));
+ return {inputs:[exact5('Q (3) · g|Q (3) · g',10000,'E21'),exact5('log₁₀(Q) · t = 3|log₁₀(Q) · t = 3',4,'E27'),position5('B · altura (%)|B · height (%)',75)],
+  question:()=>t('Si cada día multiplicas por 10, ¿qué forma tendrán los datos en B?','If you multiply by 10 each day, what shape will the data make in B?'),
+  before:()=>table5([[time5(),...ts],['Q (g)',10,100,1000,'?',100000],['log₁₀(Q)',1,2,3,'?',5]])+
+    '<div class="grid two"><p>'+t('Predice la masa del día 3. Calcula el exponente de 10 que da esa masa. Coloca el punto en B con un clic o indica su altura desde abajo como porcentaje del eje.','Predict the mass on day 3. Find the power of 10 that gives this mass. Click to plot it in B or give its height as a percentage from the bottom.')+'</p>'+
+    '<div class="panel5"><b>B</b>'+plot([],chartAxis5(time5(),0,4,ts),chartAxis5('Q (g)',10,100000,qs,true),null,0,{w:400,h:160,place:{field:2,x:3},mask:true})+'</div></div>',
+  after:()=>comparison5(ts,qs,w)+'<p>'+compareLesson5()+'</p>',
+  rule:'BC',ask:'¿En qué dos gráficas ves una recta?|In which two graphs do the points line up?',
+  options:{AB:'A + B|A + B',AC:'A + C|A + C',BC:'B + C|B + C'},
+  conclusion:()=>t('Cada día el exponente aumenta en 1. Por eso los puntos están alineados en B y en C aunque las etiquetas cambien.','The exponent increases by 1 daily. That is why the points line up in B and C despite the different labels.')}
+}
+function lens5(id){
+ const w=state.perspective[id],a=labTask5(id,w),s=skills[id],results=assess(a,w.answers);
+ const dropdown=(key,label,items,value)=>'<label>'+label+'<select data-lens="'+key+'">'+items.map(([v,name])=>'<option value="'+v+'" '+(v===value?'selected':'')+'>'+name+'</option>').join('')+'</select></label>';
+ const selector=(key,name,list)=>dropdown(key,name,list.map((v,i)=>[i,String(v).replace('.',t(',','.'))]),w[key]);
+ const config=(a.modes?selector('mode',id==='5.2'?'Base':t('Compara','Compare'),a.modes):'')+
+  (id==='5.2'?selector('index',t('Exponente','Exponent'),lap5):'');
+ const ruleOptions=Object.entries(a.options).map(([v,name])=>[v,tr(name)]);
+ if(id==='5.1'&&w.mode%2)ruleOptions.reverse();
+ return '<div class="stack lens"><div class="between">'+back(5)+tags(s.tags.replace('X',''))+btn('skill/'+id,title(s))+'</div>'+
+  '<div class="between"><h1>'+tr(lab5Names[id])+'</h1><div class="row">'+config+'</div></div>'+
+  '<form class="stack box lawWork" id="lens5"><h2>'+a.question()+'</h2>'+
+  (!w.shown?'<div>'+a.before()+'</div><fieldset class="freeFields">'+structuredFields({...a,layout:[a.inputs.length]},w,results)+'</fieldset>'+
+    '<button class="primary">'+t('Comparar mi predicción','Compare my prediction')+'</button><small id="warn5" role="alert"></small>':
+    a.after()+'<div class="row"><b>'+t('Tu predicción','Your prediction')+' · '+w.answers.map(esc).join(' · ')+'</b>'+
+     (correct(results)?t('Coincide','It matches'):t('Compara con los datos','Compare with the data')+' · '+a.inputs.map(f=>String(f.expected)).join(' · '))+
+     btn('reset5',t('Repetir','Try again'))+'</div>'+
+     dropdown('rule',tr(a.ask),[['','…'],...ruleOptions],w.rule)+(w.rule?'<div role="status" class="'+(w.rule===a.rule?'good':'notice')+'">'+
+      (w.rule===a.rule?t('¡Correcto! ','Correct! '):t('Revisa tu conclusión. ','Review your conclusion. '))+a.conclusion()+'</div>':''))+
+  '</form><small>'+t('Exploración libre sin evidencias de dominio.','Free exploration without mastery credit.')+'</small></div>';
+}
+const errorData5=[
+ ['100 → 130 → 160','130 − 100 = 30','160 − 130 = 30','×30','+30|+30','200 → 220 → 240','+20|+20','E21'],
+ ['−35 %','×0.35','200 × 0.35 = 70','Q = 70','×0,65|×0.65','+35 %','×1,35|×1.35','E22'],
+ ['2 → 8 → 24','8 / 2 = 4','24 / 8 = 4','×4','3|3','4 → 20 → 60','3|3','E23'],
+ ['5² = 25','E (2,25)','L (2,25)','log₅(2) = 25','(25,2)|(25,2)','E (3,125)','(125,3)|(125,3)','E24'],
+ ['4 ↔ ? ↔ 400','(4 + 400) / 2','202','4 → 202 → 400','40|40','7 ↔ ? ↔ 700','70|70','E25'],
+ ['Q = 0','Q ≥ 0','log₁₀(0) = 0','10⁰ = 0','No existe|Undefined','log₁₀(−8)','No existe|Undefined','E26'],
+ ['Q = 1000','10³ = 1000','log₁₀(Q) = 3','B → 3 g','1000 g|1000 g','Q = 100, C → ?','2|2','E27']
+];
+function errorCase5(index){
+ const [data,s1,s2,s3,fix,next,transfer,code]=errorData5[index];
+ const first=[3,1,2,2,1,2,3][index];
+ const correction=[['×30|×30','+160|+160'],['×0,35|×0.35','×1,35|×1.35'],['4|4','24|24'],['(2,25)|(2,25)','(−2,25)|(−2,25)'],['202|202','200|200'],['0|0','1|1'],['3 g|3 g','10 g|10 g']][index];
+ const other=[['×20|×20','+240|+240'],['×0,35|×0.35','×0,65|×0.65'],['5|5','60|60'],['(3,125)|(3,125)','(−3,125)|(−3,125)'],['350|350','353,5|353.5'],['−8|−8','0|0'],['100|100','10|10']][index];
+ const topic=['Cambio diario|Daily change','Factor|Factor','Último cociente diario|Last daily ratio','Punto inverso|Inverse point','Mitad en eje log|Halfway on a log axis','Logaritmo|Logarithm','B usa Q en eje log, C usa log₁₀(Q)|B uses Q on a log axis, C uses log₁₀(Q)'][index];
+ return {layout:[1,1,1],inputs:[
+   pick('Primer fallo|First error',String(first),{1:'1|1',2:'2|2',3:'3|3'},index,'firstError'),
+   pick(topic,'a',{a:fix,b:correction[0],c:correction[1]},index,code),
+   pick('Nuevo caso · '+next+'|New case · '+next,'a',{a:transfer,b:other[0],c:other[1]},index+2,code)],
+   question:()=>tr(topic),prompt:()=>'<div class="chain">'+data+[s1,s2,s3].map((s,i)=>'<span><b>'+(i+1)+'</b>'+t(s.replaceAll('0.35','0,35'),s)+'</span>').join('')+'</div>',
+   instruction:()=>t('Localiza el primer paso incorrecto, corrige el resultado y aplica la idea a otro caso.','Identify the first incorrect step, correct the result and apply the idea to another case.'),
+   hints:()=>['','',t('Paso ','Step ')+first+' → '+tr(fix)+' · '+next+' → '+tr(transfer)+'. '+
+    tr(['Se repite la diferencia.|The difference repeats.','Queda el 65 % al perder el 35 %.|65% remains after losing 35%.','Los factores varían.|Factors vary.','La inversa intercambia las coordenadas.|The inverse swaps coordinates.','Cada salto multiplica por 10.|Each jump multiplies by 10.','Solo se admiten positivos.|Only positive values are allowed.','B conserva los gramos y C muestra exponentes.|B keeps grams and C shows exponents.'][index])]};
+}
+function process5(){
+ const options={raw:'Q|Q',exact:'log₁₀(Q) sin redondear|Unrounded log₁₀(Q)',round:'log₁₀(Q) redondeado|Rounded log₁₀(Q)'};
+ return {layout:[1,1,1],inputs:[
+  pick('Antes de calcular|Before calculating','pos',{all:'Aceptar todo|Accept all',pos:'Comprobar Q > 0|Check Q > 0',zero:'Comprobar Q ≥ 0|Check Q ≥ 0'},2,'E26'),
+  pick('Mostrar a tres decimales|Display to three decimals','round',options,1,'process5'),
+  pick('Conservar y representar en C|Keep and plot in C','exact',options,2,'process5')],
+  question:()=>t('D.6 · ¿Cómo transformarías cada fila?','D.6 · How would you transform each row?'),
+  prompt:()=> 'Q → log₁₀(Q) → C',
+  instruction:()=>t('Corrige este plan. Leer, calcular siempre, redondear y usar solo ese redondeo en la gráfica.','Repair this plan. Read, always calculate, round and use only the rounded value on the graph.'),
+  hints:()=>['','',t('Lee Q. Si Q ≤ 0, avisa y pasa a la siguiente fila. Si Q > 0, calcula log₁₀(Q), muestra tres decimales, conserva el valor interno y representa el punto. Repite.','Read Q. If Q ≤ 0, warn and skip to the next row. If Q > 0, calculate log₁₀(Q), show three decimals, keep the internal value and plot the point. Repeat.')]}
+}
+function changeError5(index){
+ const a=labErrorCase(index);
+ const old=state.workshop.errors;
+ if(old.index===index)return;
+ const previous=state.perspective.errors;
+ if(previous?.index===index){
+   state.perspective.errors=old;state.workshop.errors=previous;return;
+ }
+ if(old.index<labStart+errorPaths.length||old.answers.some(Boolean))state.perspective.errors=old;
+ state.workshop.errors={index,answers:a.inputs.map(()=>''),checked:false};
+}
+function work5(a,r,results,next,nextLabel){
+ const s=skills[a.skill];
+ const action=r.order||r.help===3?next?btn('next',nextLabel+icon('arrow'),'primary'):btn('skill/'+s.id,t('Ver recorrido','View path')):'';
+ const note=(a.intro?.()||'')+(a.calculator?precisionNote5():solveFormat());
+ const archive=a.legacy&&(!r.order||r.review5)?'<div class="notice">'+t('Ejercicio anterior para practicar. Para demostrar autonomía, usa una actividad nueva.','Earlier exercise for practice. Use a new activity to show independence.')+'</div>':'';
+ const fields='<fieldset class="freeFields stack" '+(r.order?'disabled':'')+'>'+structuredFields(a,r,results)+'</fieldset>'+
+   '<div id="feedback">'+feedback(r,results)+'</div>'+(!r.order?'<button class="primary">'+t('Comprobar','Check')+'</button>':'<div class="theory">'+a.hints()[2]+'</div>')+action;
+ const prompt='<h2>'+a.question()+'</h2>'+(a.side||a.skill==='5.3'?'<div class="draft">'+a.prompt()+'</div>':'')+
+  '<small>'+note+'</small>'+(r.stage===1?'<div class="theory">'+a.guide()+'</div>':'');
+ const visual=a.visual(r);
+ return '<div class="lens stack compact"><div class="between">'+back(5)+'<h1>'+title(s)+'</h1>'+tags(a.tags)+'</div>'+
+  '<div class="between">'+btn('skill/'+s.id,t('Ver recorrido','View path'))+'<span class="eyebrow">'+tr(stages[r.stage])+'</span>'+
+  '<div class="row">'+(a.calculator?btn('showCalc',t('Calculadora','Calculator')):'<small>'+t('Sin calculadora','No calculator')+'</small>')+lab5Buttons([s.id])+'</div></div>'+
+  archive+'<form class="stack box lawWork">'+(r.stage===0?'<div class="theory">'+a.theory()+'</div>':'')+
+  (a.side?twin5(visual,prompt+fields):prompt+visual+fields)+'</form>'+
+  '<div class="view"><div class="stack">'+(a.calculator?calculator(r):'')+
+  (r.stage!==0?'<details class="theory"><summary>'+t('Consultar teoría y ejemplo','View theory and example')+'</summary>'+a.theory()+'</details>':'')+
+  (r.order&&progress(s).level>=2?btn(s.id==='5.4'?'space/5':'skill/5.'+(+s.id[2]+1),tr(levels[progress(s).level])+' · '+t('Continuar','Continue')):'')+
+  '</div>'+helpPanel(a,r)+'</div></div>';
+}
+function active5(){
+ return current()||(state.route.startsWith('lens/')?state.perspective[state.route.slice(5)]:null);
+}
+function marker5(){
+ const svg=main.querySelector('[data-place]');
+ if(!svg)return;
+ const {place,direction,size,fixed}=svg.dataset,v=rational(active5().answers[place])?.value;
+ const cross=svg.querySelector('.marker');
+ cross.style.visibility=v>=0&&v<=100?'visible':'hidden';
+ if(v>=0&&v<=100)cross.setAttribute('transform','translate('+(direction==='x'?[v*size/100,fixed]:[fixed,(100-v)*size/100])+')');
+}
+function place5(svg,e){
+ const r=active5();
+ if(!r||r.order||r.shown)return;
+ const {direction,size,place}=svg.dataset;
+ const p=new DOMPoint(e.clientX,e.clientY).matrixTransform(svg.getScreenCTM().inverse());
+ const value=100*(direction==='x'?p.x/size:1-p.y/size);
+ if(value< -3||value>103)return;
+ const input=main.querySelector('[data-field="'+place+'"]');
+ input.value=decimal(Math.round(Math.min(100,Math.max(0,value))*100)/100);
+ input.dispatchEvent(new Event('input',{bubbles:true}));
+ input.focus({preventScroll:true});
+}
+function checkLab5(){
+ const id=state.route.slice(5),w=state.perspective[id];
+ if(w.shown){refresh('#custom5');return}
+ const a=labTask5(id,w),results=assess(a,w.answers);
+ const error=results.findIndex(v=>formatIssues.includes(v)||v==='window5');
+ if(error>=0){
+   main.querySelector('#warn5').textContent=tr(messages[results[error]]);
+   main.querySelector('[data-field="'+error+'"]').focus();return;
+ }
+ w.shown=true;refresh('[data-lens=rule]');
+}
+function validPerspective(p){
+ shape(p,'errors '+Object.keys(lab5Names).join(' '));
+ if(p.errors!==null){
+   shape(p.errors,'index answers checked');
+   requireValid(Number.isInteger(p.errors.index)&&p.errors.index>=0&&p.errors.index<labStart+labCount&&typeof p.errors.checked==='boolean');
+   validateAnswers(labErrorCase(p.errors.index),p.errors.answers);
+ }
+ for(const id of Object.keys(lab5Names)){
+   const w=p[id];
+   shape(w,'mode index answers shown rule custom selected');
+   requireValid(Number.isInteger(w.mode)&&w.mode>=0&&w.mode<(id==='5.4'?1:3)&&Number.isInteger(w.index)&&w.index>=0&&w.index<(id==='5.2'?lap5.length:1));
+   requireValid(typeof w.shown==='boolean'&&typeof w.rule==='string'&&typeof w.custom==='string'&&w.custom.length<=64&&!/[\r\n\0]/.test(w.custom)&&(!w.custom||id==='5.3'&&w.shown));
+   const a=labTask5(id,w);
+   validateAnswers(a,w.answers);
+   requireValid(!w.shown||assess(a,w.answers).every(code=>!formatIssues.includes(code)&&code!=='window5'));
+   requireValid(!w.rule||w.shown&&Object.hasOwn(a.options,w.rule));
+   validateSelection5(w.selected,id,true);
+ }
+}
+function validateSelection5(sel,id,lab=false){
+ const options=lab?{'5.1':['paths'],'5.2':['F'],'5.3':['linear','log'],'5.4':['A','B','C']}:
+   {'5.1':['Q'],'5.2':['F'],'5.3':['valid','scale'],'5.4':['A','B','C']};
+ requireValid(sel&&typeof sel==='object'&&!Array.isArray(sel)&&Object.entries(sel).every(([key,v])=>options[id].includes(key)&&typeof v==='string'&&/^[0-2]-[0-5]$/.test(v)));
+}
+
 function identity(task,numbers,context=''){
  return [task,...numbers.map(v=>rational(v).key),encodeURIComponent(context)].join(':');
 }
@@ -2283,13 +3045,13 @@ for(const f of families)for(const params of f.params){
  if(bank.has(a.key))throw Error(a.key);
  bank.set(a.key,a);
 }
-// Old v4 and v5 keys are never remapped to new maths. Only a saved record can
+// Old v4, v5 and v6 keys are never remapped to new maths. Only a saved record can
 // bring an obsolete exercise back, and it must reproduce the complete key.
 function previousInstance(f,n){
  return instance({...f,build:f.previous,legacy:true},n);
 }
 const previousInitial=new Map();
-for(const f of families.filter(f=>f.previous))for(let n=0;n<(f.skill==='4.4'?f.params.length:3);n++){
+for(const f of families.filter(f=>f.previous))for(let n=0;n<(f.skill==='4.4'||f.skill.startsWith('5.')?f.params.length:3);n++){
  const a=previousInstance(f,n);
  if(!bank.has(a.key))previousInitial.set(a.key,a);
 }
@@ -2336,7 +3098,7 @@ function assess(a,answers){
  if(a.check&&!results.some(v=>v==='invalid'||v==='missing'))a.check(answers,results);
  return results;
 }
-const formatIssues=['pairResolution','sharedPair','defer','missing','invalid','form','unit','roundForm','expandForm','condense','radicalForm','coefficientForm','powerForm'];
+const formatIssues=['empty5','pairResolution','sharedPair','defer','missing','invalid','form','unit','roundForm','expandForm','condense','radicalForm','coefficientForm','powerForm'];
 function validAttempt(results){
  if(results.some(code=>code!=='roundForm'&&formatIssues.includes(code)))return false;
  return !results.includes('roundForm')||results.some(code=>code!=='ok'&&code!=='roundForm');
@@ -2345,6 +3107,9 @@ function validAttempt(results){
 // submissions and drafts always use the stricter rounding rule.
 function reviewResults(a,r,records=state.records){
  const result=assess(a,r.answers);
+ // R3: honour the published tolerance only in an already completed review.
+ if(a.variants[0]==='5.3.points'&&r.order&&result[1]==='E25'&&
+    Math.abs(val(r.answers[1])-a.inputs[1].expected)<=2.5)result[1]='previousPrecision';
  if(a.legacy&&a.id==='solve.pair'){
    // Never reopen an awarded event. A resumed draft still needs a fresh
    // construction if its old companion task already displayed this point.
@@ -2391,7 +3156,7 @@ function events(){
  return state.records.filter(r=>r.order).sort((a,b)=>a.order-b.order).map(r=>{
    const a=bank.get(r.key);
    return {key:r.key,skill:a.skill,variants:a.variants,extra:a.tags==='X',
-     complete:true,independent:!r.error&&r.help<2};
+     complete:true,independent:!r.error&&r.help<2&&!r.review5};
  });
 }
 function progress(s,extra=s.tags==='X'){
@@ -2403,10 +3168,10 @@ function progress(s,extra=s.tags==='X'){
  return result;
 }
 const count=(list,threshold=2)=>list.filter(s=>progress(s,false).level>=threshold).length;
-// Save schema v5: bank keys encode exact parameters. Derive credit, coverage and awards, never trust imported totals.
+// Save schema v6: bank keys encode exact parameters. Derive credit, coverage and awards, never trust imported totals.
 const STORAGE='levelup.logarithms';
-const fresh=()=>({version:5,paths:newPaths(),workshop:newWorkshop(),explore:newExplore(),labs:newLabs(),lang:'es',large:false,route:'home',records:[]});
-const routes=[...Object.keys(pathNames).map(k=>'workshop/'+k),...Object.keys(lab3Names).map(k=>'workshop/'+k),...Object.keys(explorations).map(k=>'explore/'+k),'lab/1.2','lab/1.4','home','progress','exam','tools','settings','save',...spaces.map((_,i)=>'space/'+(i+1)),...all.map(s=>'skill/'+s.id)];
+const fresh=()=>({version:6,perspective:newPerspective(),paths:newPaths(),workshop:newWorkshop(),explore:newExplore(),labs:newLabs(),lang:'es',large:false,route:'home',records:[]});
+const routes=[...Object.keys(lab5Names).map(id=>'lens/'+id),...Object.keys(pathNames).map(k=>'workshop/'+k),...Object.keys(lab3Names).map(k=>'workshop/'+k),...Object.keys(explorations).map(k=>'explore/'+k),'lab/1.2','lab/1.4','home','progress','exam','tools','settings','save',...spaces.map((_,i)=>'space/'+(i+1)),...all.map(s=>'skill/'+s.id)];
 function requireValid(value){if(!value)throw Error('schema')}
 function shape(obj,keys){
  requireValid(obj&&typeof obj==='object'&&!Array.isArray(obj)&&Object.keys(obj).length===keys.split(' ').length&&
@@ -2434,13 +3199,18 @@ function validate(data){
    shape(data,'version lang large route records labs explore workshop');
    data={...data,version:5,paths:newPaths()};
  }
- shape(data,'version lang large route records labs explore workshop paths');
+ if(data?.version===5){
+   shape(data,'version lang large route records labs explore workshop paths');
+   data={...data,version:6,perspective:newPerspective()};
+ }
+ shape(data,'version lang large route records labs explore workshop paths perspective');
+ validPerspective(data.perspective);
  validatePaths(data.paths);
  workshopValid(data.workshop);
  validExplore(data.explore);
  shape(data.labs,'1.2 1.4');
  for(const id of Object.keys(labTitles))validLab(id,data.labs[id]);
- requireValid(data.version===5&&['es','en'].includes(data.lang)&&typeof data.large==='boolean');
+ requireValid(data.version===6&&['es','en'].includes(data.lang)&&typeof data.large==='boolean');
  requireValid(Array.isArray(data.records));
  const restored=new Map();
  const keys=new Set(),orders=[];
@@ -2452,7 +3222,7 @@ function validate(data){
      const [id,n]=r.source,f=families.find(f=>f.id===id&&!f.legacy&&(f.skill[0]==='1'||f.generate));
      requireValid(f&&Number.isInteger(n)&&n>=3&&n<=reserveLimit(f));
      let rebuilt=reserveInstance(f,n);
-     if(rebuilt.key!==r.key&&f.previous)rebuilt={...previousInstance(f,f.skill==='4.4'?f.generate(n):n),source:[id,n]};
+     if(rebuilt.key!==r.key&&f.previous)rebuilt={...previousInstance(f,f.skill==='4.4'||f.skill.startsWith('5.')?f.generate(n):n),source:[id,n]};
      requireValid(rebuilt.key===r.key&&(!a||a.source?.[0]===id&&a.source[1]===n));
      a=rebuilt;restored.set(a.key,a);
    }else{
@@ -2461,7 +3231,9 @@ function validate(data){
    }
    requireValid(a&&!keys.has(r.key)&&[0,1,2].includes(r.stage)&&[0,1,2,3].includes(r.help));
    const hasPrecision=Object.hasOwn(r,'decimals');
-   shape(r,'key stage answers help open error checked order'+(generated?' source':'')+(a.steps?' step calc':'')+(hasPrecision?' decimals':''));
+   shape(r,'key stage answers help open error checked order'+(generated?' source':'')+(a.steps?' step calc':'')+(hasPrecision?' decimals':'')+(a.visual?' selected':'')+(Object.hasOwn(r,'review5')?' review5':''));
+   if(Object.hasOwn(r,'review5'))requireValid(a.legacy&&a.visual&&r.order&&r.review5===true);
+   if(a.visual)validateSelection5(r.selected,a.skill);
    if(hasPrecision)requireValid(a.skill==='2.4'&&a.steps&&r.order&&r.decimals===a.params[2]);
    keys.add(r.key);
    requireValid([r.open,r.error,r.checked].every(v=>typeof v==='boolean')&&(!r.open||r.help>0));
@@ -2489,6 +3261,16 @@ function validate(data){
  requireValid(orders.sort((a,b)=>a-b).every((n,i)=>n===i+1));
  requireValid(routes.includes(data.route)||[...keys].some(k=>data.route==='work/'+k));
  for(const [key,a] of restored)bank.set(key,a);
+ // v6: preserve mastery already earned, but a single-base activity from a
+ // partial profile cannot replace the new two-base comparison in a later visit.
+ const independent=data.records.filter(r=>r.order&&!r.error&&r.help<2&&!r.review5);
+ const covered=new Set(independent.flatMap(r=>bank.get(r.key).variants));
+ if(!skills['5.2'].required.every(v=>covered.has(v))){
+   for(const r of independent){
+     const a=bank.get(r.key);
+     if(a.legacy&&a.variants[0]==='5.2.growth')r.review5=true;
+   }
+ }
  return data;
 }
 let state=fresh(),snapshot=null,issue='';
@@ -2565,7 +3347,7 @@ function summary(){
  <div>${t('Dominio fundamental','Core mastery')}<strong>${n} / ${core.length}</strong>${t('destrezas autónomas','independent skills')}</div></div>`;
 }
 function recommendation(){
- const last=state.records.findLast(r=>!r.order&&r.help!==3&&bank.get(r.key).tags!=='X'&&!(bank.get(r.key).legacy&&bank.get(r.key).skill==='4.4'));
+ const last=state.records.findLast(r=>!r.order&&r.help!==3&&bank.get(r.key).tags!=='X'&&!(bank.get(r.key).legacy&&(bank.get(r.key).skill==='4.4'||bank.get(r.key).visual)));
  if(last)return bank.get(last.key);
  for(const s of core){
    const p=progress(s);
@@ -2592,7 +3374,7 @@ function home(){
    <span class="foot"><span>${n} / ${list.length} ${t('autónomas','independent')}<meter aria-label="${tr(name)}" max="${list.length}" value="${n}"></meter></span>
    <span class="go">${icon('arrow')}</span></span>`,'tile',`style="--tint:${tint};--accent:${accent}"`);
  }).join('')}</div>
- <p class="small" style="margin-top:16px">${t('Espacios 1, 2, 3 y 4 disponibles. El resto está pendiente de implementación.','Spaces 1, 2, 3 and 4 available. Other spaces are pending implementation.')}</p>`;
+ <p class="small" style="margin-top:16px">${t('Espacios 1 a 5 disponibles · 19 de 23 destrezas fundamentales. Espacio 6 pendiente.','Spaces 1 to 5 available · 19 of 23 core skills. Space 6 pending.')}</p>`;
 }
 function back(n){
  return btn(n?'space/'+n:'home',icon('back')+(n?t('Volver al espacio ','Back to space ')+n:menu()),'plain crumb');
@@ -2605,6 +3387,7 @@ const extraVariants={
 };
 for(const [id,label] of Object.entries({
  '2.2':'Radicales combinados|Combined radicals','2.3':'Radicales con e|Radicals with e','2.4':'Cambios encadenados|Chained changes',
+ '5.2':'Simetría y asíntotas|Symmetry and asymptotes','5.4':'Pendiente|Slope',
  '4.2':'Exponente algebraico|Algebraic exponent','4.4':'Parametrización|Parameterisation',
  '3.3':'Raíces anidadas|Nested roots','3.4':'Descomposiciones decimales|Decimal decompositions'
 }))skills[id].labels[id+'.'+extraVariants[id][0]]=tracks.X.split('|').map((name,i)=>name+' · '+label.split('|')[i]).join('|');
@@ -2622,6 +3405,7 @@ function card(s,detail=false){
 function space(n){
  return `<div class="stack"> <div>${back()}</div><span class="eyebrow">${spaceName(n)}</span><h1>${tr(spaces[n-1][0])}</h1>
  <div class="grid two">${bySpace(n).map(s=>card(s)).join('')}</div>
+ ${n===5?'<div class="row">'+lab5Buttons(Object.keys(lab5Names))+btn('error5/resume',tr(lab3Names.errors))+btn('error5/7','D.6')+'</div>':''}
  ${n===3||n===4?'<div class="row">'+workshopButtons(Object.keys(n===3?lab3Names:pathNames))+'</div>':''}</div>`;
 }
 function panel(){
@@ -2643,7 +3427,7 @@ function choose(id,stage,prior,variant){
  const previous=skip&&bank.get(skip);
  if(previous?.tags==='X'&&skills[id].tags!=='X')variant=previous.variants[0];
  const resumed=state.records.filter(r=>!r.order).map(r=>bank.get(r.key))
-   .filter(a=>a.legacy&&a.previous&&a.skill===id&&id!=='4.4');
+   .filter(a=>a.legacy&&a.previous&&a.skill===id&&id!=='4.4'&&!a.visual);
  const pool=available(id).concat(resumed).filter(a=>a.key!==skip&&(variant?a.variants.includes(variant):skills[id].tags==='X'||a.tags!=='X'));
  const fresh=pool.filter(a=>!record(a.key));
  const pending=pool.filter(a=>record(a.key)&&!record(a.key).order);
@@ -2671,13 +3455,14 @@ function pathOptions(s){
  <small>${s.tags==='X'?t('Las cuatro variantes son de ampliación. Su progreso se guarda por separado.','All four variants are extensions. Progress is tracked separately.'):t('Elige una variante o sigue la recomendación. Para avanzar, demuestra cada variante fundamental sin errores ni pistas específicas.','Choose a variant or follow the recommendation. To progress, demonstrate each core variant without errors or specific hints.')}</small>
  ${explorations[s.id]?btn('explore/'+s.id,'🔬 '+tr(explorations[s.id])+' · '+t('Libre','Optional')):''}
  ${workshopButtons(workshopLinks[s.id]||[])}
+ ${s.space===5?lab5Buttons([s.id])+btn('error5/resume',tr(lab3Names.errors))+(s.id==='5.4'?btn('error5/7',t('D.6 · Transformar datos','D.6 · Transform data')):''):''}
  ${labTitles[s.id]?btn('lab/'+s.id,'🔬 '+tr(labTitles[s.id])+' · '+t('Libre','Optional')):''}`;
 }
 function start(a,stage){
  const prev=record(a.key);
  if(prev&&!prev.order)prev.stage=stage;
  if(!prev){
-   state.records.push({...(a.steps?{step:0,calc:['','']}:{}),...(a.source?{source:a.source}:{}),key:a.key,stage,answers:a.inputs.map(()=>''),help:0,open:false,error:false,checked:false,order:0});
+   state.records.push({...(a.visual?{selected:{}}:{}),...(a.steps?{step:0,calc:['','']}:{}),...(a.source?{source:a.source}:{}),key:a.key,stage,answers:a.inputs.map(()=>''),help:0,open:false,error:false,checked:false,order:0});
  }
  go('work/'+a.key);
 }
@@ -2709,6 +3494,7 @@ function fieldInput(f,i,r,result,locked=false){
 function feedback(r,results){
  if(!r.checked)return '';
  if(results.includes('previousPrecision'))return `<div class="notice" role="status">${t('Se conserva el progreso anterior.','Previous progress has been retained.')}</div>`;
+ if(r.review5)return '<div class="good" role="status">'+t('Práctica anterior completada.','Previous practice completed.')+'</div>';
  if(r.order)return `<div class="good" role="status"><b>${t('¡Correcto!','Correct!')}</b> ${r.error||r.help>=2?
  t('Práctica completada con apoyo. Prueba otra instancia para demostrar autonomía.','Supported practice completed. Try another instance to show independence.'):
  t('Evidencia independiente registrada.','Independent evidence recorded.')}</div>`;
@@ -2730,7 +3516,7 @@ function helpPanel(a,r){
 function forward(r){
  const a=bank.get(r.key),s=skills[a.skill],stage=Math.min(2,r.stage+1);
  const next=choose(s.id,stage,r);
- const newTopic=!(s.space===4&&r.stage===2)&&next&&next.id!==a.id&&!record(next.key)&&!progress(s).covered.has(next.variants[0]);
+ const newTopic=!(s.space>=4&&r.stage===2)&&next&&next.id!==a.id&&!record(next.key)&&!progress(s).covered.has(next.variants[0]);
  return {next,stage:(next&&record(next.key)?.stage)??(newTopic?0:stage),
    nextLabel:newTopic?tr(stages[0])+' · '+tr(s.labels[next.variants[0]]):t('Siguiente actividad','Next activity')};
 }
@@ -2740,6 +3526,7 @@ function work(r){
  const results=reviewResults(a,r).slice(0,end);
  const canCalculate=a.tools.includes('calculator')&&r.step===a.steps.length;
  const {next,nextLabel}=forward(r);
+ if(a.visual)return work5(a,r,results,next,nextLabel);
  const invalid=r.checked&&!validAttempt(results);
  return `<div class="stack compact">${skillHeading(s,a.tags)}
  <div class="between">${btn('skill/'+s.id,t('Ver recorrido','View path'))}
@@ -2774,9 +3561,9 @@ function scaleExample(){
 function other(page){
  const details={
  exam:()=>['Repaso inteligente|Smart review','Simulacro fiel|Practice exam','Reto global|Global challenge'].map(v=>`<p>${tr(v)} · ${pending()}</p>`).join(''),
- tools:()=>`${lawsTable()}<div class="grid two"><div class="stack"><h3>${t('Ejemplo de eje logarítmico','Logarithmic axis example')}</h3>
+ tools:()=>`<div class="row">${lab5Buttons(['5.2','5.3'])}</div>${lawsTable()}<div class="grid two"><div class="stack"><h3>${t('Ejemplo de eje logarítmico','Logarithmic axis example')}</h3>
  <p>${t('Datos de ejemplo. Cada segundo la masa se multiplica por diez.','Sample data. Mass increases tenfold every second.')}</p>${scaleExample()}</div>
- <div class="stack"><p>${t('La calculadora se activa en 2.4 y en las aproximaciones de 4.2 tras validar el procedimiento.','The calculator opens in 2.4 and for approximations in 4.2 after you set up your method.')}</p><h3>${pending()}</h3>${['Explorador de funciones|Function explorer','Comparador de escalas|Scale comparison'].map(v=>`<p>${tr(v)}</p>`).join('')}</div></div>`,
+ <div class="stack"><p>${t('La calculadora se activa en 2.4 y en las aproximaciones de 4.2 tras validar el procedimiento.','The calculator opens in 2.4 and for approximations in 4.2 after you set up your method.')}</p><p>${t('En el espacio 5 se activa para trabajar con aproximaciones y logaritmos decimales.','In space 5 it is available for approximations and decimal logarithms.')}</p></div></div>`,
  settings:()=>`<label><input id="large" type="checkbox" ${state.large?'checked':''}>${t('Texto grande','Large text')}</label><div>${btn('language',t('🇬🇧 English','🇪🇸 Español'))}</div>`,
  save:()=>`<p>${t('Guardado automático en este navegador y origen. En modo privado, al mover el HTML o al borrar datos puedes perder el progreso. Exporta una copia para cambiar de equipo.','Autosave uses this browser and origin. Private mode, moving the HTML or clearing data may lose progress. Export a copy to switch computers.')}</p>
  <div class="row">${btn('export',t('Exportar progreso','Export progress'),'primary')}${btn('import',t('Importar JSON','Import JSON'))}</div>
@@ -2791,8 +3578,8 @@ function render(){
  const [page,id]=state.route.split('/');
  const r=record(state.route.slice(5));
  main.innerHTML=page==='home'?home():page==='space'?space(+id):page==='skill'?skillPage(skills[id]):
-  page==='workshop'?workshopPage(id):page==='explore'?explorePage(id):page==='lab'?laboratory(id):page==='work'?work(r):page==='progress'?panel():other(page);
- warn();
+  page==='lens'?lens5(id):page==='workshop'?workshopPage(id):page==='explore'?explorePage(id):page==='lab'?laboratory(id):page==='work'?work(r):page==='progress'?panel():other(page);
+ marker5();warn();
 }
 function go(route){
  state.route=route;
@@ -2825,6 +3612,12 @@ async function importFile(file){
 }
 dialog.oncancel=()=>{candidate=null};
 document.addEventListener('change',e=>{
+ if(e.target.dataset.lens){
+   const key=e.target.dataset.lens,id=state.route.slice(5),w=state.perspective[id];
+   if(key==='rule')w.rule=e.target.value;
+   else state.perspective[id]={...lab5Blank(id),mode:w.mode,index:w.index,[key]:+e.target.value};
+   refresh('[data-lens="'+key+'"]');return;
+ }
  if(e.target.id==='science'){
    state.explore['2.3']={...newExplore()['2.3'],index:Number(e.target.value)};
    refresh('#science');return;
@@ -2840,6 +3633,17 @@ document.addEventListener('change',e=>{
  if(e.target.id==='large'){state.large=e.target.checked;refresh('#large')}
 });
 main.addEventListener('input',e=>{
+ if(state.route.startsWith('lens/')){
+   const w=active5(),i=e.target.dataset.field;
+   if(i!==undefined){
+     w.answers[i]=e.target.value;marker5();main.querySelector('#warn5').textContent='';
+   }
+   if(e.target.id==='custom5'){
+     w.custom=e.target.value;w.selected={};
+     main.querySelector('[role=alert]').textContent=t('Pulsa Representar para actualizar.','Press Plot to update.');
+   }
+   save();return;
+ }
  if(e.target.dataset.coordinate!==undefined){
    state.paths[state.route.split('/')[1]].draft[+e.target.dataset.coordinate]=e.target.value;
    document.querySelector('#trial').textContent='';save();return;
@@ -2870,7 +3674,7 @@ main.addEventListener('input',e=>{
  if(!r||r.order||i===undefined)return;
  const previousMode=r.answers[0];
  r.answers[i]=e.target.value;
- r.checked=false;
+ marker5();r.checked=false;
  if(lab){
    main.querySelector('[role=status]')?.remove();
    main.querySelector('[data-action=moreLab]')?.remove();
@@ -2892,6 +3696,7 @@ main.addEventListener('input',e=>{
 });
 main.addEventListener('submit',e=>{
  e.preventDefault();
+ if(e.target.id==='lens5')return checkLab5();
  if(e.target.querySelector('[data-coordinate]'))return investigate(state.route.split('/')[1]);
  const r=current();
  if(!r||r.order)return;
@@ -2908,22 +3713,45 @@ main.addEventListener('submit',e=>{
  r.checked=true;
  if(correct(results)){
    r.order=events().length+1;
+   if(a.legacy&&a.visual)r.review5=true;
    if(a.steps&&a.skill==='2.4')r.decimals=a.params[2];
  }
  else if(validAttempt(results))r.error=true;
  refresh(r.order?'[data-action=next]':'[aria-invalid=true]');
  if(a.layout)document.activeElement?.scrollIntoView({block:'nearest'});
 });
-function selectPoint(el){document.querySelector('#point').textContent=(state.route==='workshop/same'?'(x, y) = (':'(t, Q) = (')+el.getAttribute('aria-label')+')'}
+function selectPoint(el){
+ const chart=el.closest('[data-chart]'),id=chart.dataset.chart;
+ if(!id){
+   document.querySelector('#point').textContent=(state.route==='workshop/same'?'(x, y) = (':'(t, Q) = (')+el.getAttribute('aria-label')+')';
+   return;
+ }
+ active5().selected[id]=el.dataset.key;
+ refresh('[data-chart="'+id+'"] [data-key="'+el.dataset.key+'"]');
+}
 main.addEventListener('keydown',e=>{
  if(e.target.hasAttribute('data-point')&&['Enter',' '].includes(e.key)){e.preventDefault();selectPoint(e.target)}
 });
 document.addEventListener('click',e=>{
  if(e.target.hasAttribute('data-point'))return selectPoint(e.target);
+ const svg=e.target.closest('svg[data-place]');
+ if(svg)return place5(svg,e);
  const action=e.target.closest('button')?.dataset.action;
  if(!action)return;
  const [cmd,id,index]=action.split('/'),r=current();
  switch(cmd){
+   case 'custom5':refresh('#custom5');break;
+   case 'reset5':{
+     const id=state.route.slice(5),{index,mode}=active5();
+     state.perspective[id]={...lab5Blank(id),mode,index};refresh('[data-field]');break;
+   }
+   case 'showCalc':document.querySelector('#calcA').focus();break;
+   case 'error5':{
+     const start=labStart+errorPaths.length;
+     if(id==='back')changeError5(state.perspective.errors.index);
+     else if(id!=='resume'||state.workshop.errors.index<start)changeError5(start+(+id||0));
+     go('workshop/errors');break;
+   }
    case 'tryLab':tryWorkshop(false);break;
    case 'moreLab':tryWorkshop(true);break;
    case 'calc':calculate(+id);break;
