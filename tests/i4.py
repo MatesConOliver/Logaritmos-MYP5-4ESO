@@ -1,4 +1,4 @@
-"""python3 tests/i4.py [--screens validacion/I4] · local Chromium, offline."""
+"""python3 tests/i4.py [--screens /tmp/i4] · local Chromium, offline."""
 import argparse
 from collections import Counter, defaultdict
 from fractions import Fraction as F
@@ -67,29 +67,77 @@ def solve(row):
             if i != gap:
                 close(number(row['table'][2][i]), v, .000501)
         assert data[2] == gap
-        low, high = map(float, row['limits'])
-        height = 100*(logs[gap]-low)/(high-low)
-        # Compare actual rendered markers with continuously transformed coordinates.
-        for chart in ['B', 'C']:
-            assert len(row['marks'][chart]) == len(ts)-1
-            for (x, y), i in zip(row['marks'][chart], [j for j in range(len(ts)) if j != gap]):
-                close(x, 300*ts[i]/ts[-1])
-                close(y, 163*(high-logs[i])/(high-low))
-        assert kind in ['axes', 'slope'] or rule == dict(growth='grow', decay='decay', irregular='irregular')[kind]
-        ans = [logs[gap], height, labels[2][0], factors[0], factors[-1], rule, 'BC',
-               'no' if 'garantizado' in labels[7] else 'yes']
-        ans.append(rule if rule != 'irregular' else 'more' if factors[-1] > factors[0] else 'less')
-        if kind == 'slope':
-            ans.extend([(logs[-1]-logs[0])/(ts[-1]-ts[0]), 'log'])
+        # Determine roles from the axis titles, then verify every actual point.
+        titles={'Q (g) · lineal':'linear','Q (g) · log₁₀':'semi','log₁₀(Q) · lineal':'logs'}
+        roles={name:titles[axis['title']] for name,axis in row['axes'].items()}
+        assert set(roles.values())==set(titles.values())
+        geometry=[]
+        focus=labels[2][0]
+        target=labels[1][0]
+        assert row['target']==target and labels[8][0]==focus
+        assert list(row['refs'])==[focus] and not row['refLabel']
+        for name, role in roles.items():
+            ticks=[number(v) for v in row['axes'][name]['ticks']]
+            if role=='semi':
+                assert all(b/a==10 for a,b in zip(ticks,ticks[1:]))
+                low,high=log10(ticks[0]),log10(ticks[-1])
+            else:
+                low,high=map(float,(ticks[0],ticks[-1]))
+            values=qs if role=='linear' else logs
+            if role!='linear':
+                geometry.append(name)
+            if name==target:
+                height=100*(values[gap]-low)/(high-low)
+            if name==focus:
+                rx,ry=row['refs'][name]
+                close(rx,150*ts[1]/ts[-1])
+                ordinate=high-ry/163*(high-low)
+                raw=10**ordinate if role=='semi' else ordinate
+                reference=number(f'{raw:.6g}')
+                assert all(not isclose(reference,v) for v in (logs if role=='logs' else qs))
+            assert len(row['marks'][name])==len(ts)-1
+            for (x,y),j in zip(row['marks'][name],[j for j in range(len(ts)) if j!=gap]):
+                close(x,300*ts[j]/ts[-1])
+                close(y,163*(high-values[j])/(high-low))
+        assert row['marks'][geometry[0]]==row['marks'][geometry[1]]
+        assert kind in ['axes','slope'] or rule==dict(growth='grow',decay='decay',irregular='irregular')[kind]
+        trend=rule if rule!='irregular' else ('equal' if isclose(factors[-1],factors[0]) else
+                                             'more' if factors[-1]>factors[0] else 'less')
+        # Bind the answer to the displayed option text, never to the panel letter.
+        axis_text={'linear':'Q · lineal','semi':'Q · logarítmico','logs':'log₁₀(Q) · lineal'}[roles[focus]]
+        axis_code=row['options'][axis_text]
+        ans=[logs[gap],height,axis_code,factors[0],factors[-1],trend,''.join(sorted(geometry)),
+             'no' if 'garantizado' in labels[7] else 'yes',reference]
+        if kind=='slope':
+            ans.extend([(logs[-1]-logs[0])/(ts[-1]-ts[0]),'log'])
         return ans
     if skill == '5.2':
+        if kind=='graph':
+            assert not row['leaks']
+            ticks=row['fticks']
+            a,b=ticks[:2]
+            unit=(b[1]-a[1])/(int(b[0])-int(a[0]))
+            origin=dict(ticks)['0']
+            x,y=row['marks']['F'][0]
+            x,y=(x-origin)/unit,(360-y-origin)/unit
+            for v in (x,y):
+                close(v,round(v))
+            x,y=round(x),round(y)
+            family='exp' if row['left']<origin-0.01 else 'log'
+            e,q=(x,y) if family=='exp' else (y,x)
+            base_value=next(b for b in [F(2),F(3),F(4),F(1,2),F(1,3),F(1,4)] if b**e==q)
+            power=int(labels[4].split()[-1])
+            assert abs(power)>abs(e)
+            return [family,base_value,x,y,base_value**power]
+        if kind=='growth':
+            a,b,e,argument=map(number,data)
+            assert (a>1>b>0 or b>1>a>0) and row['formula']==['msup','msub']
+            log=next(j for j in range(-5,6) if b**j==argument)
+            return ['up' if base>1 else 'down' for base in (a,b)]+[a**int(e),log]
         base_value, family, e, k = data
         b = number(base_value)
         exp = family == 'exp'
         q = b**e
-        if kind == 'graph':
-            assert not row['leaks']
-            return [family, b, q if exp else e, b**(-e)]
         if kind == 'swap':
             another = int(re.search(r'= ([-0-9]+)', labels[2])[1])
             return ([q, e] if exp else [e, q])+[b**another]
@@ -125,9 +173,27 @@ def bank_test(js):
             marks[chart.dataset.chart]=[...chart.querySelectorAll('circle')].map(p=>[+p.getAttribute('cx'),+p.getAttribute('cy')]);
           }
           const ticks=[...host.querySelectorAll('[data-chart=scale] text[y="58"]')].map(x=>x.textContent);
-          const limits=[...host.querySelectorAll('[data-chart=C] text[x="-14"]')].map(x=>x.textContent);
+          const axes={},refs={};
+          for(const chart of host.querySelectorAll('.panel5')){
+            const name=chart.querySelector('b').textContent;
+            if(name!==chart.querySelector('.chart').dataset.chart)throw Error('wrong panel');
+            axes[name]={title:chart.querySelector('text[y="-14"]').textContent,
+              ticks:[...chart.querySelectorAll('text[x="-14"]')].map(t=>t.textContent)};
+            const ref=chart.querySelector('.reference');
+            if(ref){
+              const {e,f}=ref.transform.baseVal.consolidate().matrix;
+              refs[name]=[e,f];
+            }
+          }
+          const fticks=[...host.querySelectorAll('text[y="380"]')].map(t=>[t.textContent,+t.getAttribute('x')]);
+          const formula=document.createElement('div');formula.innerHTML=a.prompt();
+          const left=host.querySelector('.square svg svg path')?.getPointAtLength(0).x;
           rows.push({key:a.key,variant:a.variants[0],n,data:a.content,labels:a.inputs.map(f=>tr(f.label)),
-            leaks:!!host.querySelector('circle[aria-label]'),marks,ticks,limits:[limits[0],limits.at(-1)],
+            axes,refs,left,fticks,formula:[...formula.querySelectorAll('msup,msub')].map(e=>e.localName),
+            refLabel:!!host.querySelector('.reference[aria-label],.reference[data-point]'),
+            options:Object.fromEntries((a.inputs[2]?.options||[]).map(([v,f])=>[f(),v])),
+            target:host.querySelector('[data-place]')?.closest('.chart').dataset.chart,
+            leaks:!!host.querySelector('circle[aria-label]'),marks,ticks,
             table:[...host.querySelectorAll('tr')].map(r=>[...r.querySelectorAll('td')].map(c=>c.textContent))});
         }
       }
@@ -331,7 +397,8 @@ def interactions(page, answers):
 
     def start(variant, n=0, stage=2):
         js("""([v,n,stage])=>{
-          const a=available(v.slice(0,3)).find(a=>a.variants.includes(v)&&a.params===n);
+          const a=n<6?available(v.slice(0,3)).find(a=>a.variants.includes(v)&&a.params===n):reserveInstance(families.find(f=>f.variants[0]===v),n-3);
+          bank.set(a.key,a);
           start(a,stage);
         }""", [variant,n,stage])
         key = js('current().key')
@@ -484,7 +551,7 @@ def interactions(page, answers):
     submit()
     assert js('events().at(-1).independent')
     ans=start('5.4.growth',1)
-    assert js('document.querySelectorAll(".chart [data-point]").length')==10
+    assert js('document.querySelectorAll(".chart [data-point]").length')==9
     fill(['3/'])
     submit()
     assert not js('current().error')
@@ -560,6 +627,104 @@ def interactions(page, answers):
     print('PASS export, invalid imports preserve existing work, valid import and reload')
 
 
+    # R1 and R2. Exercise the actual recommendation and manual selector.
+    js("()=>{state=fresh();go('skill/5.2')}")
+    click('begin/5.2/2')
+    for index,variant in enumerate(['graph','swap','domain','growth']):
+        assert js('bank.get(current().key).variants[0]')=='5.2.'+variant
+        assert js("progress(skills['5.2']).level")==1
+        if not index:
+            shot('R1-exponencial',True)
+        if index==3:
+            assert '1/3' in js('bank.get(current().key).content')
+            shot('R2-fraccionaria',True)
+        fill(answers[js('current().key')])
+        submit()
+        assert js('events().at(-1).independent')
+        if index<3:
+            click('next')
+    assert js("progress(skills['5.2']).level")==2
+    click('next')
+    shot('R1-logaritmica',True)
+    fill(answers[js('current().key')])
+    submit()
+    assert js("progress(skills['5.2']).level")==3
+    js("()=>{state=fresh();go('skill/5.2')}")
+    for variant in ['growth','domain','swap','graph','formal','formal','formal','growth','domain']:
+        loc('#variant').select_option('5.2.'+variant)
+        click('begin/5.2/2')
+        if not js('events().length'):
+            click('help')
+            click('help')
+            reload_check()
+        fill(answers[js('current().key')])
+        submit()
+        count=js('events().length')
+        assert js("progress(skills['5.2']).level")== (1 if count<8 else 2 if count==8 else 3)
+        if count==7:
+            assert js("progress(skills['5.2'],true).level===3&&!events()[0].independent")
+        click('skill/5.2')
+    print('PASS R2 recommended four, manual and assisted paths, separate formal, recovery and consolidation')
+
+    for width,height in [(1280,800),(1366,768)]:
+        page.set_viewport_size({'width':width,'height':height})
+        js("()=>{state=fresh();go('space/5')}")
+        for n in range(24):
+            ans=start('5.3.points',n)
+            lo,hi,q,read=js('bank.get(current().key).content')
+            fill([str(read)])
+            pos=100*(log10(q)-lo)/(hi-lo)
+            # Exercise the next tick and the target with real mouse events.
+            ticks=[v*10**k for k in range(lo,hi) for v in range(1,10)]+[10**hi]
+            neighbour=min(v for v in ticks if v>q+1e-10)
+            click_mark(100*(log10(neighbour)-lo)/(hi-lo))
+            assert js("assess(bank.get(current().key),current().answers)[1]==='E25'")
+            # Deliberately offset the successful click by roughly three CSS pixels.
+            click_mark(pos+.3)
+            assert js('correct(assess(bank.get(current().key),current().answers))')
+        # Reproduce 8 vs 10 and correct only the position, preserving the other input.
+        js("()=>{state=fresh();go('space/5')}")
+        ans=start('5.3.points',13)
+        fill([ans[0],'50'])
+        submit()
+        assert js("current().error&&!current().order&&document.activeElement.dataset.field==='1'")
+        reload_check()
+        if width==1280:
+            shot('R3-marca-incorrecta',True)
+        assert loc('[data-field="0"]').input_value()==ans[0]
+        click_mark(47.577)
+        submit()
+        assert js("current().error&&current().order&&!events()[0].independent")
+        if width==1280:
+            shot('R3-marca-correcta',True)
+        click('next')
+        assert js("bank.get(current().key).variants[0]==='5.3.points'&&!current().error")
+        fill(answers[js('current().key')])
+        submit()
+        assert js('events()[1].independent')
+        for variant in ['ticks','valid','distance']:
+            fill(start('5.3.'+variant))
+            submit()
+        assert js("progress(skills['5.3']).level===2")
+        print('PASS R3 24 mouse targets and wrong neighbours, 50%, error retention and recovery',width,height)
+    js("()=>{state=fresh();go('space/5')}")
+    for variant,n,name in [('growth',0,'R4-comparacion-1'),('growth',1,'R4-comparacion-2'),
+                           ('irregular',1,'R4-irregular'),('axes',3,'R4-english')]:
+        ans=start('5.4.'+variant,n)
+        if name=='R4-english':
+            click('language')
+        if variant=='growth':
+            shot(name,True)
+        fill(ans)
+        submit()
+        assert js("events().at(-1).independent&&current().order")
+        if variant!='growth':
+            shot(name,True)
+        if variant=='irregular':
+            assert ans[5]=='equal' and isclose(float(ans[3].replace(',','.')),float(ans[4].replace(',','.')))
+    print('PASS R4 different permutations, reference, equal outer factors, English')
+
+
 def layouts(page):
     js = page.evaluate
     for width,height in [(1280,800),(1366,768)]:
@@ -595,6 +760,21 @@ def layouts(page):
                   check(f.id+stage);
                 }
               }
+              // Exercise every revised task on a laptop, including reserves.
+              for(const f of families.filter(f=>f.skill==='5.4'||
+                  ['5.2.graph','5.2.growth','5.3.points'].includes(f.variants[0]))){
+                for(let n=0;n<24;n++){
+                  const a=instance(f,n);bank.set(a.key,a);
+                  const r={stage:2,selected:{},answers:a.inputs.map(()=>''),checked:false,error:false,help:0,open:false,order:0,key:a.key,
+                    ...(a.steps?{calc:['',''],step:0}:{})};
+                  main.innerHTML=work5(a,r,assess(a,r.answers));
+                  if(f.skill==='5.4'){
+                    const panels=[...main.querySelectorAll('.panel5 svg[role=group]')];
+                    if(panels.length!==3||new Set(panels.map(e=>e.getBoundingClientRect().top)).size!==1)throw Error(a.key);
+                  }
+                  check(f.id+' '+n);
+                }
+              }
               for(const id of Object.keys(lab5Names)){
                 state.route='lens/'+id;
                 for(let m=0;m<(id==='5.4'?1:3);m++){
@@ -606,6 +786,231 @@ def layouts(page):
             }""",lang)
             assert not checks, (width,lang,checks[:12])
         print('PASS ES/EN, three stages, full hints, lab modes, SVG labels and viewport',width,height)
+
+
+published = '4ece8e041111a0f0c946dc32150588d948bc30d8'
+
+
+def reproduce(page):
+    js = page.evaluate
+    rows = js("""()=>{
+      const rows=[];
+      for(const f of families.filter(f=>['5.2.graph','5.3.points'].includes(f.variants[0])||f.skill==='5.4')){
+        for(let i=0;i<24;i++){
+          const a=instance(f,i);
+          const labels=a.inputs.map(x=>tr(x.label));
+          const hits=[];
+          if(f.skill==='5.3'){
+            const [lo,hi,q,read]=a.content;
+            for(let k=lo;k<=hi;k++)for(let m=1;m<=(k===hi?1:9);m++){
+              const v=m*10**k;
+              if(Math.abs(q-v)>1e-8&&correct(assess(a,[String(read),String(100*(Math.log10(v)-lo)/(hi-lo))])))hits.push(v);
+            }
+          }
+          rows.push([f.skill,a.content,a.prompt(),labels,a.inputs.map(x=>x.expected),hits]);
+        }
+      }
+      return rows;
+    }""")
+    counts = Counter()
+    for skill,data,prompt,labels,values,hits in rows:
+        if skill=='5.2':
+            family='exp' if labels[-1].startswith('y cuando') else 'log'
+            assert family==values[0]
+            counts['family']+=1
+            if family=='log':
+                x=number(prompt.split('= ')[1])
+                y=-int(labels[-1].split('= ')[1])
+                b=next(b for b in [F(2),F(3),F(4),F(1,2),F(1,3),F(1,4)] if b**y==x)
+                assert [b,y,1/x]==list(map(number,values[1:]))
+                counts['log']+=1
+        elif skill=='5.3':
+            counts['affected']+=bool(hits)
+            counts['marks']+=len(hits)
+        else:
+            assert values[6]=='BC' and labels[2][0]==values[2]
+            assert values[7]==('no' if labels[1][0]=='B' else 'yes')
+            assert (values[5]=='irregular') == (not isclose(values[3],values[4]))
+            counts['fixed']+=1
+    assert counts==dict(family=24,log=12,affected=16,marks=36,fixed=120), counts
+    assert js("""()=>{
+      state=fresh();
+      start(choose('5.2',2),2);
+      for(let i=0;i<4;i++){
+        const a=bank.get(current().key);
+        if(a.content[0]!==2||a.content[1]!=='exp')return false;
+        current().answers=a.inputs.map(f=>String(f.expected));
+        main.querySelector('form').requestSubmit();
+        if(i<3)main.querySelector('[data-action=next]').click();
+      }
+      return progress(skills['5.2']).level===2;
+    }""")
+    print('PASS reproduced 4ece8e0 R1–R4',dict(counts),'autonomy with base 2 alone')
+
+
+def published_profile(page,context):
+    page.evaluate('localStorage.clear()')
+    old=context.new_page()
+    prior=subprocess.check_output(['git','show',published+':logaritmosMYP5.html'],cwd=root)
+    old.route(url,lambda route:route.fulfill(body=prior,content_type='text/html'))
+    old.goto(url)
+    reproduce(old)
+    # First load the four independent submissions saved by the published UI.
+    certified=old.evaluate('state')
+    page.reload()
+    assert page.evaluate('state')==certified and page.evaluate("progress(skills['5.2']).level===2&&!issue")
+    saved,events,snapshot=old.evaluate("""()=>{
+      state=fresh();
+      const affected=['5.2.graph','5.2.growth','5.2.swap','5.2.domain','5.2.formal','5.3.points'];
+      let order=0,partial;
+      for(const f of families.filter(f=>affected.includes(f.variants[0])||f.skill==='5.4')){
+        for(let i=0;i<24;i++){
+          const a=i<6?instance(f,i):reserveInstance(f,i-3);
+          bank.set(a.key,a);
+          const r={key:a.key,selected:{},stage:2,help:0,open:false,error:false,order:0,checked:false,
+            answers:a.inputs.map(()=>''),...(a.source?{source:a.source}:{}),...(a.steps?{calc:['',''],step:0}:{})};
+          state.records.push(r);
+          if(i<3||i===7||i===13){
+            r.answers=a.inputs.map(f=>String(f.expected));
+            if(a.variants[0]==='5.3.points'&&i===13)r.answers[1]='50';
+            r.checked=true;r.order=++order;
+          }else if(i===6){
+            r.answers[0]=String(a.inputs[0].expected);r.help=2;r.open=true;r.error=true;
+          }else if(a.skill==='5.4'){
+            r.selected={A:'0-0',C:'0-1'};r.answers[0]='0,';r.answers[1]='43,6';r.calc=['7','1/2'];partial=r;
+          }
+        }
+      }
+      Object.assign(state.perspective['5.2'],{mode:2,index:1,answers:['2','-1'],shown:true,rule:'down',selected:{F:'1-0'}});
+      state.perspective['5.4'].answers=['10000','4','73,2'];
+      state.lang='en';state.large=true;go('work/'+partial.key);
+      validate(structuredClone(state));
+      return [state,events(),state.records.map(r=>{
+        const a=bank.get(r.key);return [a.content,a.inputs.map(f=>f.expected)];
+      })];
+    }""")
+    old.close()
+    assert saved['version']==6 and len(saved['records'])==264
+    page.reload()
+    js=page.evaluate
+    assert js('state')==saved and js('events()')==events
+    assert js("""state.records.map(r=>{
+      const a=bank.get(r.key);return [a.content,a.inputs.map(f=>f.expected)];
+    })""")==snapshot
+    assert js("""()=>{
+      for(const id of ['5.2','5.4'])for(const extra of [true,false])
+        if(progress(skills[id],extra).level!==3)return false;
+      const r=state.records.find(r=>r.key.startsWith('perspective.5.3.points')&&r.answers[1]==='50');
+      if(!r||reviewResults(bank.get(r.key),r)[1]!=='previousPrecision'||correct(assess(bank.get(r.key),r.answers)))return false;
+      if(!work(r).includes('Accepted under the earlier tolerance'))return false;
+      const copy=structuredClone(state);copy.records.find(r=>r.source).source[1]++;
+      try{validate(copy);return false}catch{return true}
+    }""")
+    # Earlier unfinished tasks are recoverable as practice. A lone historic
+    # single-base answer cannot complete the new coverage requirement.
+    assert js("""()=>{
+      const partial=structuredClone(state);
+      const old=partial.records.find(r=>r.key.startsWith('perspective.5.2.growth')&&r.order);
+      old.order=1;partial.records=[old];partial.route='home';
+      state=validate(partial);
+      return !progress(skills['5.2']).covered.has('5.2.growth');
+    }""")
+    page.reload()
+    assert js('state')==saved
+    js("""()=>{
+      const r=current(),a=bank.get(r.key);
+      r.answers=a.inputs.map(f=>String(f.expected));
+      main.querySelector('form').requestSubmit();
+    }""")
+    page.reload()
+    assert js('current().order&&!events().at(-1).independent&&!issue')
+    print('PASS 4ece8e0 v6: 264 initial/reserve records, original maths, credit, partial drafts, labs, extras and practice')
+
+
+def evidence(page,answers):
+    js=page.evaluate
+    rows=js("""()=>{
+      const rows=[];
+      for(const f of families.filter(f=>f.variants[0]==='5.2.graph'||f.skill==='5.4')){
+        for(let n=0;n<24;n++){
+          const a=instance(f,n);
+          const known=bank.has(a.key);bank.set(a.key,a);
+          const r={key:a.key,calc:['',''],stage:2,answers:a.inputs.map(()=>''),selected:{},order:0,help:1,open:true,checked:false};
+          const texts=[];
+          for(const lang of ['es','en']){
+            state.lang=lang;
+            main.innerHTML=work5(a,r,assess(a,r.answers));
+            const form=main.querySelector('form');
+            const plot=form.querySelector('svg');
+            if(f.skill==='5.2'){
+              if(form.querySelector('circle[aria-label],circle[data-point]'))throw Error('leak');
+              const curve=plot.querySelector('svg path');
+              texts.push([plot.getAttribute('aria-label'),curve.getAttribute('stroke'),curve.getAttribute('stroke-dasharray'),
+                ...[...form.querySelectorAll('option')].map(e=>e.textContent)]);
+            }else{
+              if(form.querySelectorAll('.reference').length!==1||form.querySelectorAll('[data-place]').length!==1)throw Error(a.key);
+              const field=form.querySelector('[data-field="8"]');
+              if(field.value||form.querySelector('.reference[aria-label]'))throw Error('reference');
+            }
+            form.querySelectorAll('.chart').forEach(el=>el.remove());
+            texts.push([form.innerText,main.querySelector('aside').innerText]);
+          }
+          rows.push([a.key,a.variants[0],texts]);
+          if(!known)bank.delete(a.key);
+        }
+      }
+      return rows;
+    }""")
+    signatures=defaultdict(set)
+    combinations=defaultdict(set)
+    for key,variant,texts in rows:
+        a=answers[key]
+        if variant=='5.2.graph':
+            signatures[json.dumps(texts)].add(a[0])
+            assert not re.search(r'(?:cuando|when) [xy] =|[xy] = [-0-9]',str(texts))
+        else:
+            assert len(a)==(11 if variant.endswith('slope') else 9)
+            assert all('En B y C' not in text and 'In B and C' not in text for text,_ in texts)
+            target=re.search(r'([ABC]) · altura',texts[0][0])[1]
+            focus=re.search(r'([ABC]) · eje vertical',texts[0][0])[1]
+            combinations[variant,'pair'].add(a[6])
+            combinations[variant,'forecast',target].add(a[7])
+            combinations[variant,'axis',focus].add(a[2])
+    assert len(signatures)==4 and all(s=={'exp','log'} for s in signatures.values())
+    for k,v in combinations.items():
+        assert len(v)==(2 if k[1]=='forecast' else 3), (k,v)
+    assert any(v[5]=='equal' for k,v in answers.items() if '5.4.irregular' in k)
+    print('PASS R1 identical visible prompts in ES/EN for both curves, R4 varied panels, forecasts and equal outer factors')
+
+    # Independently enumerate the major ticks and each visible multiple 2–9.
+    checks=[]
+    for key,ans in answers.items():
+        if '5.3.points' not in key:
+            continue
+        lo,hi,q,read=js('key=>JSON.parse(decodeURIComponent(key.split(":")[1]))',key)
+        ticks=[m*10**k for k in range(lo,hi) for m in range(1,10)]+[10**hi]
+        position=lambda x:100*(log10(x)-lo)/(hi-lo)
+        others=[position(x) for x in ticks if not isclose(q,x)]
+        pos=position(q)
+        margin=int(46*min(abs(p-pos) for p in others))/100
+        assert margin>.5
+        checks.append([key,str(read),pos,margin,others])
+    assert len(checks)==24
+    assert js("""checks=>{
+      const f=families.find(f=>f.variants[0]==='5.3.points');
+      for(const [n,[key,read,p,m,others]] of checks.entries()){
+        const a=instance(f,n);
+        const accepts=value=>correct(assess(a,[read,String(value)]));
+        if(a.key!==key||!accepts(p)||others.some(accepts))throw Error(key);
+        for(const sign of [-1,1])if(!accepts(p+sign*m)||accepts(p+sign*(m+.0001)))throw Error('boundary '+key);
+        for(const lang of ['es','en']){
+          state.lang=lang;
+          if(!a.intro().includes('±'+String(m).replace('.',lang==='es'?',':'.')))throw Error(a.intro());
+        }
+      }
+      return true;
+    }""",checks)
+    print('PASS R3 24 targets,',sum(len(c[-1]) for c in checks),'other ticks rejected, both boundaries, ES/EN')
 
 
 def run(browser):
@@ -622,6 +1027,10 @@ def run(browser):
     answers = bank_test(js)
     svg_test(js)
     migration(page, context)
+    published_profile(page,context)
+    js('localStorage.clear()')
+    page.reload()
+    evidence(page,answers)
     progression(page, answers)
     interactions(page, answers)
     layouts(page)

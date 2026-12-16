@@ -2,6 +2,8 @@
 
 [HTML autocontenido](../../logaritmosMYP5.html) · [Pruebas de I4](../../tests/i4.py) · [Galería](#galería)
 
+> **Versión vigente** · [Revisión docente R1–R4 y capturas actuales](#revision-r1-r4). El informe y la galería originales documentan el punto de partida `4ece8e0`. La revisión del final actualiza el reconocimiento, la cobertura de 5.2, la tolerancia horizontal y la identificación de gráficas en 5.4.
+
 La rama `chatgpt/i4-cambia-de-perspectiva` parte de `94b0613177c317538864ae92477c145d380e1cef`. Con estas cuatro destrezas hay **19 fundamentales disponibles de 23**. El espacio 6 sigue pendiente. Tanto las dos ampliaciones como las investigaciones libres quedan fuera del cálculo del dominio fundamental.
 
 ## Recorrido y evidencias
@@ -104,3 +106,67 @@ Las vistas iniciales se capturaron en la parte superior de la página. La activi
 | D.6 | [Ver página](19-procedimiento.png) | — |
 | Simetría y asíntotas | [Ver página](20-simetria.png) | — |
 | Pendiente | [Ver página](21-pendiente.png) | — |
+
+<a id="revision-r1-r4"></a>
+
+## Revisión docente R1–R4
+
+Se conserva el banco de 17 variantes fundamentales y dos ampliaciones, con seis actividades iniciales y 18 reservas por variante. El HTML sigue siendo autocontenido. Se mantienen los laboratorios, la Nova original y el progreso separado de `formal` y `slope`.
+
+### Reproducción y resultado
+
+La prueba obtiene el [HTML publicado](https://github.com/MatesConOliver/Logaritmos-MYP5-4ESO/blob/4ece8e041111a0f0c946dc32150588d948bc30d8/logaritmosMYP5.html) del historial de Git y lo ejecuta en Chromium sin conexión. Estos son los resultados antes y después de la corrección.
+
+| Revisión | Observación en `4ece8e0` | Comprobación actual |
+|---|---|---|
+| R1 · Reconocimiento | La última etiqueta identificaba 24 de 24 familias. En las 12 logarítmicas se reconstruían todas las respuestas a partir del texto. | Las 24 curvas comparten cinco campos. Se leen familia, base y las dos coordenadas. La transferencia pide una potencia con exponente 3, 4, −3 o −4. Cada combinación de textos iniciales, opciones y estilo del trazo aparece en ambas familias en ES y EN. |
+| R2 · Autonomía | Bastaban cuatro exponenciales de base 2. | Las 24 actividades de `growth` exigen decidir la variación y calcular un valor de una exponencial y otro de una logarítmica, con bases a lados opuestos de 1. La cuarta actividad recomendada usa 2 y 1/3. La autonomía sigue requiriendo cuatro variantes y la consolidación exige otra instancia posterior. |
+| R3 · Precisión | 16 de 24 actividades aceptaban alguna marca distinta. Había 36 falsos positivos. | Se aceptaron los 24 objetivos y se rechazaron las 756 posiciones correspondientes a las demás marcas visibles. Para Q = 8 entre 0,1 y 1000 se rechaza el 50 % y se acepta el 47,577 %. También se distingue 0,6 de 0,5 entre 0,01 y 100. |
+| R4 · Comparación | En las 120 tareas la pareja era B + C, la letra predecía el eje y el destino anticipaba la respuesta sobre predicción. Los factores extremos bastaban para detectar la irregularidad. | Las cinco variantes usan las tres parejas y los tres tipos de ordenada. Cada destino admite ambas respuestas sobre predicción. El oráculo lee los ejes, las marcas y las coordenadas del SVG en las 120 tareas y compara los puntos de los dos paneles equivalentes. |
+
+**R1 y R2.** El punto pendiente carece de etiqueta de respuesta. Una descripción desplegable permite contar intervalos desde la esquina inferior izquierda para localizar la marca y otro punto de la curva. El oráculo reconstruye la familia a partir del trazado y lee las coordenadas con las divisiones del eje. Se probaron el recorrido recomendado, la selección manual, una ayuda específica, la recuperación independiente, la consolidación y la separación de `formal`.
+
+**R3.** El margen horizontal equivale al 46 % de la distancia a la marca vecina más próxima, redondeado hacia abajo a centésimas de punto porcentual. La consigna muestra el margen efectivo. Para Q = 8 es ±0,58 puntos. Se comprobaron ambos extremos y valores inmediatamente exteriores, la entrada numérica y los clics de ratón en las 24 escalas a cada resolución. Los clics válidos se desviaron 0,3 puntos porcentuales del centro. Tras el error se conserva la lectura correcta de 30 g y el intento sigue registrado como práctica. Una nueva instancia permite recuperar autonomía. La altura vertical de 5.4 mantiene ±2,5 puntos.
+
+**R4.** La tabla muestra Q en gramos y oculta el logaritmo pedido. Antes de completar la actividad, los tres paneles omiten la observación de ese instante. El rombo es una referencia independiente cuya ordenada se lee en la escala correspondiente. El teclado permite consultar su posición entre marcas. La lectura sustituye una pregunta redundante. Se mantienen nueve campos fundamentales y los dos adicionales de `slope`. El laboratorio introductorio conserva las letras fijas.
+
+La captura irregular muestra los días 0, 1, 3 y 4 con 6, 12, 108 y 216 g. Entre los días 1 y 3 pasan dos días, de modo que el factor diario es √(108/12) = 3. La sucesión de factores diarios **2, 3, 2** muestra por qué se necesitan todos los intervalos.
+
+### Recuperación de partidas
+
+Se mantienen `levelup.logarithms`, la versión 6 y las migraciones anteriores. Se volvió a abrir una partida guardada al resolver las cuatro actividades recomendadas con el HTML publicado y se mantuvo su autonomía. Para ampliar la cobertura, se generó además en ese HTML una partida de prueba de 264 registros iniciales y de reserva. Se compararon el estado completo, los eventos, los datos matemáticos y las respuestas esperadas de cada registro. Se comprobaron ayudas, errores, borradores, selecciones, posiciones parciales, calculadora, investigaciones, idioma, tamaño de texto, ampliaciones y consolidación.
+
+- Las claves antiguas de las familias sustituidas reconstruyen sus datos originales. Las reservas deben coincidir con su familia, índice y clave completa. Una fuente alterada se rechaza.
+- Los borradores de tareas sustituidas se pueden terminar como práctica. En v6 se admite la marca opcional `review5: true` únicamente en registros históricos visuales completados. En una partida que aún no tenía autonomía en 5.2, la actividad antigua de una sola base queda como práctica y se exige la comparación actual. Se conservan los dominios ya obtenidos.
+- En 5.3 se mantiene el crédito de las posiciones ya aceptadas con el margen anterior. Al revisarlas aparece un aviso si hoy quedarían fuera del margen. Los intentos pendientes y los nuevos usan el criterio actual.
+
+### Ejecución y alcance
+
+Chromium **156.0.8078.79** sin conexión, con el HTML servido por Playwright en un origen local simulado. La prueba de I4 requiere el historial de Git con los dos puntos de partida. Para regenerar las capturas sin sobrescribir la galería histórica se puede ejecutar `python3 tests/i4.py --screens /tmp/i4`. Los archivos de esta revisión empiezan por R1, R2, R3 o R4.
+
+| Ejecución | Resultado |
+|---|---|
+| `python3 tests/i1.py` | PASS |
+| `python3 tests/i2a.py` | PASS |
+| `python3 tests/i2b.py` | PASS |
+| `python3 tests/i3a.py` | PASS |
+| `python3 tests/i3b.py` | PASS |
+| `python3 tests/i4.py` | PASS · 114 iniciales y 342 reservas, oráculo, SVG, interacciones, persistencia, progreso y R1–R4. Sin errores de página ni solicitudes externas. |
+
+En español e inglés, a 1280 × 800 y 1366 × 768, se revisaron las tres etapas, las ayudas y los laboratorios. Se comprobó además la vista inicial de las 192 instancias afectadas en Demostrar, incluida la presencia simultánea de los tres paneles de 5.4. WebKit y la apertura directa mediante `file://` quedan pendientes de la auditoría final. En los espacios anteriores se ejecutaron las regresiones solicitadas.
+
+### Capturas de la revisión
+
+Las vistas de portátil muestran la parte superior de la página sin desplazamiento. Las páginas completas incluyen los campos y el feedback situados más abajo.
+
+| Evidencia | Página completa | Vista de portátil |
+|---|---|---|
+| R1 · Exponencial | [Ver página](R1-exponencial.png) | [1366 × 768](R1-exponencial-vista.png) |
+| R1 · Logarítmica | [Ver página](R1-logaritmica.png) | [1366 × 768](R1-logaritmica-vista.png) |
+| R2 · Bases 2 y 1/3 antes de la autonomía | [Ver página](R2-fraccionaria.png) | [1366 × 768](R2-fraccionaria-vista.png) |
+| R3 · Rechazo de 10 al pedir 8 | [Ver página](R3-marca-incorrecta.png) | [1280 × 800](R3-marca-incorrecta-vista.png) |
+| R3 · Mismo valor corregido con ratón | [Ver página](R3-marca-correcta.png) | [1280 × 800](R3-marca-correcta-vista.png) |
+| R4 · A muestra gramos en escala lineal, B y C coinciden | [Ver página](R4-comparacion-1.png) | [1366 × 768](R4-comparacion-1-vista.png) |
+| R4 · B muestra gramos en escala lineal, A y C coinciden | [Ver página](R4-comparacion-2.png) | [1366 × 768](R4-comparacion-2-vista.png) |
+| R4 · Irregular con factores extremos iguales | [Ver página](R4-irregular.png) | [1366 × 768](R4-irregular-vista.png) |
+| R4 · Actividad corregida en inglés | [Ver página](R4-english.png) | [1366 × 768](R4-english-vista.png) |
