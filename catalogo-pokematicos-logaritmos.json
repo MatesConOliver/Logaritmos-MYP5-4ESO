@@ -1,0 +1,92 @@
+[
+  {
+    "sourceId": "LOGM5",
+    "activityId": "H01",
+    "name": "Logaritmos · Primera huella",
+    "description": "Completa una actividad.",
+    "pointsAwarded": 10,
+    "rewardType": "points",
+    "isActive": true
+  },
+  {
+    "sourceId": "LOGM5",
+    "activityId": "H02",
+    "name": "Logaritmos · Explorador",
+    "description": "Completa una actividad en cada espacio.",
+    "pointsAwarded": 10,
+    "rewardType": "points",
+    "isActive": true
+  },
+  {
+    "sourceId": "LOGM5",
+    "activityId": "H03",
+    "name": "Logaritmos · Reparador de errores",
+    "description": "Supera una dificultad con datos nuevos y sin apoyo.",
+    "pointsAwarded": 10,
+    "rewardType": "points",
+    "isActive": true
+  },
+  {
+    "sourceId": "LOGM5",
+    "activityId": "H04",
+    "name": "Logaritmos · Superación personal",
+    "description": "Alcanza la autonomía en una destreza que te costaba.",
+    "pointsAwarded": 10,
+    "rewardType": "points",
+    "isActive": true
+  },
+  {
+    "sourceId": "LOGM5",
+    "activityId": "H05",
+    "name": "Logaritmos · Mente curiosa",
+    "description": "Completa una investigación y revisa tus conclusiones.",
+    "pointsAwarded": 10,
+    "rewardType": "points",
+    "isActive": true
+  },
+  {
+    "sourceId": "LOGM5",
+    "activityId": "S01",
+    "name": "Logaritmos · Maestro del exponente",
+    "description": "Domina los espacios 1 y 2.",
+    "pointsAwarded": 10,
+    "rewardType": "points",
+    "isActive": true
+  },
+  {
+    "sourceId": "LOGM5",
+    "activityId": "S02",
+    "name": "Logaritmos · Arquitecto de logaritmos",
+    "description": "Domina el espacio 3.",
+    "pointsAwarded": 10,
+    "rewardType": "points",
+    "isActive": true
+  },
+  {
+    "sourceId": "LOGM5",
+    "activityId": "S03",
+    "name": "Logaritmos · Infinitos caminos",
+    "description": "Domina las tres fundamentales del espacio 4.",
+    "pointsAwarded": 10,
+    "rewardType": "points",
+    "isActive": true
+  },
+  {
+    "sourceId": "LOGM5",
+    "activityId": "S04",
+    "name": "Logaritmos · Más allá de los números",
+    "description": "Domina los espacios 5 y 6.",
+    "pointsAwarded": 10,
+    "rewardType": "points",
+    "isActive": true
+  },
+  {
+    "sourceId": "LOGM5",
+    "activityId": "S05",
+    "name": "Logaritmos · Visión global",
+    "description": "Alcanza la autonomía en las 23 fundamentales.",
+    "pointsAwarded": 10,
+    "rewardType": "points",
+    "isActive": true
+  }
+]

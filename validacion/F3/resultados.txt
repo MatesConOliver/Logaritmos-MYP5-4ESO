@@ -1,0 +1,94 @@
+PASS syntax of test scripts
+Python 3.12.16
+lxml 6.1.1
+v24.24.0
+7f1c47d769664f91c01f1b35279a69e67fb844b7
+python tests/f1.py
+Initial / reserve Counter({('4', False): 2142, ('5', False): 342, ('3', False): 331, ('6', False): 264, ('1', True): 192, ('4', True): 120, ('5', True): 114, ('6', True): 108, ('2', True): 99, ('3', True): 63, ('2', False): 60})
+Families 115 tasks 3835
+PASS rational equivalents, invalid input and exact small number
+Six spaces {"1":{"questions":192,"fields":415,"accepted":384,"wrong":830},"2":{"questions":159,"fields":438,"accepted":318,"wrong":876},"3":{"questions":394,"fields":2670,"accepted":788,"wrong":5340},"4":{"questions":2262,"fields":11154,"accepted":4524,"wrong":21012},"5":{"questions":456,"fields":2688,"accepted":912,"wrong":5376},"6":{"questions":372,"fields":2164,"accepted":744,"wrong":4328}}
+Diagnostics 32 missing []
+Static routes ES+EN 108
+Full core 121 completed, 23 consolidated, all five badges, no extras
+Extra tracks completed, total records 196
+PASS persisted help levels, invalid input, supported correction, independent repair
+F1-01 NOT REPRODUCED convert.log:3/1:9/1:2 convert.log:3/1:9/1:2 0.5
+F1-02 NOT REPRODUCED 1 -> 2 1.5
+F1-03 NOT REPRODUCED classify:0/1:3/1:
+F1-04 NOT REPRODUCED [ true, true ] 2
+F1-05 NOT REPRODUCED exponent:2/1:32/1: []
+F1-06 NOT REPRODUCED fraction 10 [ 64, 8, '1/2' ] Ejemplo72=49→4912=49=7
+F1-06 NOT REPRODUCED positive 14 [ 6, 36, 2 ] toreshayaquí?52=5·5=25
+F1-06 NOT REPRODUCED zero 11 [ 12, 1, 0 ] emplo111=11→110=1111=1
+F1-07 NOT REPRODUCED analogous option true 1.1.positive -> 2.1.fraction
+F1-08 NOT REPRODUCED 2.3.ten ETP
+F1-09 NOT REPRODUCED Tools actions [
+  'home',     'calc/0',
+  'calc/1',   'calc/2',
+  'calc/3',   'calc/4',
+  'lens/5.2', 'lens/5.3'
+]
+F1-10 NOT REPRODUCED world.level 2 true
+PASS simulated corruption, conflicting write and quota
+PASS initial fragments ES+EN, labels, ID references and unique IDs 1392
+Contrast #30234c on white 14.28
+Contrast #655b78 on white 6.32
+Contrast #6741b5 on white 7.0
+Contrast #15806b on white 4.85
+Contrast #817099 on white 4.46
+node tests/i6.cjs /tmp/logaritmos-i5.html
+PASS es 350 variants, independent oracle, alternatives, blanks, partial scores, duplicates
+PASS en 350 variants, independent oracle, alternatives, blanks, partial scores, duplicates
+PASS navigation, draft, ES/EN, response clearing, cancel, blank submission and malformed imports
+PASS exact 10, original submission, reflection, coverage by skill and duplicate suppression
+PASS partial 8.25, targeted practice, priority, scope and length 5–10
+PASS global challenge, optional extra, resume, hints without credit, end session
+PASS real error, successful repair, second session, chronology and contiguous practice orders
+PASS simulated 23 core skills, 6.4, badges, independence, consolidation and no extra required
+PASS cold start with a pending exam
+PASS I5 v7 → v9, generated 72-record profile, 49 results, 23 drafts, settings, growth and mastery
+PASS 8 consecutive papers with 120 unique questions, blank answers give no evidence or error awards
+node tests/f2.cjs /tmp/logaritmos-i6.html
+PASS F2-01 points, hint chronology, wrong answer, different data and invalid imports
+PASS F2-02 one promotion per delivery, subsequent proof consolidates
+PASS F2-03 neutral draft and mixed classification ES/EN
+PASS F2-04 unseen practice and accurate repeated-work message
+PASS F2-05 old unfinished errors repaired once after v7/v8 migration
+PASS F2-06 distinct worked examples on all three reserve collisions
+PASS F2-07 optional analogous retries including final slot and resume
+PASS F2-08 ten exam activities labelled, advanced decimal powers excluded
+PASS F2-09 calculator operations, domain and exam restrictions
+PASS F2-10 transfer and fresh transfer in global challenge
+PASS F2-11 selection retained through ES/EN/ES
+PASS F2-12 border on #ffffff = 4.46
+PASS F2-12 border on #f4f0ff = 3.98
+PASS authentic I6 migration including history, partial paper, active session and error
+python tests/f2_jsc.py
+PASS F2-01 points, hint chronology, wrong answer, different data and invalid imports
+PASS F2-02 one promotion per delivery, subsequent proof consolidates
+PASS F2-03 neutral draft and mixed classification ES/EN
+PASS F2-04 unseen practice and accurate repeated-work message
+PASS F2-05 old unfinished errors repaired once after v7/v8 migration
+PASS F2-06 distinct worked examples on all three reserve collisions
+PASS F2-07 optional analogous retries including final slot and resume
+PASS F2-08 ten exam activities labelled, advanced decimal powers excluded
+PASS F2-09 calculator operations, domain and exam restrictions
+PASS F2-10 transfer and fresh transfer in global challenge
+PASS F2-11 selection retained through ES/EN/ES
+PASS F2-12 border on #ffffff = 4.46
+PASS F2-12 border on #f4f0ff = 3.98
+python tests/i6.py --engine chromium
+playwright._impl._errors.Error: BrowserType.launch: Executable doesn't exist at chrome-headless-shell
+python tests/i6.py --engine webkit
+playwright._impl._errors.Error: BrowserType.launch: Executable doesn't exist at pw_run.sh
+node tests/f3.cjs /tmp/logaritmos-f2.html /tmp/rewardCodeUtils.js /tmp/rewardCodeService.js
+PASS F2 v9 profile (23 independent skills, ten achievements), identical progress, no ID on reload or import
+PASS locked badges, first award, ten codes ES/EN, ID changes, copy and manual fallback, catalogue
+PASS Pokematicos generator + decoder 10/10, bulk import and redemptions in memory with x1 multiplier
+PASS 10 duplicate attempts blocked, wrong student, missing entry, inactive activity, altered code
+Simulated points 100
+python tests/f3.py --engine chromium
+playwright._impl._errors.Error: BrowserType.launch: Executable doesn't exist at chrome-headless-shell
+python tests/f3.py --engine webkit
+playwright._impl._errors.Error: BrowserType.launch: Executable doesn't exist at pw_run.sh

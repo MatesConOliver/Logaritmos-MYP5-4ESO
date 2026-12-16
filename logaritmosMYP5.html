@@ -281,6 +281,19 @@ fieldset .row{gap:8px}
 .answer6{overflow-wrap:anywhere}
 .answer6 .good,.answer6 .notice{padding:5px 10px;font-size:.9em}
 .paper6 .reason6{display:grid;grid-template-columns:auto 1fr;font-weight:500;cursor:pointer}
+.rewards{background:linear-gradient(112deg,#f3ecff,#e6fbf3);flex-wrap:wrap;gap:14px}
+.rewards>div:first-child{flex:1 1 420px}
+.rewards h2{color:var(--deep);font-size:1.13em}
+.rewards p{margin:5px 0 0}
+.rewardDialog{gap:12px;min-width:0}
+.rewardDialog input{width:100%;min-width:0}
+#rewardValue{font:700 clamp(13px,1.56vw,19px)/1.5 ui-monospace,monospace;text-align:center;background:#f4f0ff;color:var(--deep)}
+#rewardError{color:#8f233e}
+#rewardError:empty,#rewardStatus:empty{display:none}
+.badgeReward{display:flex;flex-direction:column;align-items:start;gap:6px;overflow-wrap:anywhere;min-width:0}
+.badgeReward h3{margin:0}
+.badgeReward button{margin-top:auto;padding:8px 12px}
+@media(max-width:1090px){.badges6{grid-template-columns:repeat(3,minmax(0,1fr))}}
 </style>
 </head>
 <body>
@@ -4155,14 +4168,111 @@ function awards(rows){
  });
  return earned;
 }
+// Pokemáticos v1. Keep the catalogue identifiers stable even if labels change.
+// The public ID is session-only. Neither it nor a reward code belongs in state.
+const rewardSource='LOGM5';
+const rewardIds=new Map([
+ ['eff_first','H01'],['eff_explorer','H02'],['eff_repair','H03'],['eff_growth','H04'],['eff_curious','H05'],
+ ['master_exp','S01'],['master_props','S02'],['master_paths','S03'],['master_world','S04'],['master_all','S05']
+]);
+let publicId='',rewardTarget='';
+function rewardCode(id){
+ const activity=rewardIds.get(id);
+ if(!publicId||!activity||!awards(events()).some(a=>a.achievement===id))return '';
+ // Match the student hash and 18-byte payload of Pokematicos/src/utils/rewardCodeUtils.js.
+ let hash=0xffffffff;
+ for(let i=0;i<publicId.length;i++){
+   hash^=publicId.charCodeAt(i)&255;
+   for(let j=0;j<8;j++)hash=(hash>>>1)^((hash&1)?0xedb88320:0);
+ }
+ hash=(hash^0xffffffff)>>>0;
+ const bytes=[1,hash>>>24,(hash>>>16)&255,(hash>>>8)&255,hash&255];
+ for(const c of rewardSource.padEnd(6)+activity.padEnd(6))bytes.push(c.charCodeAt(0));
+ let crc=255,value=0n;
+ for(const byte of bytes){
+   value=value*256n+BigInt(byte);
+   crc^=byte;
+   for(let j=0;j<8;j++)crc=((crc<<1)^((crc&128)?7:0))&255;
+ }
+ const digits=(value*256n+BigInt(crc^255)).toString(36).toUpperCase().padStart(28,'0');
+ return digits.match(/.{4}/g).join('-');
+}
+function rewardBar(){
+ const intro=t('Usa tu ID público para obtener un código por cada logro conseguido. Puedes estudiar y guardar tu progreso sin ID.',
+   'Use your public ID to get a code for each earned badge. You can study and save your progress without an ID.');
+ return '<section class="box between rewards"><div><h2>Pokemáticos · '+t('Opcional','Optional')+'</h2><p>'+
+  (publicId?t('ID en uso en esta pestaña','ID in use in this tab')+' · '+maskedId()+' · '+t('Elige un logro conseguido.','Choose an earned badge.'):intro)+'</p></div>'+
+  '<div class="row">'+btn('setPublicId',publicId?t('Cambiar ID','Change ID'):t('Introducir ID público','Enter public ID'))+
+  (publicId?btn('forgetId',t('Olvidar ID','Forget ID')):'')+'</div></section>';
+}
+function maskedId(){return '<b dir="ltr">••••'+esc(publicId.slice(-4))+'</b>'}
+function showReward(id='',edit=false){
+ if(state.route!=='progress'||(id&&(!rewardIds.has(id)||!awards(events()).some(a=>a.achievement===id))))return;
+ rewardTarget=id;
+ const name=id?tr(badges6[achievementIds.indexOf(id)][0]):'Pokemáticos';
+ const code=id&&!edit?rewardCode(id):'';
+ const close=btn('closeReward',t('Cerrar','Close'));
+ const title='<h2 id="modalTitle">'+name+'</h2>';
+ if(code){
+   dialog.innerHTML='<div class="stack rewardDialog">'+title+
+    '<p>Pokemáticos · '+t('ID público','Public ID')+' '+maskedId()+'</p>'+
+    '<label for="rewardValue">'+t('Tu código de recompensa','Your reward code')+'</label>'+
+    '<input id="rewardValue" readonly dir="ltr" spellcheck="false" value="'+code+'">'+
+    '<div class="row">'+btn('copyReward',t('Copiar código','Copy code'),'primary')+btn('editReward',t('Cambiar ID','Change ID'))+close+'</div>'+
+    '<div id="rewardStatus" role="status"></div><p>'+t('Pégalo en Pokemáticos, en Perfil → Redeem Code. Cada logro se canjea una vez por clase si tu profesor lo ha activado.',
+     'Paste it in Pokemáticos under Profile → Redeem Code. Each badge can be redeemed once per class if your teacher has enabled it.')+'</p></div>';
+ }else{
+   dialog.innerHTML='<form class="stack rewardDialog" id="rewardForm" autocomplete="off">'+title+
+    '<p>'+t('Copia tu ID público de Pokemáticos desde Perfil → Settings &amp; PIN → Public ID. Respeta las mayúsculas y minúsculas.',
+     'Copy your public ID from Pokemáticos under Profile → Settings &amp; PIN → Public ID. Keep the original capitalisation.')+'</p>'+
+    '<label for="rewardId">'+t('ID público de Pokemáticos','Pokemáticos public ID')+'</label>'+
+    '<input id="rewardId" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" dir="ltr" aria-describedby="rewardPrivacy rewardError">'+
+    '<small id="rewardPrivacy">'+t('No escribas tu nombre, correo ni PIN. El ID solo se usa en esta pestaña y se borra al recargar o importar progreso.',
+     'Never enter your name, email or PIN. The ID stays in this tab and clears when you reload or import progress.')+'</small>'+
+    '<div id="rewardError" role="alert"></div><div class="row"><button type="submit" class="primary">'+
+    (id?t('Ver código','View code'):t('Usar este ID','Use this ID'))+'</button>'+close+'</div></form>';
+ }
+ if(!dialog.open)dialog.showModal();
+ dialog.querySelector(code?'[data-action=copyReward]':'#rewardId').focus();
+}
+function usePublicId(){
+ const input=dialog.querySelector('#rewardId'),value=input.value.trim();
+ if(!/^[A-Za-z0-9_-]{1,128}$/.test(value)){
+   dialog.querySelector('#rewardError').textContent=t('Revisa el ID público. Copia solo el identificador, sin espacios internos.','Check your public ID. Paste just the identifier, without spaces inside it.');
+   input.setAttribute('aria-invalid','true');input.focus();return;
+ }
+ publicId=value;
+ const id=rewardTarget;
+ if(id){render();showReward(id)}
+ else{closeReward();render();main.querySelector('[data-action=setPublicId]').focus()}
+}
+function closeReward(){
+ const id=rewardTarget;
+ dialog.close();dialog.innerHTML='';rewardTarget='';
+ if(state.route==='progress')main.querySelector(id?'[data-action="reward/'+id+'"]':'[data-action=setPublicId]')?.focus();
+}
+async function copyReward(){
+ const input=dialog.querySelector('#rewardValue'),status=dialog.querySelector('#rewardStatus');
+ if(!input||!status||input.value!==rewardCode(rewardTarget))return;
+ try{
+   await navigator.clipboard.writeText(input.value);
+   status.textContent=t('Código copiado.','Code copied.');
+ }catch{
+   if(!dialog.open||dialog.querySelector('#rewardValue')!==input)return;
+   input.focus();input.select();
+   status.textContent=t('Código seleccionado. Usa Ctrl+C o ⌘C para copiarlo.','Code selected. Press Ctrl+C or ⌘C to copy it.');
+ }
+}
 function badgePanel(){
  const own=new Set(awards(events()).map(a=>a.achievement));
- return [0,5].map(start=>{
+ return rewardBar()+[0,5].map(start=>{
    const list=achievementIds.slice(start,start+5);
    return '<section class="box stack"><h2>'+(start?t('Sellos de dominio','Mastery badges'):t('Huellas de esfuerzo','Effort footprints'))+' · '+list.filter(id=>own.has(id)).length+'/5</h2><div class="badges6">'+
     list.map((id,i)=>{
       const [name,goal]=badges6[start+i],done=own.has(id);
-      return '<div class="'+(done?'good':'theory')+'"><small>'+(done?t('✓ Conseguido','✓ Earned'):t('Pendiente','Pending'))+'</small><h3>'+tr(name)+'</h3>'+tr(goal)+'</div>';
+      const action=t('Ver código','View code');
+      return '<div class="badgeReward '+(done?'good':'theory')+'"><small>'+(done?t('✓ Conseguido','✓ Earned'):t('Pendiente','Pending'))+'</small><h3>'+tr(name)+'</h3><span>'+tr(goal)+'</span>'+
+        (done?btn('reward/'+id,action,'','aria-label="'+esc(action+' · '+tr(name))+'"'):'')+'</div>';
     }).join('')+'</div></section>';
  }).join('');
 }
@@ -4969,7 +5079,13 @@ async function importFile(file){
    status.textContent=t('Archivo inválido o incompatible. Conservamos tu progreso.','Invalid or incompatible file. Your progress is unchanged.');
  }
 }
-dialog.oncancel=()=>{candidate=null};
+dialog.onsubmit=e=>{
+ if(e.target.id==='rewardForm'){e.preventDefault();usePublicId()}
+};
+dialog.oncancel=e=>{
+ candidate=null;
+ if(dialog.querySelector('#rewardForm,#rewardValue')){e.preventDefault();closeReward()}
+};
 document.addEventListener('change',e=>{
  if(e.target.dataset.trial){
    const id=state.route.split('/')[1],w=state.world[id],key=e.target.dataset.trial;
@@ -5145,6 +5261,13 @@ document.addEventListener('click',e=>{
  if(!action)return;
  const [cmd,id,index]=action.split('/'),r=current();
  switch(cmd){
+   case 'setPublicId':showReward();break;
+   case 'reward':showReward(id);break;
+   case 'closeReward':closeReward();break;
+   case 'editReward':showReward(rewardTarget,true);break;
+   case 'copyReward':return copyReward();
+   case 'forgetId':
+     publicId='';rewardTarget='';render();main.querySelector('[data-action=setPublicId]').focus();break;
    case 'startReview':beginRun('review',main.querySelector('#scope6').value,+main.querySelector('#count6').value);break;
    case 'startGlobal':{
      const extra=main.querySelector('#extra6').checked;
@@ -5251,7 +5374,7 @@ document.addEventListener('click',e=>{
    case 'cancel':candidate=null;dialog.close();break;
    case 'confirm':
      if(candidate){
-       state=candidate;candidate=null;dialog.close();
+       publicId='';rewardTarget='';state=candidate;candidate=null;dialog.close();
        if(issue==='corrupt')issue='';
        go(state.route);
      }
