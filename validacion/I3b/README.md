@@ -23,7 +23,7 @@ Cada variante tiene seis actividades iniciales. El banco finito suma **120 inici
 
 - **Dominio.** Para logₓ 16 = 2, tanto 4 como −4 satisfacen la potencia. La condición de base elimina −4. En log(x + 6) + log(x + 3) = 1 se necesita x > −3. Se admite −1 y se descarta −8. También hay argumentos decrecientes que imponen cotas superiores. Se calcula la frontera como fracción, incluso cuando, por ejemplo, vale −19/3.
 - **Métodos y precisión.** En el método de bases comunes se buscan exponentes enteros exactos de una base indicada. Por definición se introduce la base y el argumento. En los cocientes se introducen los datos del numerador y denominador en ese orden. Con e se admite ln, log y definición. Se valida el planteamiento antes de abrir la calculadora en las aproximaciones de las tres etapas. El cálculo exacto permanece sin calculadora. Se conserva el valor interno hasta redondear a las dos o tres cifras decimales pedidas. Para comprobar, se sustituye el valor ya redondeado en el miembro original, con todos sus factores. No se exige igualdad exacta después del redondeo.
-- **Parejas abiertas.** Se normalizan enteros, decimales y fracciones con enteros de precisión arbitraria. Se verifican ambas coordenadas positivas y la ecuación original. Para bases b y c con bᵘ = cᵛ, se exige exactamente xᵘ yᵛ = (bᵍ)ᵘ, siendo g el objetivo. La búsqueda usa u y v de 1 a 5, suficientes para las bases relacionadas de estas actividades. Incluye la misma base, con u = v = 1. Para las demás se admite un residuo máximo de 10⁻¹⁰ en la suma de exponentes. Esta escala evita aplicar un margen fijo a coordenadas muy pequeñas. Las 13 cifras significativas recomendadas dejan margen para la conversión y los logaritmos. Dos parejas aproximadas se consideran indistinguibles si ambos exponentes difieren como máximo en 2 × 10⁻¹⁰, el ancho de dos márgenes. Dentro de esa resolución no se acredita un segundo punto. En la rama exacta se comparan las dos fracciones reducidas.
+- **Parejas abiertas.** Se normalizan enteros, decimales y fracciones con enteros de precisión arbitraria. Se verifican ambas coordenadas positivas y la ecuación original. Para bases b y c con bᵘ = cᵛ se puede comprobar exactamente xᵘ yᵛ = (bᵍ)ᵘ, siendo g el objetivo. La búsqueda usa u y v de 1 a 5, suficientes para las bases relacionadas de estas actividades. La misma base exige igualdad exacta. Para bases distintas se admiten también las aproximaciones decimales según el criterio de R2 detallado más abajo.
 - **Errores.** Se reutilizan E02–E07, E09, E10, E13 y E14. E17 señala el factor exterior, E18 vuelve a las condiciones y E19 distingue una pareja incorrecta de otra correcta repetida. El corrector conserva las otras filas. Se pospone la comparación que depende de un redondeo aún incorrecto. En el laboratorio común hay seis casos de este bloque con primer fallo en distintas posiciones, corrección y aplicación a otros datos.
 - **Exploración libre.** La investigación A enlaza las parejas propuestas con la tabla y la ventana lineal de la hipérbola. El motor SVG coloca los puntos según las coordenadas reales. La investigación B usa el reparto p y 3 − p. Se necesita un intento numérico antes de presentar la regla. Cada tabla conserva las últimas doce parejas aceptadas. Planifica la resolución presenta seis ecuaciones para seleccionar las decisiones pertinentes, con métodos alternativos cuando proceden. Estas actividades y el laboratorio no aportan dominio.
 
@@ -35,7 +35,7 @@ Se mantiene `levelup.logarithms`. La migración explícita de v4 a v5 añade `pa
 
 ## Pruebas reproducibles
 
-Python 3.12.14, Playwright 1.62.0 y Chromium 156.0.8078.79. Desde la raíz del repositorio con el historial de Git disponible, ejecutar
+Python 3.12.14, Playwright 1.62.0 y Chromium 156.0.8078.79. Desde la raíz del repositorio con el historial de Git disponible, incluida la revisión `80f0a4b`, ejecutar
 
 ```sh
 python3 tests/i1.py
@@ -74,6 +74,54 @@ Esta revisión reproduce el recorrido de un principiante de 15 años. **No se ha
 | 4.3 | [06 · Dominio y descarte](06-dominio.png) |
 | 4.4 | [07 · Tabla e hipérbola](07-curva.png) · [08 · Reparto](08-reparto.png) · [09 · Tres parejas](09-parejas.png) · [10 · Repetición](10-repetida.png) · [13 · Transferencia completa en inglés](13-english.png) |
 | Integración | [11 · Laboratorio de errores](11-errores.png) · [12 · Progreso y extras](12-progreso.png) |
+
+## Revisión docente R1–R4
+
+Se partió de [80f0a4b](https://github.com/MatesConOliver/Logaritmos-MYP5-4ESO/commit/80f0a4b2e8e50c7b005944ea1e0ead275474bf30) en la misma rama. [La prueba ampliada](../../tests/i3b.py) abre también ese HTML desde el historial de Git para reproducir los cuatro problemas antes de comprobar la corrección. Se mantienen las 20 variantes, las 23 destrezas fundamentales, el esquema v5 y la clave de almacenamiento.
+
+### R1 · Transferencia entre actividades de 4.4
+
+En el HTML anterior las 176 instancias de `pair` coincidían con una ecuación de tres parejas y aceptaban una pareja ya mostrada. La nueva distribución separa las 580 ecuaciones iniciales y de reserva de las cuatro variantes fundamentales. El oráculo contrasta además las parejas no enteras mostradas en las soluciones con las ecuaciones de `pair`. Así detectaría una respuesta reutilizable incluso si dos ecuaciones diferentes se cortasen en ese punto.
+
+| Recorrido recomendado de Demostrar | Bases | Objetivo | Instancias |
+|---|---|---:|---:|
+| [1 · Misma base](R1-1-same.png) | 2 y 2 | 2 | 88 |
+| [2 · Bases distintas](R1-2-different.png) | 2 y 3 | 2 | 140 |
+| [3 · Pareja no entera](R1-3-pair.png) | 5 y 5 | −2 | 176 |
+| [4 · Generalización y transferencia](R1-4-general.png) | 30 y 30 | 1 | 176 |
+
+En la tercera actividad ahora se necesita xy = 1/25. Copiar (1/2, 8) da 4. Se comprobaron el recorrido completo y la recuperación tras pedir la solución, tanto en las iniciales como al pasar de una reserva a otra. La teoría y sus ejemplos siguen disponibles.
+
+### R2 · Precisión y parejas equivalentes
+
+Se reprodujeron los 20 rechazos de `different` y los 12 de `pair` con bases relacionadas. Las 32 aproximaciones pasan ahora. También se ensayó una solución a 13 cifras significativas para cada una de las 268 tareas actuales de construcción con bases distintas. En [el caso con bases 2 y 4](R2-aproximacion.png), (3, 4/9), (3, 8/18) y (3, 0,4444444444444) son válidas por separado. Introducidas juntas solo cuentan una vez. Se rechaza (3, 0,444444444).
+
+Para bases distintas relacionadas se prioriza la igualdad exacta con fracciones. Cuando se aporta una aproximación decimal se admite el mismo residuo máximo de 10⁻¹⁰ que en el resto de bases distintas. Se mide en la suma de los exponentes. A 13 cifras significativas el error relativo de redondeo por coordenada es como máximo 5 × 10⁻¹³. El efecto sobre cada logaritmo es aproximadamente ese error dividido por el logaritmo natural de su base. Para bases de al menos 2, el margen cubre ambos redondeos y el cálculo numérico sin aumentar la tolerancia previa.
+
+Dos aproximaciones son indistinguibles si ambos exponentes difieren como máximo en 2 × 10⁻¹⁰, un margen por punto. Se usa el mismo criterio frente a la pareja de enteros más cercana. Con x = 1,0000000000001 e y = 9 para bases 2 y 3 y objetivo 2, se pide una coordenada claramente no entera, sin acreditar la actividad ni penalizar la autonomía por precisión. Dos puntos que se pueden verificar exactamente se comparan como racionales, aunque estén muy próximos. Se probaron coma y punto, coordenadas menores que 1, parejas intercambiadas, equivalencias, duplicados y corrección de una fila conservando las demás.
+
+### R3 · Procedimiento validado y calculadora
+
+Antes, trasladar literalmente A y B producía 0,473197… y −3,951131… en los ejemplos de la revisión. Ahora **Calcular con mis datos** toma la expresión ya validada. Se muestran los valores sustituidos y el cálculo libre utiliza U y V. **Sustituir mi respuesta** lee el resultado que el alumno escribe en el ejercicio, incluido su redondeo. La calculadora de 2.4 conserva A y B y sus operaciones.
+
+- [Por definición](R3-definicion.png), A = 5 y B = 30 producen log₅(30) ≈ 2,113282.
+- [Modelo de base e](R3-base-e.png), A = 25/6 y B = 3/10 producen ln(25/6) / (3/10) ≈ 4,757054 h.
+
+Se contrastaron definición, log y ln con el oráculo decimal. Se comprobaron factores exteriores, modelos de base a, ambos signos del coeficiente con e, exponentes algebraicos y la comparación después de sustituir. El cálculo sigue deshabilitado hasta verificar el procedimiento. La variante exacta se resuelve sin calculadora.
+
+### R4 · Explicación final del laboratorio
+
+En la versión anterior ambos casos E19 mostraban «La pareja no satisface la ecuación» tras una entrega correcta. Ahora cada caso confirma el acierto, identifica el primer paso incorrecto, justifica el valor y aplica la idea a los nuevos datos. Se verificaron los seis casos en español e inglés, comprobando el texto, el paso, los cálculos y la ausencia del diagnóstico de error en el mensaje de éxito.
+
+[Producto 23, ES](11-errores.png) · [Producto 29, ES](R4-E19.png) · [Producto 29, EN](R4-E19-en.png)
+
+### Compatibilidad y resultados de esta revisión
+
+La partida creada con el HTML anterior contiene las **352 instancias sustituidas** de `pair` y `general`. Se reconstruyen por índice y clave completa. Las retiradas siguen disponibles para reanudar o revisar desde el historial y no se ofrecen como retos nuevos. En un borrador anterior, si ya se mostró la misma pareja en la actividad de tres parejas de esa ecuación, se pide otra construcción sin registrar un fallo.
+
+La prueba compara enunciados, respuestas, ayudas, errores, borradores, idioma, navegación, datos de la calculadora y eventos de dominio antes y después de recargar. Conserva la consolidación ya obtenida, incluida una respuesta admitida por la regla anterior. Un borrador marcado con E19 por el antiguo rechazo de decimales conserva los datos y el historial de error. Se retira el aviso desactualizado y queda pendiente de una nueva entrega. Se rechazó una reserva con el índice alterado.
+
+Las cinco pruebas de la tabla anterior se ejecutaron de nuevo en Chromium. El recorrido matemático de I3b mantiene las 120 iniciales y 2.142 reservas. Se probaron ambas resoluciones de portátil, sin errores de página ni solicitudes externas. Solo se amplió `tests/i3b.py`.
 
 ## Alcance y límites
 

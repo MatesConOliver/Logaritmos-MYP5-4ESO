@@ -4,6 +4,7 @@ from collections import Counter
 from decimal import Decimal as D, localcontext
 from fractions import Fraction as F
 import json
+import math
 from math import isqrt
 from pathlib import Path
 import re
@@ -155,17 +156,131 @@ def solve(item, method='ln'):
     return list(map(str, result))
 
 
+published = '80f0a4b2e8e50c7b005944ea1e0ead275474bf30'
+
+
+def published_profile(context):
+    """Reproduce R1–R4 in the published file. Build a genuine v5 save in its own runtime."""
+    old = context.new_page()
+    prior = subprocess.check_output(['git','show',published+':logaritmosMYP5.html'],cwd=root)
+    old.route(url, lambda route: route.fulfill(body=prior,content_type='text/html'))
+    old.goto(url)
+    baseline = old.evaluate("""()=>{
+      const rows=kind=>{
+        const f=families.find(f=>f.id==='solve.'+kind);
+        return sequence(f.limit+4,i=>i<6?instance(f,i):reserveInstance(f,i-3));
+      };
+      const same=rows('same'),different=rows('different'),pairs=rows('pair');
+      const copies=pairs.filter(p=>same.concat(different).some(a=>a.prompt()===p.prompt()&&
+        correct(assess(p,['1/'+a.content[0],String(nth(a.content[1],a.content[2]+1))]))));
+      const rejected=pool=>pool.filter(({content:[b,c,g]})=>{
+        if(b===c)return false;
+        const y=(c**(g-Math.log(3)/Math.log(b))).toPrecision(13);
+        return pathCheck([b,c,g],'3',y)==='E19'&&Math.abs(estimate(b,3)+estimate(c,y)-g)<1e-10;
+      }).map(a=>a.content);
+      const copiedCalculation=(kind,values)=>{
+        const a=rows(kind)[0];start(a,2);
+        current().answers.splice(0,values.length,...values);
+        document.querySelector('form').requestSubmit();
+        if(current().step!==1)throw Error('setup');
+        current().calc=values.slice(1,3);render();calculate(5);
+        return document.querySelector('#calculation').textContent;
+      };
+      return {copies:copies.length,rejected:[rejected(different),rejected(pairs)],
+        approx:pathCheck([2,4,1],'3','0.4444444444444'),noise:assess(pairs[1],['1.0000000000001','9']),
+        def:copiedCalculation('approx',['def','5','30']),natural:copiedCalculation('natural',['ln','25/6','3/10','above']),
+        messages:[2,5].map(i=>solveErrorCase(i).hints()[2])};
+    }""")
+    assert baseline['copies'] == 176
+    assert list(map(len,baseline['rejected'])) == [20,12]
+    assert baseline['approx'] == 'E19' and baseline['noise'] == ['ok','ok']
+    assert baseline['def'].startswith('0,473197') and baseline['natural'].startswith('-3,951131')
+    assert all('no satisface' in msg for msg in baseline['messages'])
+    print('PASS 80f0a4b reproduction, 176 overlaps, 20 + 12 rejected decimals, noise, two calculators and E19')
+
+    # Include every retired ID, both starter and reserve, and keep drafts with
+    # specific hints, an earlier accepted near-integer, plus the old E19 case.
+    profile = old.evaluate("""()=>{
+      state=fresh();
+      const family4=k=>families.find(f=>f.id==='solve.'+k);
+      function add(k,i,values,flags={}){
+        const f=family4(k),a=i<6?instance(f,i):reserveInstance(f,i-3);
+        bank.set(a.key,a);
+        const row={key:a.key,stage:2,answers:values||a.inputs.map(()=>''),help:0,
+          open:false,error:false,checked:false,order:0,...flags,...(a.source?{source:a.source}:{})};
+        state.records.push(row);
+        return [a,row];
+      }
+      add('same',0,['1','4','2','2','4','1'],{checked:true,order:1});
+      add('different',0,['1','9','2','3','4','1'],{checked:true,order:2});
+      add('different',7,['3','0.4444444444444','1','4','2','1'],{checked:true,error:true});
+      add('natural',0,['ln','25/6','0,3','above','4,',''],{step:1,calc:['25/6','e']});
+      for(const k of ['pair','general'])for(let i=0;i<176;i++){
+        const [a,r]=add(k,i);
+        if(k==='pair'&&i===1)Object.assign(r,{answers:['1.0000000000001','9'],order:3,checked:true});
+        if(k==='general'&&i===0)Object.assign(r,{answers:['product','4','2','169'],order:4,checked:true});
+        if(k==='pair'&&i===6)Object.assign(r,{answers:['1/5','625'],order:5,checked:true});
+        if(i===5||i===175)Object.assign(r,{help:2,open:true,error:true});
+        if(i===175)r.answers[1]='7/';
+      }
+      state.paths.same.rows=[['5','12/5']];state.paths.same.tried=true;
+      state.paths.different.draft=['2/','100','1'];
+      state.lang='en';state.large=true;
+      go('work/'+state.records.at(-1).key);
+      validate(structuredClone(state));
+      return [state,events(),state.records.map(r=>bank.get(r.key).prompt())];
+    }""")
+    old.close()
+    return profile,baseline['rejected']
+
+
+def check_published(page,profile,rejected):
+    js = page.evaluate
+    assert js('state.version') == 5
+    saved,events,prompts = profile
+    # An obsolete E19 must not turn into a completion or invalidate the save.
+    saved['records'][2]['checked'] = False
+    assert js('state') == saved
+    assert js('events()') == events
+    assert js("progress(skills['4.4']).level===3&&current().answers[1]==='7/'")
+    assert js('state.records.map(r=>bank.get(r.key).prompt())') == prompts
+    assert js("""()=>{
+        const pair=state.records.find(r=>r.key.startsWith('solve.pair'));
+        const task=bank.get(pair.key);
+        if(!task.legacy||choose('4.4',2,null,'4.4.pair').legacy)return false;
+        const copy=reviewResults(task,{...pair,answers:['2/4','8']});
+        const fresh=reviewResults(task,{...pair,answers:['1/4','16']});
+        const tampered=structuredClone(state);
+        tampered.records.at(-1).source[1]--;
+        try{validate(tampered);return false}catch{}
+        return copy[0]==='sharedPair'&&!validAttempt(copy)&&correct(fresh);
+    }""")
+    assert js("""rows=>rows.every(([b,c,g])=>{
+      const y=(c**(g-Math.log(3)/Math.log(b))).toPrecision(13);
+      return pathCheck([b,c,g],'3',y)==='ok';
+    })""",rejected[0]+rejected[1])
+    page.reload()
+    assert js('state') == saved
+    assert js('events()') == events
+    print('PASS all 352 retired IDs, restored work, credits and drafts, rejected index and 32 corrected cases')
+    js("localStorage.clear()")
+    page.reload()
+
+
+
 def run(browser):
     context = browser.new_context(offline=True, viewport={'width': 1280, 'height': 800})
     errors = []
     context.on('request', lambda req: errors.append(req.url) if req.url != url else None)
     context.route('**/*', lambda r: r.fulfill(body=html, content_type='text/html')
                   if r.request.url == url else r.abort())
+    profile,rejected = published_profile(context)
     page = context.new_page()
     page.on('pageerror', lambda e: errors.append(e.stack))
     page.set_default_timeout(4000)
     page.goto(url)
     js, loc = page.evaluate, page.locator
+    check_published(page,profile,rejected)
     assert not errors, errors
     rows = js("""()=>{
       const rows=[];
@@ -287,6 +402,17 @@ def run(browser):
           &&check([2,3,2],'0','1')==='E18'&&check([2,3,2],'1/0','9')==='invalid'
     }""")
     print('PASS diagnostics, exact pairs, repeated vs incorrect, irrational and small coordinates')
+    # R3. Compare every validated calculator route with the Decimal oracle.
+    js("""([answers,ways])=>{
+      for(const [key,alternatives] of Object.entries(ways)){
+        const a=bank.get(key);
+        if(!a.sub)continue;
+        for(const row of [answers[key],...alternatives]){
+          const value=a.solveCalc(row),rounded=Number(value.toFixed(row.at(-2).split('.')[1].length));
+          if(rounded!==Number(row.at(-2)))throw Error(key+' '+row);
+        }
+      }
+    }""",[answers,alternatives])
     # Simulate full depletion, including the last reserve of each family.
     js("""()=>{
       for(const f of families.filter(f=>f.skill[0]==='4')){
@@ -298,7 +424,196 @@ def run(browser):
       }
     }""")
     print('PASS full depletion and recovery of last reserve for all 20 variants')
+    # R1. Equality of prompts alone would miss a point common to two curves.
+    # Inspect the actual complete solutions, including the independent transfer.
+    collections = {k:set() for k in ('same','different','pair','general')}
+    shown = js("""()=>available('4.4').map(a=>{
+        const el=document.createElement('div');
+        el.innerHTML=a.hints()[2];
+        return [a.key,el.textContent];
+    })""")
+    worked = dict(shown)
+    points = [(None,F(2),F(11,2)), (None,F(2),F(23,2)), (None,F(4),F(23,4)),
+              (None,F(4),F(29,4)), (None,F(5),F(29,5))]
+    for key, _, _, (kind, markup, extra, _) in rows:
+        if key not in worked:
+            continue
+        if kind in collections:
+            collections[kind].add(paths(ET.fromstring(markup)))
+        if kind == 'general':
+            points.append((key,number(ET.fromstring(extra[1])[-1]),F(answers[key][-1])))
+        else:
+            tuples = re.findall(r'\(([\d/]+), ([\d/]+)\)', worked[key])
+            assert len(tuples) == (3 if kind in ('same','different') else 1), worked[key]
+            points.extend((key,F(x),F(y)) for x,y in tuples)
+    assert [len(v) for v in collections.values()] == [88,140,176,176]
+    assert len(set.union(*collections.values())) == 580
+    for key, _, _, (kind, markup, _, _) in rows:
+        if kind != 'pair':
+            continue
+        b,c,g = paths(ET.fromstring(markup))
+        for owner,x,y in points:
+            if owner != key and (x.denominator>1 or y.denominator>1):
+                assert abs(math.log(x,b)+math.log(y,c)-g)>1e-10,(key,owner,x,y)
+    js("()=>{state=fresh();go('skill/4.4')}")
+    click('begin/4.4/2')
+    for index,kind in enumerate(['same','different','pair','general']):
+        assert js('current().key') == by_kind[kind][0]
+        if kind=='pair':
+            assert not js("correct(assess(bank.get(current().key),['1/2','8']))")
+        fill(solution())
+        submit()
+        assert js("events().at(-1).independent")
+        shot('R1-'+str(index+1)+'-'+kind)
+        if index<3:
+            click('next')
+    assert js("progress(skills['4.4']).level===2")
+    for kind in ['pair','general']:
+        start(kind,index=1)
+        for _ in range(3):
+            click('help')
+        old_key=js("current().key")
+        click('next')
+        assert js("current().key") != old_key
+        assert js("bank.get(current().key).id") == 'solve.'+kind
+        fill(solution())
+        submit()
+        assert js("events().at(-1).independent")
+    for kind in ['pair','general']:
+        js("""kind=>{
+          state=fresh();
+          const f=families.find(f=>f.id==='solve.'+kind);
+          for(const i of f.params){start(bank.get(instance(f,i).key),2);current().help=3}
+          go('skill/4.4');
+        }""",kind)
+        loc('#variant').select_option('4.4.'+kind)
+        click('begin/4.4/2')
+        assert js('current().source[1]') == 3
+        for _ in range(3):
+            click('help')
+        page.reload()
+        click('next')
+        assert js('current().source[1]') == 4
+        fill(solution())
+        submit()
+        assert js('!!current().order&&events().at(-1).independent')
+    print('PASS R1 separate banks, cross-check all shown points, recommended journey and reserve retry')
+
+    # R2. Exact points remain distinct even when the difference is very small.
+    js("""()=>{
+        function expect(expected,eq,x,y,history=[],one=false){
+          const code=pathCheck(eq,x,y,history,one);
+          if(code!==expected)throw Error([eq,x,y,code,expected]);
+        }
+        const same=[2,2,2],related=[2,4,1],mixed=[2,3,2];
+        for(const y of ['4/9','8/18','0.4444444444444','0,4444444444444']){
+          expect('ok',related,'3',y,[],true);
+          expect('repeated',related,'3',y,[['3','4/9']]);
+        }
+        expect('repeated',related,'3','4/9',[['3','0,4444444444444']]);
+        expect('E19',related,'3','0.444444444');
+        expect('E19',related,'3','4444444444444/10000000000000');
+        expect('ok',related,'1/2','16',[],true);
+        expect('ok',mixed,'1/2','27',[],true);
+        expect('ok',same,'1/2','8',[['8','0,5']],true);
+        expect('pairResolution',mixed,'1.0000000000001','9',[],true);
+        expect('repeated',mixed,'1.0000000000001','9',[['1','9']]);
+        expect('pairResolution',related,'2','1.0000000000001',[],true);
+        expect('ok',same,'10000000000001/10000000000000','40000000000000/10000000000001',[['1','4']],true);
+        expect('ok',related,'10000000000001/10000000000000','400000000000000000000000000/100000000000020000000000001',[['1','4']],true);
+        expect('E18',mixed,'-1','9');
+        expect('E19',same,'0.5','8.0000000000001');
+        expect('E19',mixed,'1.414213562373095','5.196152424');
+        expect('invalid',mixed,'1/0','9');
+    }""")
+    # Verify a decimal solution from the displayed bases in each mixed task.
+    cases=[]
+    for key,i,_,(kind,markup,_,_) in rows:
+        if kind not in ('different','pair'):
+            continue
+        b,c,g = paths(ET.fromstring(markup))
+        if b == c:
+            continue
+        with localcontext() as ctx:
+            ctx.prec=48
+            exponent=D(g)-D(3).ln()/dec(b).ln()
+            y=(dec(c).ln()*exponent).exp()
+            cases.append([int(b),int(c),g,format(y,'.13g')])
+    assert len(cases)==268
+    assert js("""rows=>rows.every(([b,c,g,y])=>pathCheck([b,c,g],'3',y)==='ok')""",cases)
+    # Use a real reserve and check a duplicate without losing the two other rows.
+    js("""()=>{
+      state=fresh();
+      const f=families.find(f=>f.id==='solve.different'),a=reserveInstance(f,4);
+      bank.set(a.key,a);
+    }""")
+    start('different',index=7)
+    assert paths(ET.fromstring(loc('.problem').inner_html())) == (2,4,1)
+    fill(['3','0,4444444444444','1','4','1/2','16'])
+    submit()
+    assert js("current().order&&!current().error&&events().at(-1).independent")
+    shot('R2-aproximacion')
+    page.reload()
+    assert js("current().answers[1]==='0,4444444444444'&&current().order")
     js("()=>{state=fresh();go('home')}")
+    start('different',index=7)
+    fill(['3','4/9','3','0.4444444444444','1/2','16'])
+    submit()
+    assert 'otra fila' in loc('#msg2').inner_text()
+    fill(['1','4'],2)
+    submit()
+    assert js("current().order&&current().answers.join()==='3,4/9,1,4,1/2,16'")
+    # Mixed-base 11 and 2, total one, has the integer pair (1, 2).
+    start('pair',index=1)
+    fill(['1.0000000000001','2'])
+    submit()
+    assert js("current().checked&&!current().order&&!current().error")
+    assert 'precisión' in loc('#msg0').inner_text()
+    page.reload()
+    fill(['1/11','4'])
+    submit()
+    assert js("current().order&&events().at(-1).independent")
+    print('PASS R2 rational equivalence, approximations, resolution, duplicates, preserved rows and independent retry')
+
+    js("()=>{state=fresh();go('home')}")
+    for kind,index,method in [('approx',0,'def'),('approx',1,'ln'),('factor',0,'log'),
+                              ('model',0,'def'),('natural',0,'ln'),('natural',1,'log'),
+                              ('algebraicExponent',0,'ln')]:
+        start(kind,index=index)
+        assert not loc('[data-action="calc/5"]').count()
+        key=js('current().key')
+        row=next(v for v in [answers[key],*alternatives[key]] if v[0]==method)
+        fill(row[:-2])
+        submit()
+        assert js('current().step===1')
+        assert loc('label:has(#calcA)').inner_text().strip()=='U'
+        assert loc('label:has(#calcB)').inner_text().strip()=='V'
+        click('calc/5')
+        result=loc('#calculation').inner_text().replace(',','.')
+        assert round(D(result),len(row[-2].split('.')[1]))==D(row[-2])
+        if kind=='approx' and index==0:
+            assert result.startswith('2.113282')
+            shot('R3-definicion')
+        if kind=='natural' and index==0:
+            assert result.startswith('4.757054')
+            shot('R3-base-e')
+        # Free arithmetic cannot change what the checked procedure means.
+        loc('#calcA').fill('2')
+        loc('#calcB').fill('3')
+        click('calc/2')
+        assert loc('#scratchResult').inner_text()=='8'
+        click('calc/5')
+        assert loc('#calculation').inner_text().replace(',','.')==result
+        fill(row[-2:],len(row)-2)
+        click('calc/6')
+        value=D(loc('#substitution').inner_text().split('≈')[1].strip().replace(',','.'))
+        rhs=dec(number(ET.fromstring(loc('.problem').inner_html())[-1]))
+        assert ('less' if value<rhs else 'more')==row[-1] and value!=rhs
+        submit()
+        assert js("!!current().order&&events().at(-1).independent")
+    print('PASS R3 verified procedure, all numerical routes, signed coefficients and substitution')
+    js("()=>{state=fresh();go('home')}")
+
     click('space/4')
     shot('01-espacio')
     click('skill/4.3')
@@ -426,10 +741,24 @@ def run(browser):
         click('tryLab')
         page.reload()
         assert loc('.good').count() == 1
-        if i == 2:
-            shot('11-errores')
+        formula=['65/5','−7','2 · 11 = 22','152/8','−11','4y = 29'][i]
+        for lang in ['es','en']:
+            success=loc('.good').inner_text()
+            assert ('¡Correcto!' if lang=='es' else 'Correct!') in success
+            assert ('paso ' if lang=='es' else 'step ')+row[0] in success
+            assert all(item in success for item in [formula,'= '+row[1], '= '+row[2]])
+            assert ('no satisface' not in success and 'does not satisfy' not in success)
+            assert js("!document.querySelector('.good').textContent.includes(tr(messages[error4[state.paths.solveErrors.index][0]]))")
+            if i==2 and lang=='es':
+                shot('11-errores')
+            if i==5 and lang=='es':
+                shot('R4-E19')
+            if i==5 and lang=='en':
+                shot('R4-E19-en')
+            click('language')
         click('moreLab')
     assert js('events().length') == total
+    print('PASS R4 six corrections, explanations and transfer values in both languages')
     start('same')
     fill(['0,5','8','2/4','8','8','1/2'])
     submit()
